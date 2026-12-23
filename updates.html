@@ -412,7 +412,7 @@ if (!firebaseConfig.apiKey) {
       const p = document.createElement('p'); p.textContent = u.text || '';
       const sm = document.createElement('small');
       const dt = u.createdAt?.toDate?.();
-      sm.textContent = `${dt ? dt.toLocaleDateString('ar-OM') + ' · ' : ''}المبلغ ${num(u.amount)} ريال · ${u.purpose || ''} · المتبقي ${num(u.remaining)} ريال`;
+      sm.textContent = `${dt ? dt.toLocaleDateString('ar-OM-u-nu-latn') + ' · ' : ''}المبلغ ${num(u.amount)} ريال · ${u.purpose || ''} · المتبقي ${num(u.remaining)} ريال`;
       box.append(p, sm);
       if (Array.isArray(u.photos) && u.photos.length) { const th = document.createElement('div'); th.className = 'thumbs'; for (const src of u.photos) { if (!String(src).startsWith('data:image/')) continue; const im = document.createElement('img'); im.src = src; im.alt = ''; th.append(im); } box.append(th); }
       li.append(box);

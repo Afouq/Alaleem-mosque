@@ -409,7 +409,7 @@ if (firebaseConfig.apiKey) {
       }
       setFigures(total, Math.max(0, total - (Number(active.paid) || 0)));
       const ud = active.updatedAt?.toDate?.();
-      if (ud) { $('cdate').textContent = 'آخر تحديث: ' + ud.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }); $('cdate').hidden = false; }
+      if (ud) { $('cdate').textContent = 'آخر تحديث: ' + ud.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }); $('cdate').hidden = false; }
       campaignSet = true;
     }
     const tl = document.querySelector('#journey .tl');
@@ -418,7 +418,7 @@ if (firebaseConfig.apiKey) {
       const total = items.reduce((a, i) => a + (Number(i.amount) || 0), 0);
       const li = el('li', 'done');
       const dt = c.updatedAt?.toDate?.();
-      li.append(el('span', 'ok', 'تمت بالكامل'), el('time', '', dt ? dt.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('h3', '', c.title || ''));
+      li.append(el('span', 'ok', 'تمت بالكامل'), el('time', '', dt ? dt.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('h3', '', c.title || ''));
       const dl = el('dl'); dl.append(el('dt', '', 'المبلغ المطلوب'), el('dd', '', n(total) + ' ريال')); li.append(dl);
       if (items.length) li.append(el('p', '', items.map(i => i.name).filter(Boolean).join('، ')));
       tl.append(li);
@@ -439,7 +439,7 @@ if (firebaseConfig.apiKey) {
           if (v === undefined || v === '') continue;
           dl.append(el('dt', '', k), el('dd', '', v));
         }
-        a.append(el('time', '', dt ? dt.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('p', '', u.text || ''), dl);
+        a.append(el('time', '', dt ? dt.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('p', '', u.text || ''), dl);
         const ph = (Array.isArray(u.photos) ? u.photos : []).filter(x => String(x).startsWith('data:image/'));
         if (ph.length) {
           const g = el('div', 'uph');
