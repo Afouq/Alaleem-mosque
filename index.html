@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موقع مسجد العليم</title>
+<meta name="claude:search" content="موقع تعريفي لمسجد قيد البناء، يعرض آية قرآنية وحملة تبرع بمبلغ مستهدف وشريط تقدم، ودعوة للتبرع بالمواد العينية أو النقدية لبناء المسجد. يحتوي على طريقة التبرع البنكي وأرقام التواصل ورابط الإنستقرام. تصميم عربي بلون خمري ورمادي مع رسم خطي للقباب والمآذن وظل مدينة أسود في الأسفل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efeeec,#151212);
+--paper:light-dark(#ffffff,#1f1a1a);
+--ink:light-dark(#1d1a1a,#efe8e6);
+--soft:light-dark(#5f5a59,#b8afad);
+--line:light-dark(#d9d5d2,#3a3131);
+--m:light-dark(#6e2b2b,#d39a93);
+--md:light-dark(#4a1c1c,#2a1616);
+--onm:#fff;
+--sky:light-dark(#111,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+a{color:var(--m)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 24px/1 "Aref Ruqaa",serif;color:var(--m);text-decoration:none;margin-inline-end:auto}
+.brand img{border-radius:50%;border:1px solid var(--line)}
+.logo{display:block;width:clamp(150px,34vw,210px);height:auto;margin:-40px auto 0;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.12);border:4px solid var(--paper)}
+.foot a{color:#fff;font-weight:700;text-decoration:none}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--paper);color:var(--m)}
+.hero{position:relative;text-align:center;padding:0 0 56px;background:
+radial-gradient(120% 80% at 50% 0%,var(--paper),transparent 70%),var(--bg)}
+.domes{display:block;width:100%;height:auto;color:var(--m);opacity:.85}
+.hero h1{margin:14px 0 0;font:700 clamp(54px,13vw,118px)/1.05 "Aref Ruqaa",serif;color:var(--m)}
+.jj{display:block;font:700 22px/1 "Aref Ruqaa",serif;color:var(--m);margin-top:4px}
+.verse{max-width:760px;margin:22px auto 0;font:700 clamp(19px,3.4vw,25px)/1.9 Amiri,serif;color:var(--ink)}
+.lead{max-width:620px;margin:18px auto 0;color:var(--soft);font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;font:700 17px Tajawal,sans-serif;text-decoration:none;border:2px solid var(--m);cursor:pointer}
+.btn.p{background:var(--m);color:var(--onm)}
+:root[data-theme=dark] .btn.p{color:#1a0f0f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.p{color:#1a0f0f}}
+.btn.g{background:transparent;color:var(--m)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--m);outline-offset:3px}
+section{padding:64px 0}
+h2{font:800 clamp(28px,5vw,40px)/1.15 Tajawal,sans-serif;margin:0 0 10px;color:var(--ink)}
+h2 b{color:var(--m)}
+.sub{color:var(--soft);margin:0 0 28px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card h3{margin:0 0 8px;font:800 21px/1.3 Tajawal,sans-serif}
+.card p{margin:0 0 8px}
+.ph{border:2px dashed var(--line);background:transparent}
+.ph h3{color:var(--soft)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--m);border:1px solid var(--m);border-radius:99px;padding:2px 10px;margin-bottom:10px}
+.pic{padding:0;overflow:hidden}.pic img{display:block;width:100%;height:100%;object-fit:cover;min-height:200px}
+#campaign{padding-top:0}
+.goal{margin-top:8px}
+.gtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.gtop small{display:block;color:var(--soft);font-size:14px}
+.gtop strong{font:800 clamp(19px,4.5vw,30px)/1.2 Tajawal,sans-serif;color:var(--ink)}
+.gtop div:first-child strong{color:var(--m)}
+.bar{height:18px;border-radius:99px;background:var(--line);margin:18px 0 8px;overflow:hidden}
+.bar i,.ib i{display:block;height:100%;background:var(--m);border-radius:inherit}
+.pct{margin:0;color:var(--soft);font-size:15px;text-align:center}
+.items{display:grid;gap:12px;margin-top:18px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.item b{font-size:19px}.item span{font:800 20px Tajawal,sans-serif;color:var(--m)}
+.ib{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.ib i{opacity:.55}
+.give{background:var(--md);color:#f4ecea}
+.give h2,.give .card h3{color:#fff}
+.give h2 b{color:#e9b9b2}
+.give .sub{color:#dccbc8}
+.give .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+.num{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.25)}
+.num span{font:800 22px/1.2 Tajawal,sans-serif;letter-spacing:.04em;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.num small{display:block;width:100%;color:#dccbc8;font-size:14px}
+.copy{margin-inline-start:auto;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:700 15px Tajawal,sans-serif;cursor:pointer}
+.copy.ok{background:#fff;color:var(--md)}
+.dua{text-align:center;font:700 clamp(20px,3.6vw,26px)/1.8 Amiri,serif;margin:34px auto 0;color:#fff;max-width:700px}
+.people{display:grid;gap:12px}
+.person{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.person b{font-size:19px;margin-inline-end:auto}
+.person a{font:800 20px Tajawal,sans-serif;direction:ltr;unicode-bidi:isolate;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.ig{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;min-height:44px;text-decoration:none}
+.ig svg{width:26px;height:26px}
+footer{background:var(--bg);text-align:center;padding-top:30px}
+.sky{display:block;width:100%;height:auto;color:var(--sky)}
+.foot{background:var(--sky);color:#cfc8c6;padding:14px 18px 22px;font-size:14px;margin-top:-2px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mosque" viewBox="0 0 300 130">
+      <rect x="16" y="96" width="268" height="30"/>
+      <path d="M104 96 C92 66 136 56 150 30 C164 56 208 66 196 96 Z"/>
+      <path d="M150 30 V18"/>
+      <path d="M146 14 a6 6 0 1 0 9 -7 a5 5 0 1 1 -9 7 Z"/>
+      <rect x="36" y="44" width="18" height="52"/><path d="M33 44 L45 20 L57 44 Z"/><rect x="31" y="58" width="28" height="5"/>
+      <rect x="246" y="44" width="18" height="52"/><path d="M243 44 L255 20 L267 44 Z"/><rect x="241" y="58" width="28" height="5"/>
+      <path d="M70 96 C64 80 80 74 86 66 C92 74 108 80 102 96 Z"/>
+      <path d="M198 96 C192 80 208 74 214 66 C220 74 236 80 230 96 Z"/>
+      <rect x="122" y="104" width="10" height="16"/><rect x="145" y="104" width="10" height="16"/><rect x="168" y="104" width="10" height="16"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt="" width="40" height="40">مسجد العليم</a>
+    <nav aria-label="أقسام الموقع">
+      <a href="#about">عن المسجد</a>
+      <a href="#campaign">الحملة</a>
+      <a href="#give">تبرّع</a>
+      <a href="#contact">تواصل</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <svg class="domes" viewBox="0 0 900 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+      <use href="#mosque" x="0" y="0" width="300" height="130"/>
+      <use href="#mosque" x="300" y="0" width="300" height="130"/>
+      <use href="#mosque" x="600" y="0" width="300" height="130"/>
+      <path d="M0 127 H900" stroke-width="3"/>
+    </svg>
+    <div class="wrap">
+      <img class="logo" src="logo.png" alt="شعار مسجد العليم جلّ جلاله" width="210" height="210">
+      <h1>مسجد العليم</h1>
+      <span class="jj">جلّ جلاله</span>
+      <p class="verse">﴿إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ مَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ وَأَقَامَ الصَّلَاةَ وَآتَى الزَّكَاةَ وَلَمْ يَخْشَ إِلَّا اللَّهَ ۖ فَعَسَىٰ أُولَٰئِكَ أَن يَكُونُوا مِنَ الْمُهْتَدِينَ﴾</p>
+      <p class="lead">ندعوكم إلى التبرع بالمواد العينية أو النقدية لبناء مسجد العليم.</p>
+      <div class="cta">
+        <a class="btn p" href="#give">طريقة التبرع</a>
+        <a class="btn g" href="#contact">تواصل معنا</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>عن <b>المسجد</b></h2>
+      <p class="sub">مسجد العليم في ولاية العامرات، وهو قيد البناء، وكل مساهمة، عينية أو نقدية، تقرّبه من الافتتاح.</p>
+      <div class="grid">
+        <div class="card">
+          <span class="tag">المشروع</span>
+          <h3>بناء مسجد العليم</h3>
+          <p>نستقبل التبرعات بالمواد العينية أو النقدية للمساهمة في بناء المسجد.</p>
+        </div>
+        <div class="card">
+          <span class="tag">الموقع</span>
+          <h3>العامرات</h3>
+          <p>العتكية - المدر</p>
+        </div>
+        <div class="card pic">
+          <img src="building.jpg" alt="مبنى مسجد العليم قيد البناء" width="406" height="234">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="campaign">
+    <div class="wrap">
+      <span class="tag">حملة المساهمة للشراء والتركيب</span>
+      <h2>بعطائكم نكمل <b>بناء بيت الله</b></h2>
+      <div class="goal card">
+        <div class="gtop">
+          <div><small>المدفوع</small><strong>4544 ريال</strong></div>
+          <div><small>المتبقي</small><strong>9456 ريال</strong></div>
+          <div><small>المجموع</small><strong>14000 ريال</strong></div>
+        </div>
+        <div class="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال"><i style="width:32.5%"></i></div>
+        <p class="pct">تم جمع 32% من المبلغ</p>
+      </div>
+      <div class="items">
+        <div class="item"><b>أدوات الكهرباء</b><span>4000 ريال</span><div class="ib"><i style="width:28.6%"></i></div></div>
+        <div class="item"><b>المواد الصحية</b><span>3000 ريال</span><div class="ib"><i style="width:21.4%"></i></div></div>
+        <div class="item"><b>تكملة المنارة</b><span>7000 ريال</span><div class="ib"><i style="width:50%"></i></div></div>
+      </div>
+      <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#give">ساهم الحين</a></div>
+    </div>
+  </section>
+
+  <section id="give" class="give">
+    <div class="wrap">
+      <h2>ساهم في <b>البناء</b></h2>
+      <p class="sub">للتبرعات النقدية، حوّل إلى حساب المسجد أو برقم الهاتف. وللتبرع بالمواد العينية تواصل مع الأرقام في قسم التواصل.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>تحويل بنكي</h3>
+          <p>بنك ميثاق، باسم مسجد العليم</p>
+          <div class="num"><small>رقم الحساب</small><span id="acc">0633500779380001</span><button class="copy" data-c="acc" type="button">نسخ</button></div>
+        </div>
+        <div class="card">
+          <h3>برقم الهاتف</h3>
+          <p>أو برقم هاتف يونس الوهيبي</p>
+          <div class="num"><small>رقم الهاتف</small><span id="ph1">99646582</span><button class="copy" data-c="ph1" type="button">نسخ</button></div>
+        </div>
+      </div>
+      <p class="dua">نسأل الله أن يجعلكم ممن يسعون إلى الخير ويدعون إليه<br>جزاكم الله خيراً</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>للتواصل <b>والاستفسار</b></h2>
+      <p class="sub">تواصل معنا للاستفسار أو للتبرع بالمواد العينية.</p>
+      <div class="people">
+        <div class="person"><b>يونس الوهيبي</b><a href="tel:+96899646582">99646582</a></div>
+        <div class="person"><b>سالم الوهيبي</b><a href="tel:+96898942388">98942388</a></div>
+      </div>
+      <p style="margin-top:22px">
+        <a class="ig" href="https://www.instagram.com/alaleem_mosque/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          <span dir="ltr">alaleem_mosque</span>
+        </a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <svg class="sky" viewBox="0 0 900 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2">
+    <use href="#mosque" x="-40" y="10" width="260" height="120"/>
+    <use href="#mosque" x="180" y="-10" width="300" height="140"/>
+    <use href="#mosque" x="440" y="0" width="280" height="130"/>
+    <use href="#mosque" x="680" y="15" width="250" height="115"/>
+  </svg>
+  <div class="foot">مسجد العليم جلّ جلاله · تصميم أفق</div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const t = document.getElementById(b.dataset.c).textContent.trim();
+      try { await navigator.clipboard.writeText(t); b.textContent = 'تم النسخ'; b.classList.add('ok'); }
+      catch (e) { b.textContent = 'انسخه يدويًا'; }
+      setTimeout(() => { b.textContent = 'نسخ'; b.classList.remove('ok'); }, 2000);
+    });
+  }
+}
+</script>
+</body>
+</html>
