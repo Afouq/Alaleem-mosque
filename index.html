@@ -347,6 +347,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <h3>بيانات المُهدي</h3>
           <label for="gdonor">اسم المتبرع</label>
           <input id="gdonor" autocomplete="name" maxlength="40">
+          <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</label>
           <h3 style="margin-top:20px">بيانات المُهدى إليه</h3>
           <label for="gname">اسم الشخص</label>
           <input id="gname" maxlength="40">
@@ -451,13 +452,14 @@ const cv = $('gcard'), logo = loadLogo();
 let amount = '', receipt = '', busy = false;
 const val = id => $(id).value.trim().replace(/\s+/g, ' ');
 function draw() {
-  const name = val('gname') || '[اسم المُهدى إليه]', donor = val('gdonor') || '[اسم المتبرع]';
+  const name = val('gname') || '[اسم المُهدى إليه]', donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
   drawGiftCard(cv, { name, donor }, logo.img);
   $('gcap').textContent = 'إهداء من ' + donor + ' إلى ' + name;
 }
 $('gtime').textContent = new Date().toLocaleTimeString('ar-OM-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Muscat' });
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
+$('ghide').addEventListener('change', draw);
 const amtBtns = [...document.querySelectorAll('.amts button')];
 amtBtns.forEach(b => b.addEventListener('click', () => {
   amtBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -497,10 +499,10 @@ $('gsend').addEventListener('click', async () => {
   busy = true; $('gsend').disabled = true; say('جاري إرسال الطلب...');
   try {
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'gifts'), { donor, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
+    await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
     say('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.');
     ['gdonor', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
-    receipt = ''; amount = ''; $('grcprev').hidden = true; $('gother').hidden = true;
+    receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {
     say(e?.code === 'permission-denied' ? 'ما قدرنا نستقبل الطلب الحين، تواصل معنا على الأرقام تحت.' : 'صار خطأ، جرّب مرة ثانية.');

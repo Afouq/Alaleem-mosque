@@ -609,6 +609,7 @@ if (!firebaseConfig.apiKey) {
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في طلبات إهداء بعد.'; ul.append(li); return; }
     snap.forEach(d => {
       const g = d.data();
+      const shown = g.hideName ? 'فاعل خير' : g.donor;
       const li = document.createElement('li'); li.className = 'gift';
       const gh = document.createElement('div'); gh.className = 'gh';
       const t = document.createElement('b'); t.textContent = `${g.donor || ''} ← ${g.name || ''}`;
@@ -617,7 +618,7 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', num(g.amount) + ' ر.ع'], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', num(g.amount) + ' ر.ع'], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
@@ -630,7 +631,7 @@ if (!firebaseConfig.apiKey) {
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
       const cardBtn = mk('البطاقة', 's');
       const wa = document.createElement('a'); wa.textContent = 'افتحي محادثة الشخص'; wa.target = '_blank'; wa.rel = 'noopener';
-      wa.href = 'https://wa.me/' + String(g.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(`السلام عليكم ${g.name}،\nوصلتك هدية من ${g.donor}: مساهمة خيرية في بناء مسجد العليم.\nنسأل الله القبول والبركة.`);
+      wa.href = 'https://wa.me/' + String(g.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(`السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\nنسأل الله القبول والبركة.`);
       gb.append(wa);
       const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
       const delBtn = mk('حذف');
@@ -639,7 +640,7 @@ if (!firebaseConfig.apiKey) {
       cardBtn.onclick = async () => {
         await glogo.ready;
         if (!cv) { cv = document.createElement('canvas'); li.append(cv); }
-        drawGiftCard(cv, { name: g.name, donor: g.donor }, glogo.img);
+        drawGiftCard(cv, { name: g.name, donor: shown }, glogo.img);
         cv.toBlob(async blob => {
           const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
