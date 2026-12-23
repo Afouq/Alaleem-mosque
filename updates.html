@@ -249,7 +249,9 @@ if (!firebaseConfig.apiKey) {
     rr(c, 90, y, W - 180, 30, 15); c.fillStyle = '#d9d5d2'; c.fill();
     const pc = total > 0 ? Math.min(1, paid / total) : 0;
     if (pc > 0) { const bw = (W - 180) * pc; rr(c, W - 90 - bw, y, bw, 30, 15); c.fillStyle = M; c.fill(); }
-    c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('تم جمع ' + Math.floor(pc * 100) + '%', W / 2, y + 75);
+    c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; const dd = u.date instanceof Date ? u.date : (u.createdAt?.toDate?.() || null);
+    const ds = dd ? ' · آخر تحديث: ' + dd.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }) : '';
+    c.fillText('تم جمع ' + Math.floor(pc * 100) + '%' + ds, W / 2, y + 75);
     y += 120;
     rr(c, 70, y, W - 140, 230, 30); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#d9d5d2'; c.lineWidth = 3; c.stroke();
     c.fillStyle = INK; c.font = '700 38px Tajawal, sans-serif'; c.fillText('للتبرع: بنك ميثاق باسم مسجد العليم', W / 2, y + 60);
@@ -268,7 +270,7 @@ if (!firebaseConfig.apiKey) {
   // ===== الحملة =====
   const DEFAULT = { title: 'حملة المساهمة للشراء والتركيب', tagline: 'بعطائكم نكمل بناء بيت الله', paid: 4544,
     items: [{ name: 'أدوات الكهرباء', amount: 4000 }, { name: 'المواد الصحية', amount: 3000 }, { name: 'تكملة المنارة', amount: 7000 }] };
-  let activeId = null, campaignLoaded = false;
+  let activeId = null, campaignLoaded = false, activeDate = null;
   function addRow(it = {}) {
     const r = document.createElement('div'); r.className = 'crow';
     const nm = document.createElement('input'); nm.placeholder = 'اسم البند'; nm.maxLength = 80; nm.value = it.name || ''; nm.className = 'cn';
@@ -306,6 +308,7 @@ if (!firebaseConfig.apiKey) {
     const active = docs.filter(c => c.status === 'active').pop();
     const done = docs.filter(c => c.status === 'done');
     activeId = active ? active.id : null;
+    activeDate = active?.updatedAt?.toDate?.() || null;
     if (active) { fill(active); $('cinfo').textContent = 'هذي الحملة اللي تظهر في الموقع الحين.'; }
     else if (!docs.length) { fill(DEFAULT); $('cinfo').textContent = 'هذي أرقام الموقع الحالية من البوستر. اضغطي «حفظ الحملة» عشان تصير تتعدل من هنا.'; }
     else { fill({ items: [{}] }); $('cinfo').textContent = 'ما في حملة حالية. اكتبي حملة جديدة واضغطي «حفظ الحملة».'; }
@@ -363,7 +366,7 @@ if (!firebaseConfig.apiKey) {
   };
   $('cposter').onclick = () => {
     const items = readItems(); const { total, paid } = sum();
-    poster({ purpose: $('cti').value.trim(), text: [$('ctg').value.trim(), items.map(i => `${i.name} ${num(i.amount)} ريال`).join('، ')].filter(Boolean).join('. '), total, remaining: Math.max(0, total - paid) });
+    poster({ date: activeDate, purpose: $('cti').value.trim(), text: [$('ctg').value.trim(), items.map(i => `${i.name} ${num(i.amount)} ريال`).join('، ')].filter(Boolean).join('. '), total, remaining: Math.max(0, total - paid) }).then(() => { if (!activeId) say('pmsg', 'اضغطي «حفظ الحملة» أول، عشان يطلع التاريخ في البوستر.'); });
   };
 
   $('google2').onclick = () => $('google').onclick();
