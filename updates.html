@@ -217,6 +217,36 @@ if (!firebaseConfig.apiKey) {
     return lines;
   }
   const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  const stripImgs = {};
+  for (const k of ['elec', 'plumb', 'minaret']) loadImg('items/' + k + '.jpg').then(im => { if (im) stripImgs[k] = im; });
+  function itemKind(name) {
+    const n = String(name || '');
+    if (/كهرب/.test(n)) return 'elec';
+    if (/صحي|سباك|مياه|حمام/.test(n)) return 'plumb';
+    if (/منار|مئذن/.test(n)) return 'minaret';
+    return null;
+  }
+  function drawIcon(c, kind, cx, cy, s) {
+    c.save(); c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineWidth = s * 0.12; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath();
+    if (kind === 'elec') {
+      c.moveTo(cx + s * 0.25, cy - s); c.lineTo(cx - s * 0.45, cy + s * 0.1); c.lineTo(cx, cy + s * 0.1); c.lineTo(cx - s * 0.25, cy + s); c.lineTo(cx + s * 0.45, cy - s * 0.15); c.lineTo(cx, cy - s * 0.15); c.closePath(); c.fill();
+    } else if (kind === 'plumb') {
+      c.rect(cx - s * 0.9, cy - s * 0.55, s * 1.3, s * 0.35); c.fill();
+      c.beginPath(); c.rect(cx - s * 0.2, cy - s * 0.85, s * 0.4, s * 0.3); c.fill();
+      c.beginPath(); c.moveTo(cx + s * 0.4, cy - s * 0.55); c.quadraticCurveTo(cx + s * 0.85, cy - s * 0.55, cx + s * 0.85, cy - s * 0.05); c.lineTo(cx + s * 0.55, cy - s * 0.05); c.quadraticCurveTo(cx + s * 0.55, cy - s * 0.2, cx + s * 0.4, cy - s * 0.2); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(cx + s * 0.7, cy + s * 0.25); c.quadraticCurveTo(cx + s * 0.95, cy + s * 0.6, cx + s * 0.7, cy + s * 0.75); c.quadraticCurveTo(cx + s * 0.45, cy + s * 0.6, cx + s * 0.7, cy + s * 0.25); c.fill();
+    } else if (kind === 'minaret') {
+      c.rect(cx - s * 0.24, cy - s * 0.25, s * 0.48, s * 1.25); c.fill();
+      c.beginPath(); c.rect(cx - s * 0.46, cy - s * 0.4, s * 0.92, s * 0.16); c.fill();
+      c.beginPath(); c.rect(cx - s * 0.16, cy - s * 0.78, s * 0.32, s * 0.38); c.fill();
+      c.beginPath(); c.moveTo(cx - s * 0.22, cy - s * 0.78); c.lineTo(cx, cy - s * 1.12); c.lineTo(cx + s * 0.22, cy - s * 0.78); c.closePath(); c.fill();
+      c.beginPath(); c.arc(cx, cy - s * 1.22, s * 0.08, 0, Math.PI * 2); c.fill();
+    } else {
+      c.moveTo(cx - s * 0.8, cy + s * 0.8); c.lineTo(cx + s * 0.8, cy + s * 0.8); c.lineTo(cx + s * 0.8, cy + s * 0.1); c.quadraticCurveTo(cx + s * 0.8, cy - s * 0.7, cx, cy - s); c.quadraticCurveTo(cx - s * 0.8, cy - s * 0.7, cx - s * 0.8, cy + s * 0.1); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
   async function poster(u) {
     try { say('pmsg', 'جاري تجهيز البوستر...'); await drawPoster(u); say('pmsg', ''); }
     catch (e) { console.error(e); say('pmsg', 'ما قدرت أجهز البوستر: ' + (e?.message || e), true); }
@@ -225,8 +255,12 @@ if (!firebaseConfig.apiKey) {
     if (!u) throw new Error('ما في بيانات');
     await Promise.all([document.fonts.load('700 100px "Aref Ruqaa"'), document.fonts.load('800 60px Tajawal'), document.fonts.load('500 40px Tajawal')]).catch(() => {});
     if (!logo.complete) await new Promise(r => { logo.onload = logo.onerror = r; });
+    if (Array.isArray(u.items)) await Promise.all(['elec', 'plumb', 'minaret'].filter(k => !stripImgs[k]).map(k => loadImg('items/' + k + '.jpg').then(im => { if (im) stripImgs[k] = im; })));
     const ph = Array.isArray(u.photos) && u.photos[0] && String(u.photos[0]).startsWith('data:image/') ? await loadImg(u.photos[0]) : null;
-    const L = ph ? { lr: 100, ly: 150, ty: 340, tf: 100, locy: 395, hy: 865, box: 1000 } : { lr: 150, ly: 220, ty: 500, tf: 120, locy: 562, hy: 665, box: 920 };
+    const hasItems = !ph && Array.isArray(u.items) && u.items.length > 0;
+    const L = ph ? { lr: 95, ly: 140, ty: 360, tf: 96, locy: 410, hy: 865, box: 1000 }
+      : hasItems ? { lr: 100, ly: 130, ty: 380, tf: 96, locy: 462, hy: 545, box: 0 }
+      : { lr: 140, ly: 205, ty: 530, tf: 116, locy: 592, hy: 690, box: 920 };
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
     c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f7f6f4'); g.addColorStop(1, '#e4e1de'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -240,16 +274,47 @@ if (!firebaseConfig.apiKey) {
     }
     let y = L.hy;
     c.fillStyle = INK; c.font = '800 62px Tajawal, sans-serif';
-    for (const l of wrap(c, u.purpose || u.text, W - 160, 2)) { c.fillText(l, W / 2, y); y += 78; }
-    if (!ph && u.purpose && u.text) { c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; y += 6; for (const l of wrap(c, u.text, W - 180, 3)) { c.fillText(l, W / 2, y); y += 54; } }
+    for (const l of wrap(c, u.purpose || u.text, W - 160, hasItems ? 1 : 2)) { c.fillText(l, W / 2, y); y += 78; }
+    if (hasItems) {
+      if (u.text) { c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; for (const l of wrap(c, u.text, W - 180, 1)) { c.fillText(l, W / 2, y - 6); y += 44; } }
+      const its = u.items.slice(0, 4), rh = its.length > 3 ? 98 : 116, gap = 14, X0 = 70, RW = W - 140;
+      for (const it of its) {
+        const kind = itemKind(it.name), pic = kind && stripImgs[kind];
+        // outer row
+        rr(c, X0, y, RW, rh, 28); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#d9d5d2'; c.lineWidth = 3; c.stroke();
+        const ic = rh - 24, icx = X0 + RW - 12 - ic;
+        // picture strip (left)
+        const infoW = pic ? RW * 0.52 : RW - 24;
+        if (pic && pic.naturalWidth) {
+          const pw = RW - infoW - 24, px = X0 + 12, py = y + 12, ph2 = rh - 24;
+          const sc = Math.max(pw / pic.naturalWidth, ph2 / pic.naturalHeight), sw = pw / sc, sh = ph2 / sc;
+          c.save(); rr(c, px, py, pw, ph2, 18); c.clip(); c.drawImage(pic, (pic.naturalWidth - sw) / 2, (pic.naturalHeight - sh) / 2, sw, sh, px, py, pw, ph2); c.restore();
+        }
+        // info box (right): icon circle + name + amount
+        const bx = X0 + RW - 12 - infoW;
+        rr(c, bx, y + 12, infoW, rh - 24, 20); c.fillStyle = '#f3efed'; c.fill();
+        rr(c, icx, y + 12, ic, ic, 20); c.fillStyle = M; c.fill();
+        drawIcon(c, kind, icx + ic / 2, y + 12 + ic / 2, ic * 0.36);
+        c.textAlign = 'right';
+        const tx = icx - 18, tw = infoW - ic - 36;
+        c.fillStyle = INK; c.font = `700 ${rh > 110 ? 36 : 32}px Tajawal, sans-serif`;
+        c.fillText(wrap(c, it.name, tw, 1)[0] || '', tx, y + 12 + (rh - 24) * 0.42);
+        c.fillStyle = M; c.font = `800 ${rh > 110 ? 44 : 38}px Tajawal, sans-serif`;
+        c.fillText(num(it.amount) + ' ريال', tx, y + 12 + (rh - 24) * 0.86);
+        c.textAlign = 'center';
+        y += rh + gap;
+      }
+      y += 4;
+    } else if (!ph && u.purpose && u.text) { c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; y += 6; for (const l of wrap(c, u.text, W - 180, 3)) { c.fillText(l, W / 2, y); y += 54; } }
     const total = Number(u.total) || 0, rem = Number(u.remaining) || 0, paid = Math.max(0, total - rem);
     y = Math.max(y + 10, L.box);
-    rr(c, 70, y, W - 140, 310, 36); c.fillStyle = MD; c.fill();
-    c.fillStyle = '#e9b9b2'; c.font = '700 40px Tajawal, sans-serif'; c.fillText('المبلغ المطلوب', W / 2, y + 65);
-    c.fillStyle = '#fff'; c.font = '800 92px Tajawal, sans-serif'; c.fillText(num(total) + ' ريال', W / 2, y + 160);
-    for (const [x, k, v] of [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]]) { c.fillStyle = '#e9b9b2'; c.font = '700 36px Tajawal, sans-serif'; c.fillText(k, x, y + 225); c.fillStyle = '#fff'; c.font = '800 54px Tajawal, sans-serif'; c.fillText(num(v) + ' ريال', x, y + 285); }
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2, y + 195); c.lineTo(W / 2, y + 290); c.stroke();
-    y += 340;
+    const FB = hasItems ? 250 : 310, k2 = FB / 310;
+    rr(c, 70, y, W - 140, FB, 36); c.fillStyle = MD; c.fill();
+    c.fillStyle = '#e9b9b2'; c.font = '700 38px Tajawal, sans-serif'; c.fillText('المبلغ المطلوب', W / 2, y + 62 * k2);
+    c.fillStyle = '#fff'; c.font = `800 ${Math.round(92 * k2)}px Tajawal, sans-serif`; c.fillText(num(total) + ' ريال', W / 2, y + 160 * k2);
+    for (const [x, k, v] of [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]]) { c.fillStyle = '#e9b9b2'; c.font = '700 34px Tajawal, sans-serif'; c.fillText(k, x, y + 225 * k2); c.fillStyle = '#fff'; c.font = `800 ${Math.round(54 * Math.max(k2, .85))}px Tajawal, sans-serif`; c.fillText(num(v) + ' ريال', x, y + 285 * k2); }
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2, y + 195 * k2); c.lineTo(W / 2, y + 290 * k2); c.stroke();
+    y += FB + 30;
     rr(c, 90, y, W - 180, 30, 15); c.fillStyle = '#d9d5d2'; c.fill();
     const pc = total > 0 ? Math.min(1, paid / total) : 0;
     if (pc > 0) { const bw = (W - 180) * pc; rr(c, W - 90 - bw, y, bw, 30, 15); c.fillStyle = M; c.fill(); }
@@ -370,7 +435,7 @@ if (!firebaseConfig.apiKey) {
   };
   $('cposter').onclick = () => {
     const items = readItems(); const { total, paid } = sum();
-    poster({ date: activeDate, purpose: $('cti').value.trim(), text: [$('ctg').value.trim(), items.map(i => `${i.name} ${num(i.amount)} ريال`).join('، ')].filter(Boolean).join('. '), total, remaining: Math.max(0, total - paid) }).then(() => { if (!activeId) say('pmsg', 'اضغطي «حفظ الحملة» أول، عشان يطلع التاريخ في البوستر.'); });
+    poster({ date: activeDate, purpose: $('cti').value.trim(), text: $('ctg').value.trim(), items, total, remaining: Math.max(0, total - paid) }).then(() => { if (!activeId) say('pmsg', 'اضغطي «حفظ الحملة» أول، عشان يطلع التاريخ في البوستر.'); });
   };
 
   $('google2').onclick = () => $('google').onclick();
