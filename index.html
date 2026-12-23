@@ -69,6 +69,7 @@ h2 b{color:var(--m)}
 .bar{height:18px;border-radius:99px;background:var(--line);margin:18px 0 8px;overflow:hidden}
 .bar i,.ib i{display:block;height:100%;background:var(--m);border-radius:inherit}
 .pct{margin:0;color:var(--soft);font-size:15px;text-align:center}
+#cdate{margin-top:6px;font-weight:700;color:var(--m)}
 .items{display:grid;gap:12px;margin-top:18px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .item b{font-size:19px}.item span{font:800 20px Tajawal,sans-serif;color:var(--m)}
@@ -270,6 +271,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         </div>
         <div class="bar" id="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال"><i id="barfill" style="width:32.5%"></i></div>
         <p class="pct" id="pct">تم جمع 32% من المبلغ</p>
+        <p class="pct" id="cdate" hidden></p>
       </div>
       <div class="items" id="citems">
         <div class="item"><b>أدوات الكهرباء</b><span>4000 ريال</span></div>
@@ -406,6 +408,8 @@ if (firebaseConfig.apiKey) {
         box.append(d);
       }
       setFigures(total, Math.max(0, total - (Number(active.paid) || 0)));
+      const ud = active.updatedAt?.toDate?.();
+      if (ud) { $('cdate').textContent = 'آخر تحديث: ' + ud.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }); $('cdate').hidden = false; }
       campaignSet = true;
     }
     const tl = document.querySelector('#journey .tl');
