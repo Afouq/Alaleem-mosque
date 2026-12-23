@@ -40,6 +40,17 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .up p{margin:0 0 6px;white-space:pre-line}
 .up small{color:var(--soft)}
 .dl{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--m);color:#fff;font:700 16px Tajawal,sans-serif;text-decoration:none;margin-top:12px}
+.crows{display:grid;gap:8px}
+.crow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.crow input{padding:10px}
+.crow button{margin:0}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.crow input:first-child{grid-column:1/-1}}
+.btns{display:flex;flex-wrap:wrap;gap:0 10px}
+.uprev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.uprev figure{margin:0;position:relative}
+.uprev img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
+.uprev button{position:absolute;top:4px;inset-inline-start:4px;min-height:28px;padding:0 8px;margin:0;font-size:12px;border-radius:8px}
+.thumbs{display:flex;gap:6px;margin-top:6px}.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -96,6 +107,9 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
         <div><label for="remaining">المتبقي من المبلغ <small>(ريال)</small></label><input id="remaining" type="number" min="0" step="0.001" inputmode="decimal" required></div>
         <div><label for="total">المجموع الكلي <small>(ريال)</small></label><input id="total" type="number" min="0" step="0.001" inputmode="decimal" required value="14000"></div>
       </div>
+      <label for="uph">صور <small>(اختياري، 3 صور بالكثير)</small></label>
+      <input id="uph" type="file" accept="image/*" multiple>
+      <div id="uprev" class="uprev"></div>
       <button type="submit">نشر التحديث</button>
       <p class="msg" id="umsg"></p>
     </form>
@@ -109,6 +123,34 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       </form>
       <p class="msg" id="amsg"></p>
       <ul id="eds" class="list" style="margin-top:14px"></ul>
+    </div>
+
+    <form id="cf" class="card">
+      <h2>الحملة الحالية</h2>
+      <p class="msg" id="cinfo"></p>
+      <label for="cti">عنوان الحملة</label>
+      <input id="cti" maxlength="120" required>
+      <label for="ctg">الجملة تحت العنوان <small>(اختياري)</small></label>
+      <input id="ctg" maxlength="200">
+      <label>البنود <small>(الاسم، المبلغ، والمدفوع منه اختياري)</small></label>
+      <div id="crows" class="crows"></div>
+      <button type="button" id="addrow" class="g s" style="margin-top:10px">إضافة بند</button>
+      <label for="cpaid">المدفوع من الحملة كلها <small>(ريال)</small></label>
+      <input id="cpaid" type="number" min="0" step="0.001" inputmode="decimal" required>
+      <p class="msg" id="csum"></p>
+      <div class="btns">
+        <button type="submit">حفظ الحملة</button>
+        <button type="button" id="cposter" class="g">صورة الحملة</button>
+        <button type="button" id="cdone" class="g">تمت الحملة بالكامل</button>
+        <button type="button" id="cnew" class="g" hidden>حملة جديدة</button>
+      </div>
+      <p class="msg" id="cmsg"></p>
+    </form>
+
+    <div class="card" id="donecard" hidden>
+      <h2>الحملات اللي تمت</h2>
+      <p class="msg">تظهر في الموقع تحت «الحملات السابقة التي تمت».</p>
+      <ul id="donelist" class="list"></ul>
     </div>
 
     <div class="card" id="postercard">
@@ -169,47 +211,47 @@ if (!firebaseConfig.apiKey) {
     if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += '…'; }
     return lines;
   }
+  const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   async function poster(u) {
     if (!u) { say('umsg', 'ما في تحديث بعد.', true); return; }
     await Promise.all([document.fonts.load('700 100px "Aref Ruqaa"'), document.fonts.load('800 60px Tajawal'), document.fonts.load('500 40px Tajawal')]).catch(() => {});
     if (!logo.complete) await new Promise(r => { logo.onload = logo.onerror = r; });
+    const ph = Array.isArray(u.photos) && u.photos[0] && String(u.photos[0]).startsWith('data:image/') ? await loadImg(u.photos[0]) : null;
+    const L = ph ? { lr: 100, ly: 150, ty: 340, tf: 100, locy: 395, hy: 865, box: 1000 } : { lr: 150, ly: 220, ty: 500, tf: 120, locy: 562, hy: 665, box: 920 };
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
     c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f7f6f4'); g.addColorStop(1, '#e4e1de'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // logo
-    if (logo.naturalWidth) { c.save(); c.beginPath(); c.arc(W / 2, 220, 150, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(logo, W / 2 - 150, 70, 300, 300); c.restore(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.beginPath(); c.arc(W / 2, 220, 150, 0, Math.PI * 2); c.stroke(); }
-    c.fillStyle = M; c.font = '700 120px "Aref Ruqaa", serif'; c.fillText('مسجد العليم', W / 2, 500);
-    c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; c.fillText('ولاية العامرات - العتكية', W / 2, 562);
-    // headline
-    let y = 665;
+    if (logo.naturalWidth) { c.save(); c.beginPath(); c.arc(W / 2, L.ly, L.lr, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(logo, W / 2 - L.lr, L.ly - L.lr, L.lr * 2, L.lr * 2); c.restore(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.beginPath(); c.arc(W / 2, L.ly, L.lr, 0, Math.PI * 2); c.stroke(); }
+    c.fillStyle = M; c.font = `700 ${L.tf}px "Aref Ruqaa", serif`; c.fillText('مسجد العليم', W / 2, L.ty);
+    c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; c.fillText('ولاية العامرات - العتكية', W / 2, L.locy);
+    if (ph) {
+      const bx = 70, by = 430, bw = W - 140, bh = 360, s2 = Math.max(bw / ph.naturalWidth, bh / ph.naturalHeight);
+      const sw = bw / s2, sh = bh / s2, sx = (ph.naturalWidth - sw) / 2, sy = (ph.naturalHeight - sh) / 2;
+      c.save(); rr(c, bx, by, bw, bh, 30); c.clip(); c.drawImage(ph, sx, sy, sw, sh, bx, by, bw, bh); c.restore();
+    }
+    let y = L.hy;
     c.fillStyle = INK; c.font = '800 62px Tajawal, sans-serif';
     for (const l of wrap(c, u.purpose || u.text, W - 160, 2)) { c.fillText(l, W / 2, y); y += 78; }
-    c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif';
-    if (u.purpose && u.text) { y += 6; for (const l of wrap(c, u.text, W - 180, 3)) { c.fillText(l, W / 2, y); y += 54; } }
-    // figures
+    if (!ph && u.purpose && u.text) { c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; y += 6; for (const l of wrap(c, u.text, W - 180, 3)) { c.fillText(l, W / 2, y); y += 54; } }
     const total = Number(u.total) || 0, rem = Number(u.remaining) || 0, paid = Math.max(0, total - rem);
-    y = Math.max(y + 20, 920);
+    y = Math.max(y + 10, L.box);
     rr(c, 70, y, W - 140, 310, 36); c.fillStyle = MD; c.fill();
     c.fillStyle = '#e9b9b2'; c.font = '700 40px Tajawal, sans-serif'; c.fillText('المبلغ المطلوب', W / 2, y + 65);
     c.fillStyle = '#fff'; c.font = '800 92px Tajawal, sans-serif'; c.fillText(num(total) + ' ريال', W / 2, y + 160);
-    const cols = [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]];
-    for (const [x, k, v] of cols) { c.fillStyle = '#e9b9b2'; c.font = '700 36px Tajawal, sans-serif'; c.fillText(k, x, y + 225); c.fillStyle = '#fff'; c.font = '800 54px Tajawal, sans-serif'; c.fillText(num(v) + ' ريال', x, y + 285); }
+    for (const [x, k, v] of [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]]) { c.fillStyle = '#e9b9b2'; c.font = '700 36px Tajawal, sans-serif'; c.fillText(k, x, y + 225); c.fillStyle = '#fff'; c.font = '800 54px Tajawal, sans-serif'; c.fillText(num(v) + ' ريال', x, y + 285); }
     c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2, y + 195); c.lineTo(W / 2, y + 290); c.stroke();
     y += 340;
-    // progress bar
     rr(c, 90, y, W - 180, 30, 15); c.fillStyle = '#d9d5d2'; c.fill();
     const pc = total > 0 ? Math.min(1, paid / total) : 0;
     if (pc > 0) { const bw = (W - 180) * pc; rr(c, W - 90 - bw, y, bw, 30, 15); c.fillStyle = M; c.fill(); }
     c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('تم جمع ' + Math.floor(pc * 100) + '%', W / 2, y + 75);
     y += 120;
-    // donation
     rr(c, 70, y, W - 140, 230, 30); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#d9d5d2'; c.lineWidth = 3; c.stroke();
     c.fillStyle = INK; c.font = '700 38px Tajawal, sans-serif'; c.fillText('للتبرع: بنك ميثاق باسم مسجد العليم', W / 2, y + 60);
     c.fillStyle = M; c.font = '800 58px Tajawal, sans-serif'; c.direction = 'ltr'; c.fillText('0633500779380001', W / 2, y + 130); c.direction = 'rtl';
     c.fillStyle = INK; c.font = '500 36px Tajawal, sans-serif'; c.fillText('أو برقم هاتف يونس الوهيبي 99646582', W / 2, y + 190);
     y += 285;
-    c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('للتواصل: يونس الوهيبي 99646582 · سالم الوهيبي 98942388', W / 2, y);
-    // footer
+    if (y < H - 150) { c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('للتواصل: يونس الوهيبي 99646582 · سالم الوهيبي 98942388', W / 2, y); }
     c.fillStyle = MD; c.fillRect(0, H - 130, W, 130);
     c.fillStyle = '#fff'; c.font = '700 60px "Aref Ruqaa", serif'; c.fillText('جزاكم الله خيراً', W / 2, H - 45);
     const url = cv.toDataURL('image/png');
@@ -217,6 +259,107 @@ if (!firebaseConfig.apiKey) {
     $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('mkposter').onclick = () => poster(latest);
+
+  // ===== الحملة =====
+  const DEFAULT = { title: 'حملة المساهمة للشراء والتركيب', tagline: 'بعطائكم نكمل بناء بيت الله', paid: 4544,
+    items: [{ name: 'أدوات الكهرباء', amount: 4000 }, { name: 'المواد الصحية', amount: 3000 }, { name: 'تكملة المنارة', amount: 7000 }] };
+  let activeId = null, campaignLoaded = false;
+  function addRow(it = {}) {
+    const r = document.createElement('div'); r.className = 'crow';
+    const nm = document.createElement('input'); nm.placeholder = 'اسم البند'; nm.maxLength = 80; nm.value = it.name || ''; nm.className = 'cn';
+    const am = document.createElement('input'); am.type = 'number'; am.min = '0'; am.step = '0.001'; am.inputMode = 'decimal'; am.placeholder = 'المبلغ'; am.className = 'ca'; if (it.amount !== undefined) am.value = it.amount;
+    const pd = document.createElement('input'); pd.type = 'number'; pd.min = '0'; pd.step = '0.001'; pd.inputMode = 'decimal'; pd.placeholder = 'المدفوع منه'; pd.className = 'cp'; if (typeof it.paid === 'number') pd.value = it.paid;
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'g s'; rm.textContent = 'حذف'; rm.onclick = () => { r.remove(); sum(); };
+    for (const x of [am, pd]) x.oninput = sum;
+    r.append(nm, am, pd, rm); $('crows').append(r);
+  }
+  function readItems() {
+    return [...document.querySelectorAll('#crows .crow')].map(r => {
+      const it = { name: r.querySelector('.cn').value.trim(), amount: Number(r.querySelector('.ca').value) };
+      const p = r.querySelector('.cp').value; if (p !== '') it.paid = Number(p);
+      return it;
+    }).filter(it => it.name || it.amount);
+  }
+  function sum() {
+    const total = readItems().reduce((a, i) => a + (i.amount || 0), 0), paid = Number($('cpaid').value) || 0;
+    $('csum').textContent = `المجموع ${num(total)} ريال · المتبقي ${num(Math.max(0, total - paid))} ريال`;
+    return { total, paid };
+  }
+  $('cpaid').oninput = sum;
+  $('addrow').onclick = () => addRow();
+  function fill(c) {
+    $('cti').value = c.title || ''; $('ctg').value = c.tagline || ''; $('cpaid').value = c.paid ?? '';
+    $('crows').textContent = ''; (c.items && c.items.length ? c.items : [{}]).forEach(addRow); sum();
+  }
+  function prefillUpdate() {
+    const { total, paid } = sum();
+    if (total > 0) { $('total').value = total; $('remaining').value = Math.max(0, total - paid); }
+  }
+  async function loadCampaign() {
+    const cs = await F.getDocs(F.query(F.collection(db, 'campaigns'), F.orderBy('createdAt', 'asc')));
+    const docs = cs.docs.map(d => ({ id: d.id, ...d.data() }));
+    const active = docs.filter(c => c.status === 'active').pop();
+    const done = docs.filter(c => c.status === 'done');
+    activeId = active ? active.id : null;
+    if (active) { fill(active); $('cinfo').textContent = 'هذي الحملة اللي تظهر في الموقع الحين.'; }
+    else if (!docs.length) { fill(DEFAULT); $('cinfo').textContent = 'هذي أرقام الموقع الحالية من البوستر. اضغطي «حفظ الحملة» عشان تصير تتعدل من هنا.'; }
+    else { fill({ items: [{}] }); $('cinfo').textContent = 'ما في حملة حالية. اكتبي حملة جديدة واضغطي «حفظ الحملة».'; }
+    $('cdone').hidden = !active; $('cnew').hidden = true;
+    const ul = $('donelist'); ul.textContent = ''; $('donecard').hidden = !done.length;
+    for (const c of done.reverse()) {
+      const li = document.createElement('li'); const sp = document.createElement('span');
+      const total = (c.items || []).reduce((a, i) => a + (Number(i.amount) || 0), 0);
+      sp.textContent = `${c.title || ''} · ${num(total)} ريال`; li.append(sp);
+      const back = document.createElement('button'); back.type = 'button'; back.className = 'g s'; back.textContent = 'إرجاعها حالية';
+      back.onclick = async () => { if (activeId) { say('cmsg', 'خلصي الحملة الحالية أول، بعدين ارجعي هذي.', true); return; } try { await F.updateDoc(F.doc(db, 'campaigns', c.id), { status: 'active', updatedAt: F.serverTimestamp() }); loadCampaign(); } catch (e) { say('cmsg', err(e), true); } };
+      li.append(back);
+      if (isOwner) {
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'g s'; del.textContent = 'حذف';
+        del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'campaigns', c.id)); li.remove(); } catch (e) { say('cmsg', err(e), true); } };
+        li.append(del);
+      }
+      ul.append(li);
+    }
+    campaignLoaded = true;
+    if (active) prefillUpdate();
+  }
+  function collect(status) {
+    const items = readItems();
+    for (const it of items) {
+      if (!it.name || !(it.amount > 0)) return 'كل بند يحتاج اسم ومبلغ أكبر من صفر.';
+      if ('paid' in it && (it.paid < 0 || it.paid > it.amount)) return `مدفوع «${it.name}» لازم يكون بين صفر ومبلغ البند.`;
+    }
+    if (!items.length) return 'أضيفي بند واحد على الأقل.';
+    if (items.length > 12) return 'أكثر شي 12 بند.';
+    const total = items.reduce((a, i) => a + i.amount, 0), paid = Number($('cpaid').value);
+    if (!(paid >= 0)) return 'اكتبي المدفوع.';
+    if (paid > total) return 'المدفوع أكثر من المجموع.';
+    return { title: $('cti').value.trim(), tagline: $('ctg').value.trim(), items, paid, status, updatedAt: F.serverTimestamp() };
+  }
+  async function saveCampaign(status) {
+    const d = collect(status);
+    if (typeof d === 'string') { say('cmsg', d, true); return false; }
+    if (!d.title) { say('cmsg', 'اكتبي عنوان الحملة.', true); return false; }
+    try {
+      if (activeId) await F.updateDoc(F.doc(db, 'campaigns', activeId), d);
+      else { d.createdAt = F.serverTimestamp(); const ref = await F.addDoc(F.collection(db, 'campaigns'), d); activeId = ref.id; }
+      return true;
+    } catch (e) { say('cmsg', err(e), true); return false; }
+  }
+  $('cf').onsubmit = async ev => {
+    ev.preventDefault();
+    if (await saveCampaign('active')) { say('cmsg', 'انحفظت الحملة، وتظهر في الموقع.'); loadCampaign(); }
+  };
+  $('cdone').onclick = async () => {
+    const b = $('cdone');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكدة إنها تمت بالكامل؟ اضغطي مرة ثانية'; return; }
+    b.dataset.sure = ''; b.textContent = 'تمت الحملة بالكامل';
+    if (await saveCampaign('done')) { activeId = null; say('cmsg', 'انتقلت الحملة إلى «الحملات السابقة التي تمت».'); loadCampaign(); }
+  };
+  $('cposter').onclick = () => {
+    const items = readItems(); const { total, paid } = sum();
+    poster({ purpose: $('cti').value.trim(), text: [$('ctg').value.trim(), items.map(i => `${i.name} ${num(i.amount)} ريال`).join('، ')].filter(Boolean).join('. '), total, remaining: Math.max(0, total - paid) });
+  };
 
   $('google2').onclick = () => $('google').onclick();
   $('google').onclick = async () => {
@@ -258,14 +401,16 @@ if (!firebaseConfig.apiKey) {
     latest = snap.docs[0].data();
     snap.forEach(d => {
       const u = d.data();
-      if (first && typeof u.total === 'number') { $('total').value = u.total; first = false; }
+      if (first && !activeId && typeof u.total === 'number') { $('total').value = u.total; first = false; }
       const li = document.createElement('li'); li.className = 'up';
       const box = document.createElement('span');
       const p = document.createElement('p'); p.textContent = u.text || '';
       const sm = document.createElement('small');
       const dt = u.createdAt?.toDate?.();
       sm.textContent = `${dt ? dt.toLocaleDateString('ar-OM') + ' · ' : ''}المبلغ ${num(u.amount)} ريال · ${u.purpose || ''} · المتبقي ${num(u.remaining)} ريال`;
-      box.append(p, sm); li.append(box);
+      box.append(p, sm);
+      if (Array.isArray(u.photos) && u.photos.length) { const th = document.createElement('div'); th.className = 'thumbs'; for (const src of u.photos) { if (!String(src).startsWith('data:image/')) continue; const im = document.createElement('img'); im.src = src; im.alt = ''; th.append(im); } box.append(th); }
+      li.append(box);
       const pb = document.createElement('button'); pb.className = 'g s'; pb.type = 'button'; pb.textContent = 'صورة';
       pb.onclick = () => poster(u);
       li.append(pb);
@@ -301,6 +446,45 @@ if (!firebaseConfig.apiKey) {
     catch (x) { say('amsg', err(x), true); }
   };
 
+  // ===== صور التحديث (مضغوطة داخل Firestore) =====
+  let photos = [];
+  async function compress(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await loadImg(url); if (!img) return null;
+      let max = 1000, q = 0.72, out = '';
+      for (let k = 0; k < 6; k++) {
+        const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        out = cv.toDataURL('image/jpeg', q);
+        if (out.length < 280000) return out;
+        max = Math.round(max * 0.82); q = Math.max(0.5, q - 0.06);
+      }
+      return out.length < 280000 ? out : null;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function drawPrev() {
+    const box = $('uprev'); box.textContent = '';
+    photos.forEach((src, i) => {
+      const f = document.createElement('figure'); const im = document.createElement('img'); im.src = src; im.alt = '';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g'; b.textContent = 'حذف'; b.onclick = () => { photos.splice(i, 1); drawPrev(); };
+      f.append(im, b); box.append(f);
+    });
+  }
+  $('uph').onchange = async () => {
+    const files = [...$('uph').files].filter(f => f.type.startsWith('image/'));
+    $('uph').value = '';
+    for (const f of files) {
+      if (photos.length >= 3) { say('umsg', 'أكثر شي 3 صور.', true); break; }
+      say('umsg', 'جاري تجهيز الصورة...');
+      const d = await compress(f);
+      if (d) photos.push(d); else say('umsg', 'ما قدرت أجهز هذي الصورة، جربي صورة ثانية.', true);
+    }
+    if ($('umsg').textContent === 'جاري تجهيز الصورة...') say('umsg', '');
+    drawPrev();
+  };
+
   $('uf').onsubmit = async ev => {
     ev.preventDefault();
     const total = Number($('total').value), remaining = Number($('remaining').value), amount = Number($('amount').value);
@@ -308,9 +492,11 @@ if (!firebaseConfig.apiKey) {
     try {
       await F.addDoc(F.collection(db, 'updates'), {
         text: $('text').value.trim(), purpose: $('purpose').value.trim(),
-        amount, remaining, total, uid: me.uid, createdAt: F.serverTimestamp()
+        amount, remaining, total, uid: me.uid, createdAt: F.serverTimestamp(),
+        ...(photos.length ? { photos: photos.slice(0, 3) } : {})
       });
       $('text').value = ''; $('purpose').value = ''; $('amount').value = ''; $('remaining').value = '';
+      photos = []; drawPrev();
       say('umsg', 'تم نشر التحديث، ويظهر في الصفحة الرئيسية.');
       loadUpdates();
     } catch (e) { say('umsg', err(e), true); }
@@ -328,7 +514,7 @@ if (!firebaseConfig.apiKey) {
     say('status', email);
     if (!ok) { show('denied'); return; }
     show('editor'); $('owner').hidden = !isOwner;
-    loadUpdates().catch(() => {});
+    loadCampaign().catch(e => say('cmsg', err(e), true)).finally(() => loadUpdates().catch(() => {}));
     if (isOwner) loadEditors().catch(e => say('amsg', err(e), true));
   }
 

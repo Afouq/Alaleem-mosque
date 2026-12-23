@@ -25,7 +25,7 @@ service cloud.firestore {
     match /updates/{id} {
       allow read: if true;
       allow create: if isEditor()
-        && request.resource.data.keys().hasOnly(['text', 'purpose', 'amount', 'remaining', 'total', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['text', 'purpose', 'amount', 'remaining', 'total', 'uid', 'createdAt', 'photos'])
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
         && request.resource.data.purpose is string && request.resource.data.purpose.size() <= 300
@@ -34,9 +34,29 @@ service cloud.firestore {
         && request.resource.data.total is number
         && request.resource.data.total >= request.resource.data.remaining
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (!('photos' in request.resource.data)
+            || (request.resource.data.photos is list && request.resource.data.photos.size() <= 3));
       allow update: if false;
       allow delete: if isOwner() || (isEditor() && resource.data.uid == request.auth.uid);
+    }
+
+    match /campaigns/{id} {
+      function validCampaign(d) {
+        return d.keys().hasOnly(['title', 'tagline', 'items', 'paid', 'status', 'createdAt', 'updatedAt'])
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+          && d.tagline is string && d.tagline.size() <= 200
+          && d.items is list && d.items.size() > 0 && d.items.size() <= 12
+          && d.paid is number && d.paid >= 0
+          && d.status in ['active', 'done']
+          && d.updatedAt == request.time;
+      }
+      allow read: if true;
+      allow create: if isEditor() && validCampaign(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isEditor() && validCampaign(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner();
     }
 
     match /{document=**} {

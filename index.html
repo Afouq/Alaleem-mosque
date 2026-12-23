@@ -73,7 +73,8 @@ h2 b{color:var(--m)}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .item b{font-size:19px}.item span{font:800 20px Tajawal,sans-serif;color:var(--m)}
 .ib{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.ib i{opacity:.55}
+.ib i{opacity:.8}
+.item small{grid-column:1/-1;color:var(--soft);font-size:14px}
 #photos{padding-top:0}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr));gap:10px}
 .gi{padding:0;border:0;border-radius:14px;overflow:hidden;cursor:zoom-in;background:var(--line);aspect-ratio:9/12}
@@ -109,6 +110,9 @@ h2 b{color:var(--m)}
 .up dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:16px}
 .up dt{color:var(--soft)}.up dd{margin:0;font-weight:700}
 .empty{color:var(--soft)}
+.uph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.uph button{padding:0;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in;aspect-ratio:1}
+.uph img{display:block;width:100%;height:100%;object-fit:cover}
 .give{background:var(--md);color:#f4ecea}
 .give h2,.give .card h3{color:#fff}
 .give h2 b{color:#e9b9b2}
@@ -256,8 +260,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
   <section id="campaign">
     <div class="wrap">
-      <span class="tag">حملة المساهمة للشراء والتركيب</span>
-      <h2>بعطائكم نكمل <b>بناء بيت الله</b></h2>
+      <span class="tag" id="ctitle">حملة المساهمة للشراء والتركيب</span>
+      <h2 id="ctag">بعطائكم نكمل بناء بيت الله</h2>
       <div class="goal card">
         <div class="gtop">
           <div><small>المدفوع</small><strong id="paid">4544 ريال</strong></div>
@@ -267,10 +271,10 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <div class="bar" id="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال"><i id="barfill" style="width:32.5%"></i></div>
         <p class="pct" id="pct">تم جمع 32% من المبلغ</p>
       </div>
-      <div class="items">
-        <div class="item"><b>أدوات الكهرباء</b><span>4000 ريال</span><div class="ib"><i style="width:28.6%"></i></div></div>
-        <div class="item"><b>المواد الصحية</b><span>3000 ريال</span><div class="ib"><i style="width:21.4%"></i></div></div>
-        <div class="item"><b>تكملة المنارة</b><span>7000 ريال</span><div class="ib"><i style="width:50%"></i></div></div>
+      <div class="items" id="citems">
+        <div class="item"><b>أدوات الكهرباء</b><span>4000 ريال</span></div>
+        <div class="item"><b>المواد الصحية</b><span>3000 ريال</span></div>
+        <div class="item"><b>تكملة المنارة</b><span>7000 ريال</span></div>
       </div>
       <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#give">ساهم الحين</a></div>
     </div>
@@ -349,7 +353,9 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
   const lb = document.getElementById('lb'), img = document.getElementById('lbimg');
   const items = [...document.querySelectorAll('.gi')];
   let cur = 0;
-  const open = i => { cur = (i + items.length) % items.length; img.src = 'photos/b' + (cur + 1) + '.jpg'; img.alt = items[cur].querySelector('img').alt; if (!lb.open) lb.showModal(); };
+  const nav = on => { document.getElementById('lbprev').hidden = !on; document.getElementById('lbnext').hidden = !on; };
+  const open = i => { cur = (i + items.length) % items.length; img.src = 'photos/b' + (cur + 1) + '.jpg'; img.alt = items[cur].querySelector('img').alt; nav(true); if (!lb.open) lb.showModal(); };
+  window.lbShow = (src, alt) => { img.src = src; img.alt = alt || ''; nav(false); if (!lb.open) lb.showModal(); };
   items.forEach((b, i) => b.addEventListener('click', () => open(i)));
   document.getElementById('lbnext').addEventListener('click', () => open(cur + 1));
   document.getElementById('lbprev').addEventListener('click', () => open(cur - 1));
@@ -366,38 +372,80 @@ if (firebaseConfig.apiKey) {
   const { getFirestore, collection, query, orderBy, limit, getDocs } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const db = getFirestore(initializeApp(firebaseConfig));
   const n = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  function setFigures(total, remaining) {
+    if (!(total > 0) || !(remaining >= 0)) return;
+    const paid = Math.max(0, total - remaining), pc = Math.min(100, paid / total * 100);
+    $('paid').textContent = n(paid) + ' ريال';
+    $('left').textContent = n(remaining) + ' ريال';
+    $('total').textContent = n(total) + ' ريال';
+    $('barfill').style.width = pc.toFixed(1) + '%';
+    $('bar').setAttribute('aria-label', `المدفوع ${n(paid)} من ${n(total)} ريال`);
+    $('pct').textContent = `تم جمع ${Math.floor(pc)}% من المبلغ`;
+  }
+  let campaignSet = false;
+  // الحملات
+  try {
+    const cs = await getDocs(query(collection(db, 'campaigns'), orderBy('createdAt', 'asc')));
+    const all = cs.docs.map(d => d.data());
+    const active = all.filter(c => c.status === 'active').pop();
+    if (active) {
+      const items = Array.isArray(active.items) ? active.items : [];
+      const total = items.reduce((a, i) => a + (Number(i.amount) || 0), 0);
+      $('ctitle').textContent = active.title || '';
+      $('ctag').textContent = active.tagline || '';
+      $('ctag').hidden = !active.tagline;
+      const box = $('citems'); box.textContent = '';
+      for (const it of items) {
+        const d = el('div', 'item'); d.append(el('b', '', it.name || ''), el('span', '', n(it.amount || 0) + ' ريال'));
+        if (typeof it.paid === 'number' && it.amount > 0) {
+          const ib = el('div', 'ib'), i = el('i'); i.style.width = Math.min(100, it.paid / it.amount * 100).toFixed(1) + '%'; ib.append(i);
+          d.append(ib, el('small', '', `المدفوع ${n(it.paid)} من ${n(it.amount)} ريال`));
+        }
+        box.append(d);
+      }
+      setFigures(total, Math.max(0, total - (Number(active.paid) || 0)));
+      campaignSet = true;
+    }
+    const tl = document.querySelector('#journey .tl');
+    for (const c of all.filter(c => c.status === 'done')) {
+      const items = Array.isArray(c.items) ? c.items : [];
+      const total = items.reduce((a, i) => a + (Number(i.amount) || 0), 0);
+      const li = el('li', 'done');
+      const dt = c.updatedAt?.toDate?.();
+      li.append(el('span', 'ok', 'تمت بالكامل'), el('time', '', dt ? dt.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('h3', '', c.title || ''));
+      const dl = el('dl'); dl.append(el('dt', '', 'المبلغ المطلوب'), el('dd', '', n(total) + ' ريال')); li.append(dl);
+      if (items.length) li.append(el('p', '', items.map(i => i.name).filter(Boolean).join('، ')));
+      tl.append(li);
+    }
+  } catch (e) { console.error(e); }
+  // التحديثات
   try {
     const snap = await getDocs(query(collection(db, 'updates'), orderBy('createdAt', 'desc'), limit(30)));
-    const list = document.getElementById('ulist');
+    const list = $('ulist');
     if (!snap.empty) {
       list.textContent = '';
       snap.forEach(d => {
         const u = d.data();
-        const el = document.createElement('article'); el.className = 'up';
-        const t = document.createElement('time');
+        const a = el('article', 'up');
         const dt = u.createdAt?.toDate?.();
-        t.textContent = dt ? dt.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
-        const p = document.createElement('p'); p.textContent = u.text || '';
-        const dl = document.createElement('dl');
+        const dl = el('dl');
         for (const [k, v] of [['المبلغ', n(u.amount) + ' ريال'], ['وين يروح', u.purpose], ['المتبقي', n(u.remaining) + ' ريال']]) {
           if (v === undefined || v === '') continue;
-          const a = document.createElement('dt'); a.textContent = k;
-          const b = document.createElement('dd'); b.textContent = v;
-          dl.append(a, b);
+          dl.append(el('dt', '', k), el('dd', '', v));
         }
-        el.append(t, p, dl); list.append(el);
+        a.append(el('time', '', dt ? dt.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('p', '', u.text || ''), dl);
+        const ph = (Array.isArray(u.photos) ? u.photos : []).filter(x => String(x).startsWith('data:image/'));
+        if (ph.length) {
+          const g = el('div', 'uph');
+          ph.forEach((src, i) => { const b = el('button'); b.type = 'button'; const im = el('img'); im.src = src; im.alt = 'صورة من التحديث ' + (i + 1); im.loading = 'lazy'; b.append(im); b.addEventListener('click', () => window.lbShow?.(src, im.alt)); g.append(b); });
+          a.append(g);
+        }
+        list.append(a);
       });
       const last = snap.docs[0].data();
-      if (typeof last.total === 'number' && typeof last.remaining === 'number' && last.total > 0) {
-        const paid = Math.max(0, last.total - last.remaining);
-        const pc = Math.min(100, paid / last.total * 100);
-        document.getElementById('paid').textContent = n(paid) + ' ريال';
-        document.getElementById('left').textContent = n(last.remaining) + ' ريال';
-        document.getElementById('total').textContent = n(last.total) + ' ريال';
-        document.getElementById('barfill').style.width = pc.toFixed(1) + '%';
-        document.getElementById('bar').setAttribute('aria-label', `المدفوع ${paid} من ${last.total} ريال`);
-        document.getElementById('pct').textContent = `تم جمع ${Math.floor(pc)}% من المبلغ`;
-      }
+      if (!campaignSet && typeof last.total === 'number' && typeof last.remaining === 'number') setFigures(last.total, last.remaining);
     }
   } catch (e) { console.error(e); }
 }
