@@ -39,6 +39,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .list li span{margin-inline-end:auto;overflow-wrap:anywhere}
 .up p{margin:0 0 6px;white-space:pre-line}
 .up small{color:var(--soft)}
+.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--m);color:#fff;font:700 16px Tajawal,sans-serif;text-decoration:none;margin-top:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -110,6 +111,17 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <ul id="eds" class="list" style="margin-top:14px"></ul>
     </div>
 
+    <div class="card" id="postercard">
+      <h2>بوستر ستوري انستجرام</h2>
+      <p class="msg">يطلع من آخر تحديث تلقائيًا، أو اضغطي «صورة» عند أي تحديث تحت.</p>
+      <button id="mkposter" type="button">صورة آخر تحديث</button>
+      <div id="pout" hidden>
+        <img id="pimg" alt="بوستر التحديث" style="display:block;width:min(100%,320px);margin:16px auto 0;border-radius:12px;border:1px solid var(--line)">
+        <p style="text-align:center"><a id="pdl" download="alaleem-update.png" class="dl">تنزيل الصورة</a></p>
+        <p class="msg" style="text-align:center">في الجوال: اضغطي مطولًا على الصورة واختاري حفظ.</p>
+      </div>
+    </div>
+
     <div class="card">
       <h2>التحديثات المنشورة</h2>
       <ul id="mine" class="list"></ul>
@@ -145,7 +157,66 @@ if (!firebaseConfig.apiKey) {
   };
   const err = e => errs[e?.code] || 'صار خطأ، جرّب مرة ثانية.';
   const num = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
-  let me = null, isOwner = false;
+  let me = null, isOwner = false, latest = null;
+
+  const W = 1080, H = 1920, M = '#6e2b2b', MD = '#4a1c1c', INK = '#1d1a1a', SOFT = '#5f5a59';
+  const logo = new Image(); logo.src = 'logo.png';
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function wrap(c, text, maxW, maxLines) {
+    const words = String(text || '').replace(/\s+/g, ' ').trim().split(' '); const lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += '…'; }
+    return lines;
+  }
+  async function poster(u) {
+    if (!u) { say('umsg', 'ما في تحديث بعد.', true); return; }
+    await Promise.all([document.fonts.load('700 100px "Aref Ruqaa"'), document.fonts.load('800 60px Tajawal'), document.fonts.load('500 40px Tajawal')]).catch(() => {});
+    if (!logo.complete) await new Promise(r => { logo.onload = logo.onerror = r; });
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f7f6f4'); g.addColorStop(1, '#e4e1de'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // logo
+    if (logo.naturalWidth) { c.save(); c.beginPath(); c.arc(W / 2, 220, 150, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(logo, W / 2 - 150, 70, 300, 300); c.restore(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.beginPath(); c.arc(W / 2, 220, 150, 0, Math.PI * 2); c.stroke(); }
+    c.fillStyle = M; c.font = '700 120px "Aref Ruqaa", serif'; c.fillText('مسجد العليم', W / 2, 500);
+    c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; c.fillText('ولاية العامرات - العتكية', W / 2, 562);
+    // headline
+    let y = 665;
+    c.fillStyle = INK; c.font = '800 62px Tajawal, sans-serif';
+    for (const l of wrap(c, u.purpose || u.text, W - 160, 2)) { c.fillText(l, W / 2, y); y += 78; }
+    c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif';
+    if (u.purpose && u.text) { y += 6; for (const l of wrap(c, u.text, W - 180, 3)) { c.fillText(l, W / 2, y); y += 54; } }
+    // figures
+    const total = Number(u.total) || 0, rem = Number(u.remaining) || 0, paid = Math.max(0, total - rem);
+    y = Math.max(y + 20, 920);
+    rr(c, 70, y, W - 140, 310, 36); c.fillStyle = MD; c.fill();
+    c.fillStyle = '#e9b9b2'; c.font = '700 40px Tajawal, sans-serif'; c.fillText('المبلغ المطلوب', W / 2, y + 65);
+    c.fillStyle = '#fff'; c.font = '800 92px Tajawal, sans-serif'; c.fillText(num(total) + ' ريال', W / 2, y + 160);
+    const cols = [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]];
+    for (const [x, k, v] of cols) { c.fillStyle = '#e9b9b2'; c.font = '700 36px Tajawal, sans-serif'; c.fillText(k, x, y + 225); c.fillStyle = '#fff'; c.font = '800 54px Tajawal, sans-serif'; c.fillText(num(v) + ' ريال', x, y + 285); }
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2, y + 195); c.lineTo(W / 2, y + 290); c.stroke();
+    y += 340;
+    // progress bar
+    rr(c, 90, y, W - 180, 30, 15); c.fillStyle = '#d9d5d2'; c.fill();
+    const pc = total > 0 ? Math.min(1, paid / total) : 0;
+    if (pc > 0) { const bw = (W - 180) * pc; rr(c, W - 90 - bw, y, bw, 30, 15); c.fillStyle = M; c.fill(); }
+    c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('تم جمع ' + Math.floor(pc * 100) + '%', W / 2, y + 75);
+    y += 120;
+    // donation
+    rr(c, 70, y, W - 140, 230, 30); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#d9d5d2'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = INK; c.font = '700 38px Tajawal, sans-serif'; c.fillText('للتبرع: بنك ميثاق باسم مسجد العليم', W / 2, y + 60);
+    c.fillStyle = M; c.font = '800 58px Tajawal, sans-serif'; c.direction = 'ltr'; c.fillText('0633500779380001', W / 2, y + 130); c.direction = 'rtl';
+    c.fillStyle = INK; c.font = '500 36px Tajawal, sans-serif'; c.fillText('أو برقم هاتف يونس الوهيبي 99646582', W / 2, y + 190);
+    y += 285;
+    c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('للتواصل: يونس الوهيبي 99646582 · سالم الوهيبي 98942388', W / 2, y);
+    // footer
+    c.fillStyle = MD; c.fillRect(0, H - 130, W, 130);
+    c.fillStyle = '#fff'; c.font = '700 60px "Aref Ruqaa", serif'; c.fillText('جزاكم الله خيراً', W / 2, H - 45);
+    const url = cv.toDataURL('image/png');
+    $('pimg').src = url; $('pdl').href = url; $('pout').hidden = false;
+    $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('mkposter').onclick = () => poster(latest);
 
   $('google2').onclick = () => $('google').onclick();
   $('google').onclick = async () => {
@@ -184,6 +255,7 @@ if (!firebaseConfig.apiKey) {
     const snap = await F.getDocs(F.query(F.collection(db, 'updates'), F.orderBy('createdAt', 'desc'), F.limit(30)));
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'لا توجد تحديثات بعد.'; ul.append(li); return; }
     let first = true;
+    latest = snap.docs[0].data();
     snap.forEach(d => {
       const u = d.data();
       if (first && typeof u.total === 'number') { $('total').value = u.total; first = false; }
@@ -194,6 +266,9 @@ if (!firebaseConfig.apiKey) {
       const dt = u.createdAt?.toDate?.();
       sm.textContent = `${dt ? dt.toLocaleDateString('ar-OM') + ' · ' : ''}المبلغ ${num(u.amount)} ريال · ${u.purpose || ''} · المتبقي ${num(u.remaining)} ريال`;
       box.append(p, sm); li.append(box);
+      const pb = document.createElement('button'); pb.className = 'g s'; pb.type = 'button'; pb.textContent = 'صورة';
+      pb.onclick = () => poster(u);
+      li.append(pb);
       if (isOwner || u.uid === me.uid) {
         const b = document.createElement('button'); b.className = 'g s'; b.type = 'button'; b.textContent = 'حذف';
         b.onclick = async () => {
