@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>موقع مسجد العليم</title>
 <meta name="claude:search" content="موقع تعريفي لمسجد قيد البناء، يعرض آية قرآنية وحملة تبرع بمبلغ مستهدف وشريط تقدم، ودعوة للتبرع بالمواد العينية أو النقدية لبناء المسجد. يحتوي على طريقة التبرع البنكي وأرقام التواصل ورابط الانستجرام. تصميم عربي بلون خمري ورمادي مع رسم خطي للقباب والمآذن وظل مدينة أسود في الأسفل.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#4a1c1c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -454,5 +458,6 @@ if (firebaseConfig.apiKey) {
   } catch (e) { console.error(e); }
 }
 </script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

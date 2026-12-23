@@ -1,0 +1,17 @@
+{
+  "name": "مسجد العليم",
+  "short_name": "مسجد العليم",
+  "description": "موقع مسجد العليم: تحديثات البناء والحملات وطريقة التبرع",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efeeec",
+  "theme_color": "#4a1c1c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
