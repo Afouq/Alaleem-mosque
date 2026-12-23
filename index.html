@@ -221,9 +221,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <button class="gi" type="button" data-i="1"><img src="photos/b1-t.jpg" alt="صورة 1 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
         <button class="gi" type="button" data-i="2"><img src="photos/b2-t.jpg" alt="صورة 2 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
         <button class="gi" type="button" data-i="3"><img src="photos/b3-t.jpg" alt="صورة 3 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="4"><img src="photos/b4-t.jpg" alt="صورة 4 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="5"><img src="photos/b5-t.jpg" alt="صورة 5 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="6"><img src="photos/b6-t.jpg" alt="صورة 6 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="5"><img src="photos/b5-t.jpg" alt="صورة 4 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="6"><img src="photos/b6-t.jpg" alt="صورة 5 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
       </div>
     </div>
   </section>
@@ -356,7 +355,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
   const items = [...document.querySelectorAll('.gi')];
   let cur = 0;
   const nav = on => { document.getElementById('lbprev').hidden = !on; document.getElementById('lbnext').hidden = !on; };
-  const open = i => { cur = (i + items.length) % items.length; img.src = 'photos/b' + (cur + 1) + '.jpg'; img.alt = items[cur].querySelector('img').alt; nav(true); if (!lb.open) lb.showModal(); };
+  const open = i => { cur = (i + items.length) % items.length; img.src = 'photos/b' + items[cur].dataset.i + '.jpg'; img.alt = items[cur].querySelector('img').alt; nav(true); if (!lb.open) lb.showModal(); };
   window.lbShow = (src, alt) => { img.src = src; img.alt = alt || ''; nav(false); if (!lb.open) lb.showModal(); };
   items.forEach((b, i) => b.addEventListener('click', () => open(i)));
   document.getElementById('lbnext').addEventListener('click', () => open(cur + 1));
