@@ -155,8 +155,9 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card" id="postercard">
       <h2>بوستر ستوري انستجرام</h2>
-      <p class="msg">يطلع من آخر تحديث تلقائيًا، أو اضغطي «صورة» عند أي تحديث تحت.</p>
-      <button id="mkposter" type="button">صورة آخر تحديث</button>
+      <p class="msg">يطلع من آخر تحديث، وإذا ما في تحديثات يطلع من الحملة الحالية. أو اضغطي «صورة» عند أي تحديث تحت.</p>
+      <button id="mkposter" type="button">اصنع البوستر</button>
+      <p class="msg" id="pmsg"></p>
       <div id="pout" hidden>
         <img id="pimg" alt="بوستر التحديث" style="display:block;width:min(100%,320px);margin:16px auto 0;border-radius:12px;border:1px solid var(--line)">
         <p style="text-align:center"><a id="pdl" download="alaleem-update.png" class="dl">تنزيل الصورة</a></p>
@@ -213,7 +214,11 @@ if (!firebaseConfig.apiKey) {
   }
   const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   async function poster(u) {
-    if (!u) { say('umsg', 'ما في تحديث بعد.', true); return; }
+    try { say('pmsg', 'جاري تجهيز البوستر...'); await drawPoster(u); say('pmsg', ''); }
+    catch (e) { console.error(e); say('pmsg', 'ما قدرت أجهز البوستر: ' + (e?.message || e), true); }
+  }
+  async function drawPoster(u) {
+    if (!u) throw new Error('ما في بيانات');
     await Promise.all([document.fonts.load('700 100px "Aref Ruqaa"'), document.fonts.load('800 60px Tajawal'), document.fonts.load('500 40px Tajawal')]).catch(() => {});
     if (!logo.complete) await new Promise(r => { logo.onload = logo.onerror = r; });
     const ph = Array.isArray(u.photos) && u.photos[0] && String(u.photos[0]).startsWith('data:image/') ? await loadImg(u.photos[0]) : null;
@@ -258,7 +263,7 @@ if (!firebaseConfig.apiKey) {
     $('pimg').src = url; $('pdl').href = url; $('pout').hidden = false;
     $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('mkposter').onclick = () => poster(latest);
+  $('mkposter').onclick = () => latest ? poster(latest) : $('cposter').onclick();
 
   // ===== الحملة =====
   const DEFAULT = { title: 'حملة المساهمة للشراء والتركيب', tagline: 'بعطائكم نكمل بناء بيت الله', paid: 4544,
