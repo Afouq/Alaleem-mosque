@@ -59,6 +59,24 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    match /gifts/{id} {
+      allow read: if isEditor();
+      allow create: if request.resource.data.keys().hasOnly(['donor', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['donor', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
+        && request.resource.data.donor is string && request.resource.data.donor.size() > 0 && request.resource.data.donor.size() <= 40
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{10,15}$')
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
+        && request.resource.data.receipt is string && request.resource.data.receipt.size() <= 400000
+        && request.resource.data.receipt.matches('^data:image/jpeg;base64,.*')
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isEditor()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'sent'];
+      allow delete: if isEditor();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

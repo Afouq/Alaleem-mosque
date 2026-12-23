@@ -55,6 +55,19 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .uprev img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
 .uprev button{position:absolute;top:4px;inset-inline-start:4px;min-height:28px;padding:0 8px;margin:0;font-size:12px;border-radius:8px}
 .thumbs{display:flex;gap:6px;margin-top:6px}.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.gift{display:block!important}
+.gift .gh{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gift .gh b{font-size:18px}
+.gift .st{font-size:13px;font-weight:800;border-radius:99px;padding:1px 10px;border:1px solid var(--m);color:var(--m)}
+.gift .st.sent{background:var(--m);color:#fff}
+.gift dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:8px 0}
+.gift dt{color:var(--soft)}.gift dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.gift .rc{width:110px;height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.gift .rc.big{width:100%;height:auto;max-height:none;cursor:zoom-out}
+.gift .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gift .gb button,.gift .gb a{margin:0}
+.gift .gb a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:var(--m);color:#fff;font:700 14px Tajawal,sans-serif;text-decoration:none}
+.gift canvas{display:block;width:100%;max-width:320px;height:auto;border-radius:12px;margin-top:10px;border:1px solid var(--line)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -170,6 +183,13 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
     </div>
 
     <div class="card">
+      <h2>طلبات الإهداء</h2>
+      <p class="msg">تأكدي من الإيصال، بعدها حمّلي البطاقة وأرسليها للشخص في الواتساب.</p>
+      <ul id="gifts" class="list" style="margin-top:12px"></ul>
+      <p class="msg" id="gmsg"></p>
+    </div>
+
+    <div class="card">
       <h2>التحديثات المنشورة</h2>
       <ul id="mine" class="list"></ul>
     </div>
@@ -178,6 +198,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
+import { drawGiftCard, loadLogo } from './gift-card.js';
 const $ = id => document.getElementById(id);
 const show = (...ids) => { for (const id of ['login','verify','denied','editor']) $(id).hidden = !ids.includes(id); };
 const say = (el, t, bad) => { $(el).textContent = t; $(el).classList.toggle('bad', !!bad); };
@@ -579,6 +600,68 @@ if (!firebaseConfig.apiKey) {
     } catch (e) { say('umsg', err(e), true); }
   };
 
+
+  // ===== طلبات الإهداء =====
+  const glogo = loadLogo();
+  async function loadGifts() {
+    const ul = $('gifts'); ul.textContent = '';
+    const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt', 'desc'), F.limit(50)));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في طلبات إهداء بعد.'; ul.append(li); return; }
+    snap.forEach(d => {
+      const g = d.data();
+      const li = document.createElement('li'); li.className = 'gift';
+      const gh = document.createElement('div'); gh.className = 'gh';
+      const t = document.createElement('b'); t.textContent = `${g.donor || ''} ← ${g.name || ''}`;
+      const st = document.createElement('span'); st.className = 'st' + (g.status === 'sent' ? ' sent' : '');
+      st.textContent = g.status === 'sent' ? 'تم الإرسال' : 'جديد';
+      gh.append(t, st);
+      const dl = document.createElement('dl');
+      const dt = g.createdAt?.toDate?.();
+      for (const [k, v] of [['المتبرع', g.donor], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', num(g.amount) + ' ر.ع'], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+        const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
+      }
+      li.append(gh, dl);
+      if (String(g.receipt || '').startsWith('data:image/')) {
+        const im = document.createElement('img'); im.className = 'rc'; im.src = g.receipt; im.alt = 'إيصال التحويل';
+        im.onclick = () => im.classList.toggle('big');
+        li.append(im);
+      }
+      const gb = document.createElement('div'); gb.className = 'gb';
+      const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
+      const cardBtn = mk('البطاقة', 's');
+      const wa = document.createElement('a'); wa.textContent = 'افتحي محادثة الشخص'; wa.target = '_blank'; wa.rel = 'noopener';
+      wa.href = 'https://wa.me/' + String(g.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(`السلام عليكم ${g.name}،\nوصلتك هدية من ${g.donor}: مساهمة خيرية في بناء مسجد العليم.\nنسأل الله القبول والبركة.`);
+      gb.append(wa);
+      const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
+      const delBtn = mk('حذف');
+      li.append(gb);
+      let cv = null;
+      cardBtn.onclick = async () => {
+        await glogo.ready;
+        if (!cv) { cv = document.createElement('canvas'); li.append(cv); }
+        drawGiftCard(cv, { name: g.name, donor: g.donor }, glogo.img);
+        cv.toBlob(async blob => {
+          const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
+            try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+          }
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }, 'image/png');
+      };
+      sentBtn.onclick = async () => {
+        const next = g.status === 'sent' ? 'new' : 'sent';
+        try { await F.updateDoc(F.doc(db, 'gifts', d.id), { status: next }); g.status = next; st.className = 'st' + (next === 'sent' ? ' sent' : ''); st.textContent = next === 'sent' ? 'تم الإرسال' : 'جديد'; sentBtn.textContent = next === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال'; }
+        catch (e) { say('gmsg', err(e), true); }
+      };
+      delBtn.onclick = async () => {
+        if (delBtn.dataset.sure !== '1') { delBtn.dataset.sure = '1'; delBtn.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; }
+        try { await F.deleteDoc(F.doc(db, 'gifts', d.id)); li.remove(); } catch (e) { say('gmsg', err(e), true); }
+      };
+      ul.append(li);
+    });
+  }
+
   async function route(u) {
     me = u; $('out').hidden = !u;
     if (!u) { say('status', ''); show('login'); return; }
@@ -593,6 +676,7 @@ if (!firebaseConfig.apiKey) {
     show('editor'); $('owner').hidden = !isOwner;
     loadCampaign().catch(e => say('cmsg', err(e), true)).finally(() => loadUpdates().catch(() => {}));
     if (isOwner) loadEditors().catch(e => say('amsg', err(e), true));
+    loadGifts().catch(e => say('gmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات الإهداء.' : err(e), true));
   }
 
   A.getRedirectResult(auth).catch(e => say('lmsg', err(e), true));
