@@ -77,7 +77,10 @@ h2 b{color:var(--m)}
 #journey{padding-top:0}
 .tl{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:16px}
 .tl li::before{content:"";position:absolute;inset-inline-start:16px;top:20px;width:21px;height:21px;border-radius:50%;background:var(--paper);border:4px solid var(--m)}
-.tl li.now::before{background:var(--m)}
+.tl li.now::before{background:var(--paper);border-style:dashed}
+.tl li.done::before{background:var(--m);content:"✓";color:var(--bg);font:800 12px/13px Tajawal,sans-serif;text-align:center}
+.tl .ok{float:inline-end;font-size:13px;font-weight:800;color:var(--bg);background:var(--m);border-radius:99px;padding:2px 12px}
+
 .tl h3{font:800 20px/1.35 Tajawal,sans-serif;margin:2px 0 6px}
 .tl time{color:var(--soft);font-size:14px;font-weight:700}
 .tl p{margin:0}
@@ -198,12 +201,14 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <h2>مسيرة <b>البناء</b></h2>
       <p class="sub">من تحديثات المسجد السابقة، بالأرقام كما نُشرت وقتها.</p>
       <ol class="tl">
-        <li>
+        <li class="done">
+          <span class="ok">تمت</span>
           <time>10/10/2025 · تحديث 56</time>
           <h3>مشروع بناء مسجد العليم</h3>
           <p>تبقى لاكتمال مبلغ الصبيه والمقاول <b>5795 ريال عماني</b>.</p>
         </li>
-        <li>
+        <li class="done">
+          <span class="ok">تمت</span>
           <time>الجمعة 6 نوفمبر</time>
           <h3>حملة المساهمة لشراء وتركيب النوافذ والأبواب</h3>
           <dl><dt>المبلغ المطلوب</dt><dd>5000 ريال</dd><dt>المدفوع</dt><dd>4500 ريال</dd><dt>المتبقي</dt><dd>500 ريال</dd></dl>
