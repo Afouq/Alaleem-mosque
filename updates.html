@@ -114,7 +114,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 </div>
 
 <script type="module">
-import { firebaseConfig, OWNER_EMAIL } from './firebase-config.js';
+import { firebaseConfig } from './firebase-config.js';
 const $ = id => document.getElementById(id);
 const show = (...ids) => { for (const id of ['login','verify','denied','editor']) $(id).hidden = !ids.includes(id); };
 const say = (el, t, bad) => { $(el).textContent = t; $(el).classList.toggle('bad', !!bad); };
@@ -129,7 +129,6 @@ if (!firebaseConfig.apiKey) {
   const app = initializeApp(firebaseConfig);
   const auth = A.getAuth(app); auth.languageCode = 'ar';
   const db = F.getFirestore(app);
-  const owner = (OWNER_EMAIL || '').trim().toLowerCase();
   const errs = {
     'auth/invalid-credential': 'الإيميل أو كلمة المرور غلط.',
     'auth/wrong-password': 'الإيميل أو كلمة المرور غلط.',
@@ -242,7 +241,8 @@ if (!firebaseConfig.apiKey) {
     if (!u) { say('status', ''); show('login'); return; }
     const email = (u.email || '').toLowerCase();
     if (!u.emailVerified) { say('status', email); show('verify'); return; }
-    isOwner = !!owner && email === owner;
+    // المسؤولة بس تقدر تقرأ قائمة المحررين (حسب قواعد Firebase)، وإيميلها ليس في كود الموقع.
+    try { await F.getDocs(F.query(F.collection(db, 'editors'), F.limit(1))); isOwner = true; } catch (e) { isOwner = false; }
     let ok = isOwner;
     if (!ok) { try { ok = (await F.getDoc(F.doc(db, 'editors', email))).exists(); } catch (e) { ok = false; } }
     say('status', email);

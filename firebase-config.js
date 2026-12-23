@@ -8,6 +8,3 @@ export const firebaseConfig = {
   messagingSenderId: "",
   appId: ""
 };
-
-// إيميل المسؤولة اللي تضيف وتشيل إيميلات المحررين.
-export const OWNER_EMAIL = "";

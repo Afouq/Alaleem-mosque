@@ -1,3 +1,4 @@
+// ضعي إيميل المسؤولة مكان OWNER_EMAIL في Firebase Console فقط، وليس هنا.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
