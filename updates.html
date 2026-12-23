@@ -52,7 +52,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
   <div id="login" class="card" hidden>
     <h2>دخول المحررين</h2>
-    <p class="msg">الدخول للإيميلات اللي أضافتها المسؤولة بس.</p>
+    <p class="msg">الدخول للإيميلات اللي أضافتها المسؤولة بس. الأسهل الدخول بحساب Google.</p>
     <button id="google" type="button">الدخول بحساب Google</button>
     <p class="or">أو بالإيميل وكلمة المرور</p>
     <form id="ef">
@@ -68,8 +68,10 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
   <div id="verify" class="card" hidden>
     <h2>فعّل إيميلك</h2>
-    <p>أرسلنا رسالة تفعيل إلى إيميلك. افتح الرابط اللي فيها، وبعدها اضغط «تم التفعيل».</p>
-    <button id="checked" type="button">تم التفعيل</button>
+    <p>أرسلنا رسالة تفعيل إلى إيميلك. افتح الرابط اللي فيها، وبعدها اضغط «تم التفعيل». إذا ما لقيتها، شوف مجلد الرسائل غير المرغوبة (Spam).</p>
+    <p>أو ادخل بحساب Google لنفس الإيميل، وما تحتاج تفعيل.</p>
+    <button id="google2" type="button">الدخول بحساب Google</button>
+    <button id="checked" class="g" type="button">تم التفعيل</button>
     <button id="resend" class="g" type="button">أرسل الرسالة مرة ثانية</button>
     <p class="msg" id="vmsg"></p>
   </div>
@@ -143,12 +145,13 @@ if (!firebaseConfig.apiKey) {
   const num = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
   let me = null, isOwner = false;
 
+  $('google2').onclick = () => $('google').onclick();
   $('google').onclick = async () => {
     const p = new A.GoogleAuthProvider();
     try { await A.signInWithPopup(auth, p); }
     catch (e) {
       if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') await A.signInWithRedirect(auth, p);
-      else if (e.code !== 'auth/popup-closed-by-user') say('lmsg', err(e), true);
+      else if (e.code !== 'auth/popup-closed-by-user') { say('lmsg', err(e), true); say('vmsg', err(e), true); }
     }
   };
   $('ef').onsubmit = async ev => {
