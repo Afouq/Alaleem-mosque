@@ -38,6 +38,8 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500}
 nav a:hover,nav a:focus-visible{background:var(--paper);color:var(--m)}
+nav a.navgive{background:var(--m);color:var(--bg)}
+nav a.navgive:hover,nav a.navgive:focus-visible{background:var(--md);color:#fff}
 .hero{position:relative;text-align:center;padding:0 0 56px;background:
 radial-gradient(120% 80% at 50% 0%,var(--paper),transparent 70%),var(--bg)}
 .domes{display:block;width:100%;height:auto;color:var(--m);opacity:.85}
@@ -164,13 +166,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     <a class="brand" href="#top"><img src="logo.png" alt="" width="40" height="40">مسجد العليم</a>
     <nav aria-label="أقسام الموقع">
       <a href="#top">الرئيسية</a>
-      <a href="#about">عن المسجد</a>
-      <a href="#photos">الصور</a>
-      <a href="#journey">الحملات السابقة</a>
-      <a href="#campaign">الحملة</a>
-      <a href="#updates">التحديثات</a>
-      <a href="#give">تبرّع</a>
-      <a href="#contact">تواصل</a>
+      <a href="#give" class="navgive">تبرّع</a>
     </nav>
   </div>
 </header>
