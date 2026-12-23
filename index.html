@@ -84,7 +84,7 @@ h2 b{color:var(--m)}
 .tl h3{font:800 20px/1.35 Tajawal,sans-serif;margin:2px 0 6px}
 .tl time{color:var(--soft);font-size:14px;font-weight:700}
 .tl p{margin:0}
-.tl dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.tl dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px 8px;margin:8px 0}
 .tl dt{grid-row:1;color:var(--soft);font-size:14px}.tl dd{grid-row:2;margin:0;font:800 20px Tajawal,sans-serif;color:var(--m)}
 .tl .q{font-family:Amiri,serif;font-size:19px;font-weight:700;margin-top:6px}
 .tl li{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;padding-inline-start:52px}
@@ -144,7 +144,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     <nav aria-label="أقسام الموقع">
       <a href="#top">الرئيسية</a>
       <a href="#about">عن المسجد</a>
-      <a href="#journey">المسيرة</a>
+      <a href="#journey">الحملات السابقة</a>
       <a href="#campaign">الحملة</a>
       <a href="#updates">التحديثات</a>
       <a href="#give">تبرّع</a>
@@ -198,26 +198,21 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
   <section id="journey">
     <div class="wrap">
-      <h2>مسيرة <b>البناء</b></h2>
-      <p class="sub">من تحديثات المسجد السابقة، بالأرقام كما نُشرت وقتها.</p>
+      <h2>الحملات السابقة <b>التي تمت</b></h2>
+      <p class="sub">حملات اكتمل مبلغها بالكامل.</p>
       <ol class="tl">
         <li class="done">
-          <span class="ok">تمت</span>
+          <span class="ok">تمت بالكامل</span>
           <time>10/10/2025 · تحديث 56</time>
           <h3>مشروع بناء مسجد العليم</h3>
-          <p>تبقى لاكتمال مبلغ الصبيه والمقاول <b>5795 ريال عماني</b>.</p>
+          <p>اكتمل مبلغ الصبيه والمقاول.</p>
         </li>
         <li class="done">
-          <span class="ok">تمت</span>
+          <span class="ok">تمت بالكامل</span>
           <time>الجمعة 6 نوفمبر</time>
           <h3>حملة المساهمة لشراء وتركيب النوافذ والأبواب</h3>
-          <dl><dt>المبلغ المطلوب</dt><dd>5000 ريال</dd><dt>المدفوع</dt><dd>4500 ريال</dd><dt>المتبقي</dt><dd>500 ريال</dd></dl>
+          <dl><dt>المبلغ المطلوب</dt><dd>5000 ريال</dd></dl>
           <p class="q">بنيان في الأرض، أجرة في السماء. ليكن لك سهم في بناء هذا المسجد.</p>
-        </li>
-        <li class="now">
-          <time>آخر تحديث</time>
-          <h3>حملة المساهمة للشراء والتركيب</h3>
-          <p>أدوات الكهرباء، والمواد الصحية، وتكملة المنارة. <a href="#campaign">تفاصيل الحملة</a></p>
         </li>
       </ol>
     </div>
