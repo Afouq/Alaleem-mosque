@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحديثات مسجد العليم</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efeeec,#151212);--paper:light-dark(#fff,#1f1a1a);--ink:light-dark(#1d1a1a,#efe8e6);
+--soft:light-dark(#5f5a59,#b8afad);--line:light-dark(#d9d5d2,#3a3131);--m:light-dark(#6e2b2b,#d39a93);--bad:light-dark(#a3261b,#f19a8f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,Tahoma,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.top img{width:56px;height:56px;border-radius:50%;border:1px solid var(--line)}
+.top a{color:var(--m);text-decoration:none;font:700 26px/1 "Aref Ruqaa",serif}
+.top .out{margin-inline-start:auto;font:500 15px Tajawal,sans-serif}
+h1{font:800 30px/1.2 Tajawal,sans-serif;margin:0 0 6px}
+h2{font:800 22px/1.3 Tajawal,sans-serif;margin:0 0 12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label small{font-weight:400;color:var(--soft)}
+input,textarea{width:100%;font:16px Tajawal,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
+button{min-height:48px;padding:0 22px;border-radius:12px;border:2px solid var(--m);background:var(--m);color:#fff;font:700 16px Tajawal,sans-serif;cursor:pointer;margin-top:16px}
+button.g{background:transparent;color:var(--m)}
+button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
+.msg{margin:12px 0 0;color:var(--soft)}
+.msg.bad{color:var(--bad)}
+.or{text-align:center;color:var(--soft);margin:14px 0 0}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.list li span{margin-inline-end:auto;overflow-wrap:anywhere}
+.up p{margin:0 0 6px;white-space:pre-line}
+.up small{color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="logo.png" alt="">
+    <a href="./">مسجد العليم</a>
+    <button id="out" class="g s out" type="button" hidden>تسجيل الخروج</button>
+  </div>
+  <h1>تحديثات المسجد</h1>
+  <p class="msg" id="status">جاري التحميل...</p>
+
+  <div id="login" class="card" hidden>
+    <h2>دخول المحررين</h2>
+    <p class="msg">الدخول للإيميلات اللي أضافتها المسؤولة بس.</p>
+    <button id="google" type="button">الدخول بحساب Google</button>
+    <p class="or">أو بالإيميل وكلمة المرور</p>
+    <form id="ef">
+      <label for="em">الإيميل</label>
+      <input id="em" type="email" autocomplete="email" required>
+      <label for="pw">كلمة المرور <small>(6 أحرف أو أكثر)</small></label>
+      <input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+      <button type="submit">دخول</button>
+      <button id="reg" class="g" type="button">إنشاء حساب بهذا الإيميل</button>
+    </form>
+    <p class="msg" id="lmsg"></p>
+  </div>
+
+  <div id="verify" class="card" hidden>
+    <h2>فعّل إيميلك</h2>
+    <p>أرسلنا رسالة تفعيل إلى إيميلك. افتح الرابط اللي فيها، وبعدها اضغط «تم التفعيل».</p>
+    <button id="checked" type="button">تم التفعيل</button>
+    <button id="resend" class="g" type="button">أرسل الرسالة مرة ثانية</button>
+    <p class="msg" id="vmsg"></p>
+  </div>
+
+  <div id="denied" class="card" hidden>
+    <h2>ما عندك صلاحية</h2>
+    <p>هذا الإيميل ليس من المحررين. اطلب من المسؤولة تضيفه، وبعدها حدّث الصفحة.</p>
+  </div>
+
+  <div id="editor" hidden>
+    <form id="uf" class="card">
+      <h2>تحديث جديد</h2>
+      <label for="text">التحديث</label>
+      <textarea id="text" maxlength="2000" required placeholder="مثال: تم شراء أدوات الكهرباء وبدأ التركيب."></textarea>
+      <label for="purpose">وين يروح المبلغ وليش</label>
+      <input id="purpose" maxlength="300" required>
+      <div class="row">
+        <div><label for="amount">المبلغ <small>(ريال)</small></label><input id="amount" type="number" min="0" step="0.001" inputmode="decimal" required></div>
+        <div><label for="remaining">المتبقي من المبلغ <small>(ريال)</small></label><input id="remaining" type="number" min="0" step="0.001" inputmode="decimal" required></div>
+        <div><label for="total">المجموع الكلي <small>(ريال)</small></label><input id="total" type="number" min="0" step="0.001" inputmode="decimal" required value="14000"></div>
+      </div>
+      <button type="submit">نشر التحديث</button>
+      <p class="msg" id="umsg"></p>
+    </form>
+
+    <div id="owner" class="card" hidden>
+      <h2>إيميلات المحررين</h2>
+      <p class="msg">بس الإيميلات اللي هنا تقدر تكتب تحديثات.</p>
+      <form id="af" class="row">
+        <div><label for="newem">إيميل جديد</label><input id="newem" type="email" required></div>
+        <div style="align-self:end"><button type="submit">إضافة</button></div>
+      </form>
+      <p class="msg" id="amsg"></p>
+      <ul id="eds" class="list" style="margin-top:14px"></ul>
+    </div>
+
+    <div class="card">
+      <h2>التحديثات المنشورة</h2>
+      <ul id="mine" class="list"></ul>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { firebaseConfig, OWNER_EMAIL } from './firebase-config.js';
+const $ = id => document.getElementById(id);
+const show = (...ids) => { for (const id of ['login','verify','denied','editor']) $(id).hidden = !ids.includes(id); };
+const say = (el, t, bad) => { $(el).textContent = t; $(el).classList.toggle('bad', !!bad); };
+
+if (!firebaseConfig.apiKey) {
+  say('status', 'الصفحة ما انربطت بـ Firebase بعد.');
+} else {
+  const V = '10.12.2';
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = initializeApp(firebaseConfig);
+  const auth = A.getAuth(app); auth.languageCode = 'ar';
+  const db = F.getFirestore(app);
+  const owner = (OWNER_EMAIL || '').trim().toLowerCase();
+  const errs = {
+    'auth/invalid-credential': 'الإيميل أو كلمة المرور غلط.',
+    'auth/wrong-password': 'الإيميل أو كلمة المرور غلط.',
+    'auth/user-not-found': 'ما في حساب بهذا الإيميل. اضغط «إنشاء حساب بهذا الإيميل».',
+    'auth/email-already-in-use': 'هذا الإيميل عنده حساب، سجّل دخول.',
+    'auth/weak-password': 'كلمة المرور قصيرة، خلها 6 أحرف أو أكثر.',
+    'auth/invalid-email': 'الإيميل مكتوب غلط.',
+    'auth/too-many-requests': 'محاولات واجد، جرّب بعد شوي.',
+    'permission-denied': 'ما عندك صلاحية لهذي العملية.'
+  };
+  const err = e => errs[e?.code] || 'صار خطأ، جرّب مرة ثانية.';
+  const num = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
+  let me = null, isOwner = false;
+
+  $('google').onclick = async () => {
+    const p = new A.GoogleAuthProvider();
+    try { await A.signInWithPopup(auth, p); }
+    catch (e) {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') await A.signInWithRedirect(auth, p);
+      else if (e.code !== 'auth/popup-closed-by-user') say('lmsg', err(e), true);
+    }
+  };
+  $('ef').onsubmit = async ev => {
+    ev.preventDefault();
+    try { await A.signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+    catch (e) { say('lmsg', err(e), true); }
+  };
+  $('reg').onclick = async () => {
+    if (!$('ef').reportValidity()) return;
+    try {
+      const c = await A.createUserWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value);
+      await A.sendEmailVerification(c.user);
+    } catch (e) { say('lmsg', err(e), true); }
+  };
+  $('resend').onclick = async () => {
+    try { await A.sendEmailVerification(auth.currentUser); say('vmsg', 'أرسلنا الرسالة.'); }
+    catch (e) { say('vmsg', err(e), true); }
+  };
+  $('checked').onclick = async () => {
+    await auth.currentUser.reload(); await auth.currentUser.getIdToken(true);
+    if (auth.currentUser.emailVerified) route(auth.currentUser);
+    else say('vmsg', 'الإيميل ما تفعّل بعد.', true);
+  };
+  $('out').onclick = () => A.signOut(auth);
+
+  async function loadUpdates() {
+    const ul = $('mine'); ul.textContent = '';
+    const snap = await F.getDocs(F.query(F.collection(db, 'updates'), F.orderBy('createdAt', 'desc'), F.limit(30)));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'لا توجد تحديثات بعد.'; ul.append(li); return; }
+    let first = true;
+    snap.forEach(d => {
+      const u = d.data();
+      if (first && typeof u.total === 'number') { $('total').value = u.total; first = false; }
+      const li = document.createElement('li'); li.className = 'up';
+      const box = document.createElement('span');
+      const p = document.createElement('p'); p.textContent = u.text || '';
+      const sm = document.createElement('small');
+      const dt = u.createdAt?.toDate?.();
+      sm.textContent = `${dt ? dt.toLocaleDateString('ar-OM') + ' · ' : ''}المبلغ ${num(u.amount)} ريال · ${u.purpose || ''} · المتبقي ${num(u.remaining)} ريال`;
+      box.append(p, sm); li.append(box);
+      if (isOwner || u.uid === me.uid) {
+        const b = document.createElement('button'); b.className = 'g s'; b.type = 'button'; b.textContent = 'حذف';
+        b.onclick = async () => {
+          if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
+          try { await F.deleteDoc(F.doc(db, 'updates', d.id)); li.remove(); } catch (e) { b.textContent = err(e); }
+        };
+        li.append(b);
+      }
+      ul.append(li);
+    });
+  }
+
+  async function loadEditors() {
+    const ul = $('eds'); ul.textContent = '';
+    const snap = await F.getDocs(F.collection(db, 'editors'));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في محررين بعد.'; ul.append(li); }
+    snap.forEach(d => {
+      const li = document.createElement('li');
+      const s = document.createElement('span'); s.textContent = d.id;
+      const b = document.createElement('button'); b.className = 'g s'; b.type = 'button'; b.textContent = 'إزالة';
+      b.onclick = async () => { try { await F.deleteDoc(F.doc(db, 'editors', d.id)); li.remove(); } catch (e) { say('amsg', err(e), true); } };
+      li.append(s, b); ul.append(li);
+    });
+  }
+
+  $('af').onsubmit = async ev => {
+    ev.preventDefault();
+    const e = $('newem').value.trim().toLowerCase();
+    try { await F.setDoc(F.doc(db, 'editors', e), { addedAt: F.serverTimestamp() }); $('newem').value = ''; say('amsg', 'تمت الإضافة.'); loadEditors(); }
+    catch (x) { say('amsg', err(x), true); }
+  };
+
+  $('uf').onsubmit = async ev => {
+    ev.preventDefault();
+    const total = Number($('total').value), remaining = Number($('remaining').value), amount = Number($('amount').value);
+    if (remaining > total) { say('umsg', 'المتبقي لازم يكون أقل من المجموع أو يساويه.', true); return; }
+    try {
+      await F.addDoc(F.collection(db, 'updates'), {
+        text: $('text').value.trim(), purpose: $('purpose').value.trim(),
+        amount, remaining, total, uid: me.uid, createdAt: F.serverTimestamp()
+      });
+      $('text').value = ''; $('purpose').value = ''; $('amount').value = ''; $('remaining').value = '';
+      say('umsg', 'تم نشر التحديث، ويظهر في الصفحة الرئيسية.');
+      loadUpdates();
+    } catch (e) { say('umsg', err(e), true); }
+  };
+
+  async function route(u) {
+    me = u; $('out').hidden = !u;
+    if (!u) { say('status', ''); show('login'); return; }
+    const email = (u.email || '').toLowerCase();
+    if (!u.emailVerified) { say('status', email); show('verify'); return; }
+    isOwner = !!owner && email === owner;
+    let ok = isOwner;
+    if (!ok) { try { ok = (await F.getDoc(F.doc(db, 'editors', email))).exists(); } catch (e) { ok = false; } }
+    say('status', email);
+    if (!ok) { show('denied'); return; }
+    show('editor'); $('owner').hidden = !isOwner;
+    loadUpdates().catch(() => {});
+    if (isOwner) loadEditors().catch(e => say('amsg', err(e), true));
+  }
+
+  A.getRedirectResult(auth).catch(e => say('lmsg', err(e), true));
+  A.onAuthStateChanged(auth, route);
+}
+</script>
+</body>
+</html>

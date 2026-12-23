@@ -74,6 +74,14 @@ h2 b{color:var(--m)}
 .item b{font-size:19px}.item span{font:800 20px Tajawal,sans-serif;color:var(--m)}
 .ib{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .ib i{opacity:.55}
+#updates{padding-top:0}
+.ulist{display:grid;gap:14px}
+.up{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;border-inline-start:5px solid var(--m)}
+.up time{display:block;color:var(--soft);font-size:14px;margin-bottom:6px}
+.up p{margin:0 0 10px;white-space:pre-line}
+.up dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:16px}
+.up dt{color:var(--soft)}.up dd{margin:0;font-weight:700}
+.empty{color:var(--soft)}
 .give{background:var(--md);color:#f4ecea}
 .give h2,.give .card h3{color:#fff}
 .give h2 b{color:#e9b9b2}
@@ -121,6 +129,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     <nav aria-label="أقسام الموقع">
       <a href="#about">عن المسجد</a>
       <a href="#campaign">الحملة</a>
+      <a href="#updates">التحديثات</a>
       <a href="#give">تبرّع</a>
       <a href="#contact">تواصل</a>
     </nav>
@@ -176,12 +185,12 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <h2>بعطائكم نكمل <b>بناء بيت الله</b></h2>
       <div class="goal card">
         <div class="gtop">
-          <div><small>المدفوع</small><strong>4544 ريال</strong></div>
-          <div><small>المتبقي</small><strong>9456 ريال</strong></div>
-          <div><small>المجموع</small><strong>14000 ريال</strong></div>
+          <div><small>المدفوع</small><strong id="paid">4544 ريال</strong></div>
+          <div><small>المتبقي</small><strong id="left">9456 ريال</strong></div>
+          <div><small>المجموع</small><strong id="total">14000 ريال</strong></div>
         </div>
-        <div class="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال"><i style="width:32.5%"></i></div>
-        <p class="pct">تم جمع 32% من المبلغ</p>
+        <div class="bar" id="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال"><i id="barfill" style="width:32.5%"></i></div>
+        <p class="pct" id="pct">تم جمع 32% من المبلغ</p>
       </div>
       <div class="items">
         <div class="item"><b>أدوات الكهرباء</b><span>4000 ريال</span><div class="ib"><i style="width:28.6%"></i></div></div>
@@ -189,6 +198,14 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <div class="item"><b>تكملة المنارة</b><span>7000 ريال</span><div class="ib"><i style="width:50%"></i></div></div>
       </div>
       <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#give">ساهم الحين</a></div>
+    </div>
+  </section>
+
+  <section id="updates">
+    <div class="wrap">
+      <h2>آخر <b>التحديثات</b></h2>
+      <p class="sub">وين راحت التبرعات، وكم باقي لإكمال البناء.</p>
+      <div id="ulist" class="ulist"><p class="empty">لا توجد تحديثات بعد.</p></div>
     </div>
   </section>
 
@@ -237,7 +254,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     <use href="#mosque" x="440" y="0" width="280" height="130"/>
     <use href="#mosque" x="680" y="15" width="250" height="115"/>
   </svg>
-  <div class="foot">مسجد العليم جلّ جلاله · تصميم أفق</div>
+  <div class="foot">مسجد العليم جلّ جلاله · تصميم أفق · <a href="updates.html">دخول المحررين</a></div>
 </footer>
 
 <script>
@@ -250,6 +267,50 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       setTimeout(() => { b.textContent = 'نسخ'; b.classList.remove('ok'); }, 2000);
     });
   }
+}
+</script>
+<script type="module">
+import { firebaseConfig } from './firebase-config.js';
+if (firebaseConfig.apiKey) {
+  const V = '10.12.2';
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const { getFirestore, collection, query, orderBy, limit, getDocs } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const db = getFirestore(initializeApp(firebaseConfig));
+  const n = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
+  try {
+    const snap = await getDocs(query(collection(db, 'updates'), orderBy('createdAt', 'desc'), limit(30)));
+    const list = document.getElementById('ulist');
+    if (!snap.empty) {
+      list.textContent = '';
+      snap.forEach(d => {
+        const u = d.data();
+        const el = document.createElement('article'); el.className = 'up';
+        const t = document.createElement('time');
+        const dt = u.createdAt?.toDate?.();
+        t.textContent = dt ? dt.toLocaleDateString('ar-OM', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+        const p = document.createElement('p'); p.textContent = u.text || '';
+        const dl = document.createElement('dl');
+        for (const [k, v] of [['المبلغ', n(u.amount) + ' ريال'], ['وين يروح', u.purpose], ['المتبقي', n(u.remaining) + ' ريال']]) {
+          if (v === undefined || v === '') continue;
+          const a = document.createElement('dt'); a.textContent = k;
+          const b = document.createElement('dd'); b.textContent = v;
+          dl.append(a, b);
+        }
+        el.append(t, p, dl); list.append(el);
+      });
+      const last = snap.docs[0].data();
+      if (typeof last.total === 'number' && typeof last.remaining === 'number' && last.total > 0) {
+        const paid = Math.max(0, last.total - last.remaining);
+        const pc = Math.min(100, paid / last.total * 100);
+        document.getElementById('paid').textContent = n(paid) + ' ريال';
+        document.getElementById('left').textContent = n(last.remaining) + ' ريال';
+        document.getElementById('total').textContent = n(last.total) + ' ريال';
+        document.getElementById('barfill').style.width = pc.toFixed(1) + '%';
+        document.getElementById('bar').setAttribute('aria-label', `المدفوع ${paid} من ${last.total} ريال`);
+        document.getElementById('pct').textContent = `تم جمع ${Math.floor(pc)}% من المبلغ`;
+      }
+    }
+  } catch (e) { console.error(e); }
 }
 </script>
 </body>

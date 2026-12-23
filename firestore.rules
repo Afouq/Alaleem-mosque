@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isOwner() {
+      return verified() && email() == 'OWNER_EMAIL';
+    }
+    function isEditor() {
+      return verified() && (isOwner() || exists(/databases/$(database)/documents/editors/$(email())));
+    }
+
+    match /editors/{e} {
+      allow read: if isOwner() || (verified() && email() == e);
+      allow create, update: if isOwner() && request.resource.data.keys().hasOnly(['addedAt']);
+      allow delete: if isOwner();
+    }
+
+    match /updates/{id} {
+      allow read: if true;
+      allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['text', 'purpose', 'amount', 'remaining', 'total', 'uid', 'createdAt'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.purpose is string && request.resource.data.purpose.size() <= 300
+        && request.resource.data.amount is number && request.resource.data.amount >= 0
+        && request.resource.data.remaining is number && request.resource.data.remaining >= 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= request.resource.data.remaining
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner() || (isEditor() && resource.data.uid == request.auth.uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
