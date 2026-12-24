@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>موقع مسجد العليم</title>
+<script>try{if(localStorage.getItem('lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}</script>
 <meta name="claude:search" content="موقع تعريفي لمسجد قيد البناء، يعرض آية قرآنية وحملة تبرع بمبلغ مستهدف وشريط تقدم، ودعوة للتبرع بالمواد العينية أو النقدية لبناء المسجد. يحتوي على طريقة التبرع البنكي وأرقام التواصل ورابط الانستجرام. تصميم عربي بلون خمري ورمادي مع رسم خطي للقباب والمآذن وظل مدينة أسود في الأسفل.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -65,7 +66,6 @@ h2 b{color:var(--m)}
 .ph{border:2px dashed var(--line);background:transparent}
 .ph h3{color:var(--soft)}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--m);border:1px solid var(--m);border-radius:99px;padding:2px 10px;margin-bottom:10px}
-.pic{padding:0;overflow:hidden}.pic img{display:block;width:100%;height:100%;object-fit:cover;min-height:200px}
 #campaign{padding-top:0}
 .goal{margin-top:8px}
 .gtop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
@@ -168,6 +168,26 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .bub canvas{display:block;width:100%;height:auto;border-radius:10px}
 .bub p{margin:6px 6px 0;font-size:15px;line-height:1.55;white-space:pre-line}
 .bub small{display:block;text-align:end;color:#888;font-size:11px;margin:2px 6px 0}
+.langbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 15px Tajawal,sans-serif;cursor:pointer}
+.langbtn:hover{color:var(--m);border-color:var(--m)}
+.verse-en{display:none;max-width:760px;margin:14px auto 0;color:var(--soft);font-size:17px;font-style:italic}
+:root[lang=en] .verse-en{display:block}
+:root[lang=en] .hero h1,:root[lang=en] .brand{font-family:Tajawal,sans-serif;font-weight:800}
+:root[lang=en] .hero h1{font-size:clamp(44px,10vw,96px)}
+:root[lang=en] .jj{font-family:Tajawal,sans-serif;font-size:18px}
+.aboutpic{position:relative;border-radius:22px;overflow:hidden;min-height:clamp(560px,56vw,620px);background:#2a1616;color:#fff}
+.aboutpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+@media(max-width:700px){.aboutpic>img{object-position:50% 25%}}
+@media(min-width:701px){.aboutpic .ov{background:linear-gradient(to top,rgba(26,10,10,.9) 0%,rgba(26,10,10,.65) 30%,rgba(26,10,10,0) 62%)}}
+.aboutpic .ov{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-content:end;gap:18px 28px;padding:clamp(18px,3vw,32px);background:linear-gradient(to top,rgba(26,10,10,.93) 0%,rgba(26,10,10,.8) 45%,rgba(26,10,10,.4) 70%,rgba(26,10,10,0) 90%);text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.aboutpic h3{margin:4px 0 4px;font:800 clamp(22px,3vw,28px)/1.3 Tajawal,sans-serif;color:#fff}
+.aboutpic p{margin:0;color:#f1e6e4}
+.aboutpic .tag{color:#fff;border-color:rgba(255,255,255,.75);margin-bottom:6px}
+.mapbtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:46px;padding:0 18px;border-radius:12px;background:#fff;color:#4a1c1c;font:700 16px Tajawal,sans-serif;text-decoration:none}
+.mapbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mapbtn svg{width:20px;height:20px;flex:none}
+.share{display:inline-flex;align-items:center;gap:8px}
+.share svg{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
@@ -190,11 +210,12 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
 <header>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="logo.png" alt="" width="40" height="40">مسجد العليم</a>
-    <nav aria-label="أقسام الموقع">
-      <a href="#top">الرئيسية</a>
-      <a href="#give" class="navgive">تبرّع</a>
+    <a class="brand" href="#top" data-en="&lt;img src=&quot;logo.png&quot; alt=&quot;&quot; width=&quot;40&quot; height=&quot;40&quot;&gt;Al-Aleem Mosque"><img src="logo.png" alt="" width="40" height="40">مسجد العليم</a>
+    <nav aria-label="أقسام الموقع" data-en-aria="Site sections">
+      <a href="#top" data-en="Home">الرئيسية</a>
+      <a href="#give" class="navgive" data-en="Donate">تبرّع</a>
     </nav>
+    <button class="langbtn" id="langbtn" type="button" lang="en">English</button>
   </div>
 </header>
 
@@ -207,35 +228,37 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <path d="M0 127 H900" stroke-width="3"/>
     </svg>
     <div class="wrap">
-      <img class="logo" src="logo.png" alt="شعار مسجد العليم جلّ جلاله" width="210" height="210">
-      <h1>مسجد العليم</h1>
-      <span class="jj">جلّ جلاله</span>
-      <p class="verse">﴿إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ مَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ وَأَقَامَ الصَّلَاةَ وَآتَى الزَّكَاةَ وَلَمْ يَخْشَ إِلَّا اللَّهَ ۖ فَعَسَىٰ أُولَٰئِكَ أَن يَكُونُوا مِنَ الْمُهْتَدِينَ﴾</p>
-      <p class="lead">ندعوكم إلى التبرع بالمواد العينية أو النقدية لبناء مسجد العليم.</p>
+      <img class="logo" src="logo.png" alt="شعار مسجد العليم جلّ جلاله" data-en-alt="Logo of Al-Aleem Mosque" width="210" height="210">
+      <h1 data-en="Al-Aleem Mosque">مسجد العليم</h1>
+      <span class="jj" data-en="The All-Knowing, exalted is His majesty">جلّ جلاله</span>
+      <p class="verse" dir="rtl" lang="ar">﴿إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ مَنْ آمَنَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ وَأَقَامَ الصَّلَاةَ وَآتَى الزَّكَاةَ وَلَمْ يَخْشَ إِلَّا اللَّهَ ۖ فَعَسَىٰ أُولَٰئِكَ أَن يَكُونُوا مِنَ الْمُهْتَدِينَ﴾</p>
+      <p class="verse-en" lang="en">“The mosques of Allah are only to be maintained by those who believe in Allah and the Last Day, establish prayer, give zakah and fear none but Allah. It is they who are expected to be rightly guided.” (Meaning of At-Tawbah 9:18)</p>
+      <p class="lead" data-en="We invite you to donate materials or money to help build Al-Aleem Mosque.">ندعوكم إلى التبرع بالمواد العينية أو النقدية لبناء مسجد العليم.</p>
       <div class="cta">
-        <a class="btn p" href="#give">طريقة التبرع</a>
-        <a class="btn g" href="#contact">تواصل معنا</a>
+        <a class="btn p" href="#give" data-en="How to donate">طريقة التبرع</a>
+        <a class="btn g" href="#contact" data-en="Contact us">تواصل معنا</a>
       </div>
     </div>
   </div>
 
   <section id="about">
     <div class="wrap">
-      <h2>عن <b>المسجد</b></h2>
-      <p class="sub">مسجد العليم في ولاية العامرات، وهو قيد البناء، وكل مساهمة، عينية أو نقدية، تقرّبه من الافتتاح.</p>
-      <div class="grid">
-        <div class="card">
-          <span class="tag">المشروع</span>
-          <h3>بناء مسجد العليم</h3>
-          <p>نستقبل التبرعات بالمواد العينية أو النقدية للمساهمة في بناء المسجد.</p>
-        </div>
-        <div class="card">
-          <span class="tag">الموقع</span>
-          <h3>العامرات</h3>
-          <p>العتكية - المدر</p>
-        </div>
-        <div class="card pic">
-          <img src="photos/b4.jpg" alt="مبنى مسجد العليم قيد البناء" width="406" height="234" style="object-position:50% 44%">
+      <h2 data-en="About &lt;b&gt;the mosque&lt;/b&gt;">عن <b>المسجد</b></h2>
+      <p class="sub" data-en="Al-Aleem Mosque is in the Wilayat of Al Amerat and is under construction. Every contribution, in kind or in cash, brings it closer to opening.">مسجد العليم في ولاية العامرات، وهو قيد البناء، وكل مساهمة، عينية أو نقدية، تقرّبه من الافتتاح.</p>
+      <div class="aboutpic">
+        <img src="photos/b4.jpg" alt="مبنى مسجد العليم قيد البناء" data-en-alt="Al-Aleem Mosque building under construction" width="900" height="1600">
+        <div class="ov">
+          <div>
+            <span class="tag" data-en="The project">المشروع</span>
+            <h3 data-en="Building Al-Aleem Mosque">بناء مسجد العليم</h3>
+            <p data-en="We accept donations of materials or money to help build the mosque.">نستقبل التبرعات بالمواد العينية أو النقدية للمساهمة في بناء المسجد.</p>
+          </div>
+          <div>
+            <span class="tag" data-en="Location">الموقع</span>
+            <h3 data-en="Al Amerat">العامرات</h3>
+            <p data-en="Al Atkiya - Al Madar">العتكية - المدر</p>
+            <a class="mapbtn" href="https://goo.gl/maps/FhVd5D3D7vvQkHZDA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-en="Open in Google Maps">افتح الموقع في الخريطة</span></a>
+          </div>
         </div>
       </div>
     </div>
@@ -243,43 +266,43 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
   <section id="photos">
     <div class="wrap">
-      <h2>صور من <b>موقع البناء</b></h2>
+      <h2 data-en="Photos from &lt;b&gt;the construction site&lt;/b&gt;">صور من <b>موقع البناء</b></h2>
       <div class="gal">
-        <button class="gi" type="button" data-i="1"><img src="photos/b1-t.jpg" alt="صورة 1 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="2"><img src="photos/b2-t.jpg" alt="صورة 2 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="3"><img src="photos/b3-t.jpg" alt="صورة 3 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="5"><img src="photos/b5-t.jpg" alt="صورة 4 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
-        <button class="gi" type="button" data-i="6"><img src="photos/b6-t.jpg" alt="صورة 5 من موقع بناء مسجد العليم" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="1"><img src="photos/b1-t.jpg" alt="صورة 1 من موقع بناء مسجد العليم" data-en-alt="Photo 1 from the construction site of Al-Aleem Mosque" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="2"><img src="photos/b2-t.jpg" alt="صورة 2 من موقع بناء مسجد العليم" data-en-alt="Photo 2 from the construction site of Al-Aleem Mosque" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="3"><img src="photos/b3-t.jpg" alt="صورة 3 من موقع بناء مسجد العليم" data-en-alt="Photo 3 from the construction site of Al-Aleem Mosque" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="5"><img src="photos/b5-t.jpg" alt="صورة 4 من موقع بناء مسجد العليم" data-en-alt="Photo 4 from the construction site of Al-Aleem Mosque" width="420" height="747" loading="lazy"></button>
+        <button class="gi" type="button" data-i="6"><img src="photos/b6-t.jpg" alt="صورة 5 من موقع بناء مسجد العليم" data-en-alt="Photo 5 from the construction site of Al-Aleem Mosque" width="420" height="747" loading="lazy"></button>
       </div>
     </div>
   </section>
 
-  <dialog id="lb" aria-label="عرض الصورة">
+  <dialog id="lb" aria-label="عرض الصورة" data-en-aria="Photo viewer">
     <img id="lbimg" alt="">
     <div class="lbbar">
-      <button type="button" id="lbprev">السابقة</button>
-      <button type="button" id="lbclose">إغلاق</button>
-      <button type="button" id="lbnext">التالية</button>
+      <button type="button" id="lbprev" data-en="Previous">السابقة</button>
+      <button type="button" id="lbclose" data-en="Close">إغلاق</button>
+      <button type="button" id="lbnext" data-en="Next">التالية</button>
     </div>
   </dialog>
 
   <section id="journey">
     <div class="wrap">
-      <h2>الحملات السابقة <b>التي تمت</b></h2>
-      <p class="sub">حملات اكتمل مبلغها بالكامل.</p>
+      <h2 data-en="Completed &lt;b&gt;past campaigns&lt;/b&gt;">الحملات السابقة <b>التي تمت</b></h2>
+      <p class="sub" data-en="Campaigns whose full amount was raised.">حملات اكتمل مبلغها بالكامل.</p>
       <ol class="tl">
         <li class="done">
-          <span class="ok">تمت بالكامل</span>
-          <time>10/10/2025 · تحديث 56</time>
-          <h3>مشروع بناء مسجد العليم</h3>
-          <p>اكتمل مبلغ الصبيه والمقاول.</p>
+          <span class="ok" data-en="Fully completed">تمت بالكامل</span>
+          <time data-en="10/10/2025 · Update 56">10/10/2025 · تحديث 56</time>
+          <h3 data-en="Al-Aleem Mosque building project">مشروع بناء مسجد العليم</h3>
+          <p data-en="The amount for the concrete pouring and the contractor was completed.">اكتمل مبلغ الصبيه والمقاول.</p>
         </li>
         <li class="done">
-          <span class="ok">تمت بالكامل</span>
-          <time>الجمعة 6 نوفمبر</time>
-          <h3>حملة المساهمة لشراء وتركيب النوافذ والأبواب</h3>
-          <dl><dt>المبلغ المطلوب</dt><dd>5000 ريال</dd></dl>
-          <p class="q">بنيان في الأرض، أجرة في السماء. ليكن لك سهم في بناء هذا المسجد.</p>
+          <span class="ok" data-en="Fully completed">تمت بالكامل</span>
+          <time data-en="Friday, 6 November">الجمعة 6 نوفمبر</time>
+          <h3 data-en="Campaign to buy and install the windows and doors">حملة المساهمة لشراء وتركيب النوافذ والأبواب</h3>
+          <dl><dt data-en="Amount needed">المبلغ المطلوب</dt><dd data-en="5000 rials">5000 ريال</dd></dl>
+          <p class="q" data-en="A building on earth, a reward in heaven. Have a share in building this mosque.">بنيان في الأرض، أجرة في السماء. ليكن لك سهم في بناء هذا المسجد.</p>
         </li>
       </ol>
     </div>
@@ -287,100 +310,101 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
   <section id="campaign">
     <div class="wrap">
-      <span class="tag" id="ctitle">حملة المساهمة للشراء والتركيب</span>
-      <h2 id="ctag">بعطائكم نكمل بناء بيت الله</h2>
+      <span class="tag" id="ctitle" data-en="Campaign to buy and install">حملة المساهمة للشراء والتركيب</span>
+      <h2 id="ctag" data-en="With your giving we complete the building of the house of Allah">بعطائكم نكمل بناء بيت الله</h2>
       <div class="goal card">
         <div class="gtop">
-          <div><small>المدفوع</small><strong id="paid">4544 ريال</strong></div>
-          <div><small>المتبقي</small><strong id="left">9456 ريال</strong></div>
-          <div><small>المجموع</small><strong id="total">14000 ريال</strong></div>
+          <div><small data-en="Paid">المدفوع</small><strong id="paid" data-en="4544 rials">4544 ريال</strong></div>
+          <div><small data-en="Remaining">المتبقي</small><strong id="left" data-en="9456 rials">9456 ريال</strong></div>
+          <div><small data-en="Total">المجموع</small><strong id="total" data-en="14000 rials">14000 ريال</strong></div>
         </div>
-        <div class="bar" id="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال"><i id="barfill" style="width:32.5%"></i></div>
-        <p class="pct" id="pct">تم جمع 32% من المبلغ</p>
+        <div class="bar" id="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال" data-en-aria="Paid 4544 of 14000 rials"><i id="barfill" style="width:32.5%"></i></div>
+        <p class="pct" id="pct" data-en="32% of the amount raised">تم جمع 32% من المبلغ</p>
         <p class="pct" id="cdate" hidden></p>
       </div>
       <div class="items" id="citems">
-        <div class="item"><b>أدوات الكهرباء</b><span>4000 ريال</span></div>
-        <div class="item"><b>المواد الصحية</b><span>3000 ريال</span></div>
-        <div class="item"><b>تكملة المنارة</b><span>7000 ريال</span></div>
+        <div class="item"><b data-en="Electrical supplies">أدوات الكهرباء</b><span data-en="4000 rials">4000 ريال</span></div>
+        <div class="item"><b data-en="Plumbing and sanitary ware">المواد الصحية</b><span data-en="3000 rials">3000 ريال</span></div>
+        <div class="item"><b data-en="Completing the minaret">تكملة المنارة</b><span data-en="7000 rials">7000 ريال</span></div>
       </div>
-      <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#give">ساهم الحين</a></div>
+      <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#give" data-en="Donate now">ساهم الحين</a>
+        <a class="btn g share" id="share" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span data-en="Share on WhatsApp">شارك الحملة في الواتساب</span></a></div>
     </div>
   </section>
 
   <section id="updates">
     <div class="wrap">
-      <h2>آخر <b>التحديثات</b></h2>
-      <p class="sub">وين راحت التبرعات، وكم باقي لإكمال البناء.</p>
-      <div id="ulist" class="ulist"><p class="empty">لا توجد تحديثات بعد.</p></div>
+      <h2 data-en="Latest &lt;b&gt;updates&lt;/b&gt;">آخر <b>التحديثات</b></h2>
+      <p class="sub" data-en="Where the donations went, and how much is left to finish the building.">وين راحت التبرعات، وكم باقي لإكمال البناء.</p>
+      <div id="ulist" class="ulist"><p class="empty" data-en="No updates yet.">لا توجد تحديثات بعد.</p></div>
     </div>
   </section>
 
   <section id="give" class="give">
     <div class="wrap">
-      <h2>ساهم في <b>البناء</b></h2>
-      <p class="sub">للتبرعات النقدية، حوّل إلى حساب المسجد أو برقم الهاتف. وللتبرع بالمواد العينية تواصل مع الأرقام في قسم التواصل.</p>
+      <h2 data-en="Help &lt;b&gt;build&lt;/b&gt;">ساهم في <b>البناء</b></h2>
+      <p class="sub" data-en="For cash donations, transfer to the mosque’s account or by phone number. To donate materials, contact the numbers in the contact section.">للتبرعات النقدية، حوّل إلى حساب المسجد أو برقم الهاتف. وللتبرع بالمواد العينية تواصل مع الأرقام في قسم التواصل.</p>
       <div class="grid">
         <div class="card">
-          <h3>تحويل بنكي</h3>
-          <p>بنك ميثاق، باسم مسجد العليم</p>
-          <div class="num"><small>رقم الحساب</small><span id="acc">0633500779380001</span><button class="copy" data-c="acc" type="button">نسخ</button></div>
+          <h3 data-en="Bank transfer">تحويل بنكي</h3>
+          <p data-en="Meethaq Bank, in the name of Al-Aleem Mosque">بنك ميثاق، باسم مسجد العليم</p>
+          <div class="num"><small data-en="Account number">رقم الحساب</small><span id="acc">0633500779380001</span><button class="copy" data-c="acc" type="button" data-en="Copy">نسخ</button></div>
         </div>
         <div class="card">
-          <h3>برقم الهاتف</h3>
-          <p>أو برقم هاتف يونس الوهيبي</p>
-          <div class="num"><small>رقم الهاتف</small><span id="ph1">99646582</span><button class="copy" data-c="ph1" type="button">نسخ</button></div>
+          <h3 data-en="By phone number">برقم الهاتف</h3>
+          <p data-en="Or to the phone number of Yunus Al Wahaibi">أو برقم هاتف يونس الوهيبي</p>
+          <div class="num"><small data-en="Phone number">رقم الهاتف</small><span id="ph1">99646582</span><button class="copy" data-c="ph1" type="button" data-en="Copy">نسخ</button></div>
         </div>
       </div>
-      <div class="cta"><a class="btn g" href="#gift" style="color:#fff;border-color:#fff">تبرع كهدية لمن تحب</a></div>
-      <p class="dua">نسأل الله أن يجعلكم ممن يسعون إلى الخير ويدعون إليه<br>جزاكم الله خيراً</p>
+      <div class="cta"><a class="btn g" href="#gift" style="color:#fff;border-color:#fff" data-en="Donate as a gift to someone you love">تبرع كهدية لمن تحب</a></div>
+      <p class="dua" data-en="May Allah make you among those who strive for good and call others to it.&lt;br&gt;May Allah reward you.">نسأل الله أن يجعلكم ممن يسعون إلى الخير ويدعون إليه<br>جزاكم الله خيراً</p>
     </div>
   </section>
 
   <section id="gift">
     <div class="wrap">
-      <span class="tag">تبرع كهدية</span>
-      <h2>أهدِ الأجر <b>لمن تحب</b></h2>
-      <p class="sub">تبرّع لبناء المسجد باسم شخص عزيز عليك، ونرسل له بطاقة إهداء.</p>
+      <span class="tag" data-en="Gift donation">تبرع كهدية</span>
+      <h2 data-en="Gift the reward &lt;b&gt;to someone you love&lt;/b&gt;">أهدِ الأجر <b>لمن تحب</b></h2>
+      <p class="sub" data-en="Donate to the building of the mosque in the name of someone dear to you, and we will send them a gift card.">تبرّع لبناء المسجد باسم شخص عزيز عليك، ونرسل له بطاقة إهداء.</p>
       <div class="gf">
         <div class="card">
-          <h3>بيانات المُهدي</h3>
-          <label for="gdonor">اسم المتبرع</label>
+          <h3 data-en="Donor details">بيانات المُهدي</h3>
+          <label for="gdonor" data-en="Donor name">اسم المتبرع</label>
           <input id="gdonor" autocomplete="name" maxlength="40">
-          <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</label>
-          <h3 style="margin-top:20px">بيانات المُهدى إليه</h3>
-          <label for="gname">اسم الشخص</label>
+          <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
+          <h3 style="margin-top:20px" data-en="Recipient details">بيانات المُهدى إليه</h3>
+          <label for="gname" data-en="Person’s name">اسم الشخص</label>
           <input id="gname" maxlength="40">
-          <label for="gphone">رقم واتساب الشخص</label>
+          <label for="gphone" data-en="Person’s WhatsApp number">رقم واتساب الشخص</label>
           <div class="gphone"><span>+968</span><input id="gphone" type="tel" inputmode="numeric" maxlength="15" placeholder="9XXXXXXX"></div>
-          <h3 style="margin-top:20px">مبلغ التبرع</h3>
-          <div class="amts" role="group" aria-label="مبلغ التبرع">
-            <button type="button" data-a="5" aria-pressed="false">5 ر.ع</button>
-            <button type="button" data-a="10" aria-pressed="false">10 ر.ع</button>
-            <button type="button" data-a="20" aria-pressed="false">20 ر.ع</button>
-            <button type="button" data-a="x" aria-pressed="false">مبلغ آخر</button>
+          <h3 style="margin-top:20px" data-en="Donation amount">مبلغ التبرع</h3>
+          <div class="amts" role="group" aria-label="مبلغ التبرع" data-en-aria="Donation amount">
+            <button type="button" data-a="5" aria-pressed="false" data-en="5 OMR">5 ر.ع</button>
+            <button type="button" data-a="10" aria-pressed="false" data-en="10 OMR">10 ر.ع</button>
+            <button type="button" data-a="20" aria-pressed="false" data-en="20 OMR">20 ر.ع</button>
+            <button type="button" data-a="x" aria-pressed="false" data-en="Other amount">مبلغ آخر</button>
           </div>
-          <input id="gother" type="number" inputmode="decimal" min="1" step="any" placeholder="اكتب المبلغ بالريال" aria-label="مبلغ آخر" hidden>
-          <label for="grc">صورة إيصال التحويل</label>
+          <input id="gother" type="number" inputmode="decimal" min="1" step="any" placeholder="اكتب المبلغ بالريال" aria-label="مبلغ آخر" data-en-ph="Amount in rials" data-en-aria="Other amount" hidden>
+          <label for="grc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
           <input id="grc" type="file" accept="image/*">
-          <img id="grcprev" alt="صورة الإيصال" hidden style="display:block;max-width:160px;max-height:200px;border-radius:10px;margin-top:8px;border:1px solid var(--line)">
+          <img id="grcprev" alt="صورة الإيصال" data-en-alt="Receipt photo" hidden style="display:block;max-width:160px;max-height:200px;border-radius:10px;margin-top:8px;border:1px solid var(--line)">
           <ol class="gsteps">
-            <li>حوّل المبلغ إلى حساب المسجد في قسم «ساهم في البناء».</li>
-            <li>أرفق صورة إيصال التحويل، واضغط «أرسل طلب الإهداء».</li>
-            <li>بعد التأكد من التحويل، نرسل بطاقة الإهداء للشخص في الواتساب.</li>
+            <li data-en="Transfer the amount to the mosque’s account in the «Help build» section.">حوّل المبلغ إلى حساب المسجد في قسم «ساهم في البناء».</li>
+            <li data-en="Attach the transfer receipt photo and press «Send gift request».">أرفق صورة إيصال التحويل، واضغط «أرسل طلب الإهداء».</li>
+            <li data-en="After we confirm the transfer, we send the gift card to the person on WhatsApp.">بعد التأكد من التحويل، نرسل بطاقة الإهداء للشخص في الواتساب.</li>
           </ol>
           <div class="gbtns">
-            <button class="btn p" id="gsend" type="button">أرسل طلب الإهداء</button>
+            <button class="btn p" id="gsend" type="button" data-en="Send gift request">أرسل طلب الإهداء</button>
           </div>
           <p id="gmsg" role="status"></p>
         </div>
         <div>
-          <p class="sub" style="margin:0 0 10px;text-align:center">هكذا تصل البطاقة للشخص في الواتساب</p>
-          <div class="chat" aria-label="معاينة بطاقة الإهداء">
-            <div class="ch"><img src="logo.png" alt="" width="36" height="36"><div><b>مسجد العليم</b><small>متصل الآن</small></div></div>
+          <p class="sub" style="margin:0 0 10px;text-align:center" data-en="This is how the card reaches the person on WhatsApp">هكذا تصل البطاقة للشخص في الواتساب</p>
+          <div class="chat" aria-label="معاينة بطاقة الإهداء" data-en-aria="Gift card preview">
+            <div class="ch"><img src="logo.png" alt="" width="36" height="36"><div><b>مسجد العليم</b><small data-en="online">متصل الآن</small></div></div>
             <div class="cb">
-              <span class="day">اليوم</span>
-              <div class="bub"><canvas id="gcard" width="1080" height="1350" role="img" aria-label="بطاقة الإهداء"></canvas><p id="gcap"></p><small id="gtime"></small></div>
+              <span class="day" data-en="Today">اليوم</span>
+              <div class="bub"><canvas id="gcard" width="1080" height="1350" role="img" aria-label="بطاقة الإهداء" data-en-aria="Gift card"></canvas><p id="gcap"></p><small id="gtime"></small></div>
             </div>
           </div>
         </div>
@@ -390,11 +414,11 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
   <section id="contact">
     <div class="wrap">
-      <h2>للتواصل <b>والاستفسار</b></h2>
-      <p class="sub">تواصل معنا للاستفسار أو للتبرع بالمواد العينية.</p>
+      <h2 data-en="Contact &lt;b&gt;and enquiries&lt;/b&gt;">للتواصل <b>والاستفسار</b></h2>
+      <p class="sub" data-en="Contact us for enquiries or to donate materials.">تواصل معنا للاستفسار أو للتبرع بالمواد العينية.</p>
       <div class="people">
-        <div class="person"><b>يونس الوهيبي</b><a href="tel:+96899646582">99646582</a></div>
-        <div class="person"><b>سالم الوهيبي</b><a href="tel:+96898942388">98942388</a></div>
+        <div class="person"><b data-en="Yunus Al Wahaibi">يونس الوهيبي</b><a href="tel:+96899646582">99646582</a></div>
+        <div class="person"><b data-en="Salim Al Wahaibi">سالم الوهيبي</b><a href="tel:+96898942388">98942388</a></div>
       </div>
       <p style="margin-top:22px">
         <a class="ig" href="https://www.instagram.com/alaleem_mosque/">
@@ -413,17 +437,45 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     <use href="#mosque" x="440" y="0" width="280" height="130"/>
     <use href="#mosque" x="680" y="15" width="250" height="115"/>
   </svg>
-  <div class="foot">مسجد العليم جلّ جلاله · تصميم أفق · <a href="updates.html">دخول المحررين</a></div>
+  <div class="foot" data-en="Al-Aleem Mosque · Designed by Afouq · &lt;a href=&quot;updates.html&quot;&gt;Editors login&lt;/a&gt; (Arabic)">مسجد العليم جلّ جلاله · تصميم أفق · <a href="updates.html">دخول المحررين</a></div>
 </footer>
 
+<script>
+var EN = document.documentElement.lang === 'en';
+(function () {
+  if (EN) {
+    document.title = 'Al-Aleem Mosque';
+    document.querySelectorAll('[data-en]').forEach(function (e) { e.innerHTML = e.getAttribute('data-en'); });
+    document.querySelectorAll('[data-en-alt]').forEach(function (e) { e.alt = e.getAttribute('data-en-alt'); });
+    document.querySelectorAll('[data-en-aria]').forEach(function (e) { e.setAttribute('aria-label', e.getAttribute('data-en-aria')); });
+    document.querySelectorAll('[data-en-ph]').forEach(function (e) { e.placeholder = e.getAttribute('data-en-ph'); });
+  }
+  var b = document.getElementById('langbtn');
+  b.textContent = EN ? 'عربي' : 'English';
+  b.lang = EN ? 'ar' : 'en';
+  b.setAttribute('aria-label', EN ? 'عرض الموقع بالعربي' : 'View the site in English');
+  b.addEventListener('click', function () {
+    try { localStorage.setItem('lang', EN ? 'ar' : 'en'); } catch (e) {}
+    location.reload();
+  });
+  // مشاركة الحملة في الواتساب
+  var sh = document.getElementById('share');
+  sh.addEventListener('click', function () {
+    var url = location.origin + location.pathname + '#campaign';
+    var t = (document.getElementById('ctitle').textContent || '').trim();
+    var msg = EN ? (t + '\nHelp build Al-Aleem Mosque:\n' + url) : (t + '\nساهم معنا في بناء مسجد العليم:\n' + url);
+    sh.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  });
+})();
+</script>
 <script>
 {
   for (const b of document.querySelectorAll('.copy')) {
     b.addEventListener('click', async () => {
       const t = document.getElementById(b.dataset.c).textContent.trim();
-      try { await navigator.clipboard.writeText(t); b.textContent = 'تم النسخ'; b.classList.add('ok'); }
-      catch (e) { b.textContent = 'انسخه يدويًا'; }
-      setTimeout(() => { b.textContent = 'نسخ'; b.classList.remove('ok'); }, 2000);
+      try { await navigator.clipboard.writeText(t); b.textContent = EN ? 'Copied' : 'تم النسخ'; b.classList.add('ok'); }
+      catch (e) { b.textContent = EN ? 'Copy it manually' : 'انسخه يدويًا'; }
+      setTimeout(() => { b.textContent = EN ? 'Copy' : 'نسخ'; b.classList.remove('ok'); }, 2000);
     });
   }
 }
@@ -451,12 +503,13 @@ const $ = id => document.getElementById(id);
 const cv = $('gcard'), logo = loadLogo();
 let amount = '', receipt = '', busy = false;
 const val = id => $(id).value.trim().replace(/\s+/g, ' ');
+const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
 function draw() {
   const name = val('gname') || '[اسم المُهدى إليه]', donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
   drawGiftCard(cv, { name, donor }, logo.img);
   $('gcap').textContent = 'إهداء من ' + donor + ' إلى ' + name;
 }
-$('gtime').textContent = new Date().toLocaleTimeString('ar-OM-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Muscat' });
+$('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-OM-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Muscat' });
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
 $('ghide').addEventListener('change', draw);
@@ -472,10 +525,10 @@ const say = t => { $('gmsg').textContent = t; };
 $('grc').addEventListener('change', async () => {
   const f = $('grc').files[0]; receipt = ''; $('grcprev').hidden = true;
   if (!f) return;
-  if (!f.type.startsWith('image/')) { say('الإيصال لازم يكون صورة.'); $('grc').value = ''; return; }
-  say('جاري تجهيز صورة الإيصال...');
+  if (!f.type.startsWith('image/')) { say(T('الإيصال لازم يكون صورة.', 'The receipt must be a photo.')); $('grc').value = ''; return; }
+  say(T('جاري تجهيز صورة الإيصال...', 'Preparing the receipt photo...'));
   receipt = await compressImage(f) || '';
-  if (!receipt) { say('ما قدرت أجهز الصورة، جرّب صورة ثانية.'); $('grc').value = ''; return; }
+  if (!receipt) { say(T('ما قدرت أجهز الصورة، جرّب صورة ثانية.', 'Could not prepare the photo. Try another one.')); $('grc').value = ''; return; }
   $('grcprev').src = receipt; $('grcprev').hidden = false; say('');
 });
 let fb = null;
@@ -490,22 +543,22 @@ async function store() {
 $('gsend').addEventListener('click', async () => {
   if (busy) return;
   const donor = val('gdonor'), name = val('gname'), phone = normPhone($('gphone').value), amt = Number(amount);
-  if (!donor) return say('اكتب اسم المتبرع.');
-  if (!name) return say('اكتب اسم الشخص المُهدى إليه.');
-  if (!phone) return say('اكتب رقم واتساب الشخص (8 أرقام).');
-  if (!(amt > 0) || amt > 100000) return say('اختر مبلغ التبرع.');
-  if (!receipt) return say('أرفق صورة إيصال التحويل.');
-  if (!firebaseConfig.apiKey) return say('الطلبات غير متاحة الحين.');
-  busy = true; $('gsend').disabled = true; say('جاري إرسال الطلب...');
+  if (!donor) return say(T('اكتب اسم المتبرع.', 'Write the donor name.'));
+  if (!name) return say(T('اكتب اسم الشخص المُهدى إليه.', 'Write the name of the person receiving the gift.'));
+  if (!phone) return say(T('اكتب رقم واتساب الشخص (8 أرقام).', 'Write the person’s WhatsApp number (8 digits).'));
+  if (!(amt > 0) || amt > 100000) return say(T('اختر مبلغ التبرع.', 'Choose the donation amount.'));
+  if (!receipt) return say(T('أرفق صورة إيصال التحويل.', 'Attach the transfer receipt photo.'));
+  if (!firebaseConfig.apiKey) return say(T('الطلبات غير متاحة الحين.', 'Requests are not available right now.'));
+  busy = true; $('gsend').disabled = true; say(T('جاري إرسال الطلب...', 'Sending the request...'));
   try {
     const { F, db } = await store();
     await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
-    say('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.');
+    say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
     ['gdonor', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {
-    say(e?.code === 'permission-denied' ? 'ما قدرنا نستقبل الطلب الحين، تواصل معنا على الأرقام تحت.' : 'صار خطأ، جرّب مرة ثانية.');
+    say(e?.code === 'permission-denied' ? T('ما قدرنا نستقبل الطلب الحين، تواصل معنا على الأرقام تحت.', 'We could not receive the request right now. Please contact us on the numbers below.') : T('صار خطأ، جرّب مرة ثانية.', 'Something went wrong. Please try again.'));
   } finally { busy = false; $('gsend').disabled = false; }
 });
 </script>
@@ -517,17 +570,18 @@ if (firebaseConfig.apiKey) {
   const { getFirestore, collection, query, orderBy, limit, getDocs } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const db = getFirestore(initializeApp(firebaseConfig));
   const n = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
+  const EN = document.documentElement.lang === 'en', R = EN ? ' rials' : ' ريال', LOC = EN ? 'en-GB' : 'ar-OM-u-nu-latn';
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   function setFigures(total, remaining) {
     if (!(total > 0) || !(remaining >= 0)) return;
     const paid = Math.max(0, total - remaining), pc = Math.min(100, paid / total * 100);
-    $('paid').textContent = n(paid) + ' ريال';
-    $('left').textContent = n(remaining) + ' ريال';
-    $('total').textContent = n(total) + ' ريال';
+    $('paid').textContent = n(paid) + R;
+    $('left').textContent = n(remaining) + R;
+    $('total').textContent = n(total) + R;
     $('barfill').style.width = pc.toFixed(1) + '%';
-    $('bar').setAttribute('aria-label', `المدفوع ${n(paid)} من ${n(total)} ريال`);
-    $('pct').textContent = `تم جمع ${Math.floor(pc)}% من المبلغ`;
+    $('bar').setAttribute('aria-label', EN ? `Paid ${n(paid)} of ${n(total)} rials` : `المدفوع ${n(paid)} من ${n(total)} ريال`);
+    $('pct').textContent = EN ? `${Math.floor(pc)}% of the amount raised` : `تم جمع ${Math.floor(pc)}% من المبلغ`;
   }
   let campaignSet = false;
   // الحملات
@@ -543,16 +597,16 @@ if (firebaseConfig.apiKey) {
       $('ctag').hidden = !active.tagline;
       const box = $('citems'); box.textContent = '';
       for (const it of items) {
-        const d = el('div', 'item'); d.append(el('b', '', it.name || ''), el('span', '', n(it.amount || 0) + ' ريال'));
+        const d = el('div', 'item'); d.append(el('b', '', it.name || ''), el('span', '', n(it.amount || 0) + R));
         if (typeof it.paid === 'number' && it.amount > 0) {
           const ib = el('div', 'ib'), i = el('i'); i.style.width = Math.min(100, it.paid / it.amount * 100).toFixed(1) + '%'; ib.append(i);
-          d.append(ib, el('small', '', `المدفوع ${n(it.paid)} من ${n(it.amount)} ريال`));
+          d.append(ib, el('small', '', EN ? `Paid ${n(it.paid)} of ${n(it.amount)} rials` : `المدفوع ${n(it.paid)} من ${n(it.amount)} ريال`));
         }
         box.append(d);
       }
       setFigures(total, Math.max(0, total - (Number(active.paid) || 0)));
       const ud = active.updatedAt?.toDate?.();
-      if (ud) { $('cdate').textContent = 'آخر تحديث: ' + ud.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }); $('cdate').hidden = false; }
+      if (ud) { $('cdate').textContent = (EN ? 'Last updated: ' : 'آخر تحديث: ') + ud.toLocaleDateString(LOC, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }); $('cdate').hidden = false; }
       campaignSet = true;
     }
     const tl = document.querySelector('#journey .tl');
@@ -561,8 +615,8 @@ if (firebaseConfig.apiKey) {
       const total = items.reduce((a, i) => a + (Number(i.amount) || 0), 0);
       const li = el('li', 'done');
       const dt = c.updatedAt?.toDate?.();
-      li.append(el('span', 'ok', 'تمت بالكامل'), el('time', '', dt ? dt.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('h3', '', c.title || ''));
-      const dl = el('dl'); dl.append(el('dt', '', 'المبلغ المطلوب'), el('dd', '', n(total) + ' ريال')); li.append(dl);
+      li.append(el('span', 'ok', EN ? 'Fully completed' : 'تمت بالكامل'), el('time', '', dt ? dt.toLocaleDateString(LOC, { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('h3', '', c.title || ''));
+      const dl = el('dl'); dl.append(el('dt', '', EN ? 'Amount needed' : 'المبلغ المطلوب'), el('dd', '', n(total) + R)); li.append(dl);
       if (items.length) li.append(el('p', '', items.map(i => i.name).filter(Boolean).join('، ')));
       tl.append(li);
     }
@@ -578,15 +632,15 @@ if (firebaseConfig.apiKey) {
         const a = el('article', 'up');
         const dt = u.createdAt?.toDate?.();
         const dl = el('dl');
-        for (const [k, v] of [['المبلغ', n(u.amount) + ' ريال'], ['وين يروح', u.purpose], ['المتبقي', n(u.remaining) + ' ريال']]) {
+        for (const [k, v] of [[EN ? 'Amount' : 'المبلغ', n(u.amount) + R], [EN ? 'Where it goes' : 'وين يروح', u.purpose], [EN ? 'Remaining' : 'المتبقي', n(u.remaining) + R]]) {
           if (v === undefined || v === '') continue;
           dl.append(el('dt', '', k), el('dd', '', v));
         }
-        a.append(el('time', '', dt ? dt.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('p', '', u.text || ''), dl);
+        a.append(el('time', '', dt ? dt.toLocaleDateString(LOC, { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('p', '', u.text || ''), dl);
         const ph = (Array.isArray(u.photos) ? u.photos : []).filter(x => String(x).startsWith('data:image/'));
         if (ph.length) {
           const g = el('div', 'uph');
-          ph.forEach((src, i) => { const b = el('button'); b.type = 'button'; const im = el('img'); im.src = src; im.alt = 'صورة من التحديث ' + (i + 1); im.loading = 'lazy'; b.append(im); b.addEventListener('click', () => window.lbShow?.(src, im.alt)); g.append(b); });
+          ph.forEach((src, i) => { const b = el('button'); b.type = 'button'; const im = el('img'); im.src = src; im.alt = (EN ? 'Update photo ' : 'صورة من التحديث ') + (i + 1); im.loading = 'lazy'; b.append(im); b.addEventListener('click', () => window.lbShow?.(src, im.alt)); g.append(b); });
           a.append(g);
         }
         list.append(a);
