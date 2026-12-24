@@ -181,8 +181,8 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <p class="msg" id="pmsg"></p>
       <div id="pout" hidden>
         <img id="pimg" alt="بوستر التحديث" style="display:block;width:min(100%,320px);margin:16px auto 0;border-radius:12px;border:1px solid var(--line)">
-        <p style="text-align:center"><a id="pdl" download="alaleem-update.png" class="dl">تنزيل الصورة</a></p>
-        <p class="msg" style="text-align:center">في الجوال: اضغطي مطولًا على الصورة واختاري حفظ.</p>
+        <p style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="pshare" type="button" hidden>حفظ أو مشاركة البوستر</button><a id="pdl" download="alaleem-story.png" class="dl">تنزيل البوستر</a></p>
+        <p class="msg" style="text-align:center">في الآيفون: اضغط «حفظ أو مشاركة البوستر» واختر «حفظ الصورة»، أو اضغط مطولًا على البوستر واختر «حفظ في الصور».</p>
       </div>
     </div>
 
@@ -367,10 +367,20 @@ if (!firebaseConfig.apiKey) {
     if (y < H - 150) { c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('للتواصل: يونس الوهيبي 99646582 · سالم الوهيبي 98942388', W / 2, y); }
     c.fillStyle = MD; c.fillRect(0, H - 130, W, 130);
     c.fillStyle = '#fff'; c.font = '700 60px "Aref Ruqaa", serif'; c.fillText('جزاكم الله خيراً', W / 2, H - 45);
-    const url = cv.toDataURL('image/png');
-    $('pimg').src = url; $('pdl').href = url; $('pout').hidden = false;
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    if (posterURL) URL.revokeObjectURL(posterURL);
+    posterURL = URL.createObjectURL(blob);
+    posterFile = new File([blob], 'alaleem-story.png', { type: 'image/png' });
+    $('pimg').src = posterURL; $('pdl').href = posterURL; $('pout').hidden = false;
+    $('pshare').hidden = !(navigator.canShare && navigator.canShare({ files: [posterFile] }));
     $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  let posterURL = '', posterFile = null;
+  $('pshare').onclick = async () => {
+    if (!posterFile) return;
+    try { await navigator.share({ files: [posterFile] }); }
+    catch (e) { if (e.name !== 'AbortError') say('pmsg', 'ما قدرت أفتح المشاركة، اضغط مطولًا على البوستر واختر حفظ.', true); }
+  };
   $('mkposter').onclick = () => latest ? poster(latest) : $('cposter').onclick();
 
   // ===== الحملة =====
@@ -525,7 +535,7 @@ if (!firebaseConfig.apiKey) {
       box.append(p, sm);
       if (Array.isArray(u.photos) && u.photos.length) { const th = document.createElement('div'); th.className = 'thumbs'; for (const src of u.photos) { if (!String(src).startsWith('data:image/')) continue; const im = document.createElement('img'); im.src = src; im.alt = ''; th.append(im); } box.append(th); }
       li.append(box);
-      const pb = document.createElement('button'); pb.className = 'g s'; pb.type = 'button'; pb.textContent = 'صورة';
+      const pb = document.createElement('button'); pb.className = 'g s'; pb.type = 'button'; pb.textContent = 'بوستر ستوري';
       pb.onclick = () => poster(u);
       li.append(pb);
       if (isOwner || u.uid === me.uid) {
