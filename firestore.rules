@@ -61,10 +61,13 @@ service cloud.firestore {
 
     match /gifts/{id} {
       allow read: if isEditor();
-      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'design', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'design', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['donor', 'hideName', 'design', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.hideName is bool
         && request.resource.data.design in [1, 2, 3]
+        && (!('donorEmail' in request.resource.data)
+            || (request.resource.data.donorEmail is string && request.resource.data.donorEmail.size() <= 100
+                && request.resource.data.donorEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')))
         && request.resource.data.donor is string && request.resource.data.donor.size() > 0 && request.resource.data.donor.size() <= 40
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{10,15}$')

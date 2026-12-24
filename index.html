@@ -379,6 +379,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <h3 data-en="Donor details">بيانات المُهدي</h3>
           <label for="gdonor" data-en="Donor name">اسم المتبرع</label>
           <input id="gdonor" autocomplete="name" maxlength="40">
+          <label for="gemail" data-en="Donor email &lt;small&gt;(optional, for a confirmation message)&lt;/small&gt;">إيميل المتبرع <small>(اختياري، توصلك رسالة تأكيد)</small></label>
+          <input id="gemail" type="email" autocomplete="email" maxlength="100" dir="ltr">
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
           <h3 style="margin-top:20px" data-en="Recipient details">بيانات المُهدى إليه</h3>
           <label for="gname" data-en="Person’s name">اسم الشخص</label>
@@ -555,14 +557,14 @@ $('grc').addEventListener('change', async () => {
   $('grcprev').src = receipt; $('grcprev').hidden = false; say('');
 });
 // إيميل تنبيه للمسؤولة عن طلب إهداء جديد (EmailJS، مجاني). ما يوقف الطلب لو فشل.
-function notify(p) {
+function notify(templateId, p) {
   const k = emailjsConfig;
-  if (!k.publicKey || !k.serviceId || !k.templateId) return;
+  if (!k.publicKey || !k.serviceId || !templateId) return;
   const time = new Date().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' });
   const link = new URL('updates.html', location.href).href;
   fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ service_id: k.serviceId, template_id: k.templateId, user_id: k.publicKey, template_params: { ...p, time, link } })
+    body: JSON.stringify({ service_id: k.serviceId, template_id: templateId, user_id: k.publicKey, template_params: { ...p, time, link } })
   }).catch(() => {});
 }
 let fb = null;
@@ -576,20 +578,22 @@ async function store() {
 }
 $('gsend').addEventListener('click', async () => {
   if (busy) return;
-  const donor = val('gdonor'), name = val('gname'), phone = normPhone($('gphone').value), amt = Number(amount);
+  const donorEmail = $('gemail').value.trim(), donor = val('gdonor'), name = val('gname'), phone = normPhone($('gphone').value), amt = Number(amount);
   if (!donor) return say(T('اكتب اسم المتبرع.', 'Write the donor name.'));
   if (!name) return say(T('اكتب اسم الشخص المُهدى إليه.', 'Write the name of the person receiving the gift.'));
   if (!phone) return say(T('اكتب رقم واتساب الشخص (8 أرقام).', 'Write the person’s WhatsApp number (8 digits).'));
   if (!(amt > 0) || amt > 100000) return say(T('اختر مبلغ التبرع.', 'Choose the donation amount.'));
+  if (donorEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(donorEmail)) return say(T('الإيميل مكتوب غلط.', 'The email address is not valid.'));
   if (!receipt) return say(T('أرفق صورة إيصال التحويل.', 'Attach the transfer receipt photo.'));
   if (!firebaseConfig.apiKey) return say(T('الطلبات غير متاحة الحين.', 'Requests are not available right now.'));
   busy = true; $('gsend').disabled = true; say(T('جاري إرسال الطلب...', 'Sending the request...'));
   try {
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, design, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
-    notify({ donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: String(design) });
+    await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, design, ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
+    notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: String(design), donor_email: donorEmail || '-' });
+    if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
-    ['gdonor', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
+    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {
