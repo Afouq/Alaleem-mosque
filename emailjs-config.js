@@ -2,7 +2,7 @@
 // الإيميل اللي يوصله التنبيه يُكتب في قالب EmailJS نفسه (خانة To Email)، وليس هنا.
 // إذا بقت القيم فاضية، الموقع ما يرسل إيميل.
 export const emailjsConfig = {
-  publicKey: '',
-  serviceId: '',
-  templateId: ''
+  publicKey: 'fsQRtL3GVPdZlatnh',
+  serviceId: 'Jana',
+  templateId: 'template_za00t7g'
 };
