@@ -188,7 +188,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card">
       <h2>طلبات الإهداء</h2>
-      <p class="msg">بعد التأكد من الإيصال: اضغط «1. حفظ البطاقة» عشان تنحفظ في الصور، بعدها «2. فتح واتساب الشخص»، والرسالة تطلع مكتوبة جاهزة، أرفق البطاقة من الصور واضغط إرسال.</p>
+      <p class="msg">بعد التأكد من الإيصال: اضغط «نسخ رقم الشخص»، بعدها «مشاركة البطاقة في الواتساب» واختر الواتساب اللي تبيه، والبطاقة والرسالة يروحون مع بعض. لو الشخص ليس عندك في الأسماء، الصق رقمه في بحث الواتساب.</p>
       <p class="gnew" id="gnew" role="status" hidden></p>
       <ul id="gifts" class="list" style="margin-top:12px"></ul>
       <p class="msg" id="gmsg"></p>
@@ -663,27 +663,31 @@ if (!firebaseConfig.apiKey) {
       }
       const gb = document.createElement('div'); gb.className = 'gb';
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
-      const cardBtn = mk('1. حفظ البطاقة', 's');
-      const wa = document.createElement('a'); wa.textContent = '2. فتح واتساب الشخص'; wa.target = '_blank'; wa.rel = 'noopener';
-      wa.href = 'https://wa.me/' + String(g.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(`السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم، والبطاقة مرفقة.\nنسأل الله القبول والبركة.`);
-      gb.append(wa);
+      const msg = `السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\nنسأل الله القبول والبركة.`;
+      const phoneTxt = '+' + String(g.phone || '').replace(/\D/g, '');
+      const cardBtn = mk('مشاركة البطاقة في الواتساب', 's');
+      const copyBtn = mk('نسخ رقم الشخص');
       const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
       const delBtn = mk('حذف');
       li.append(gb);
       let cv = null;
+      const copyText = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
+      copyBtn.onclick = async () => { copyBtn.textContent = (await copyText(phoneTxt)) ? 'تم نسخ الرقم ✓' : phoneTxt; };
       cardBtn.onclick = async () => {
         await glogo.ready;
         if (!cv) { cv = document.createElement('canvas'); li.append(cv); }
         drawGiftCard(cv, { name: g.name, donor: shown, design: g.design || 1 }, glogo);
-        cv.toBlob(async blob => {
-          const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
-            try { await navigator.share({ files: [file] }); cardBtn.textContent = '1. انحفظت ✓'; return; } catch (e) { if (e.name === 'AbortError') return; }
-          }
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-          cardBtn.textContent = '1. انحفظت ✓';
-        }, 'image/png');
+        const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+        const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file], text: msg })) {
+          try { await navigator.share({ files: [file], text: msg }); return; }
+          catch (e) { if (e.name === 'AbortError') return; }
+        }
+        // المتصفح ما يدعم مشاركة الصور: ننزل البطاقة وننسخ الرسالة
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        const ok = await copyText(msg);
+        say('gmsg', ok ? 'نزلت البطاقة وانسخت الرسالة. افتح الواتساب، أرفق البطاقة والصق الرسالة.' : 'نزلت البطاقة. افتح الواتساب وأرفقها.');
       };
       sentBtn.onclick = async () => {
         const next = g.status === 'sent' ? 'new' : 'sent';
