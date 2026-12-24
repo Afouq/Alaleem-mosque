@@ -188,6 +188,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .mapbtn svg{width:20px;height:20px;flex:none}
 .share{display:inline-flex;align-items:center;gap:8px}
 .share svg{width:20px;height:20px;flex:none}
+.omr{display:inline-block;width:1.25em;height:.66em;background:currentColor;-webkit-mask:url(omr.svg) center/contain no-repeat;mask:url(omr.svg) center/contain no-repeat;vertical-align:-.02em}
 </style>
 </head>
 <body>
@@ -301,7 +302,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <span class="ok" data-en="Fully completed">تمت بالكامل</span>
           <time data-en="Friday, 6 November">الجمعة 6 نوفمبر</time>
           <h3 data-en="Campaign to buy and install the windows and doors">حملة المساهمة لشراء وتركيب النوافذ والأبواب</h3>
-          <dl><dt data-en="Amount needed">المبلغ المطلوب</dt><dd data-en="5000 rials">5000 ريال</dd></dl>
+          <dl><dt data-en="Amount needed">المبلغ المطلوب</dt><dd data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 5000"><i class="omr" role="img" aria-label="ريال عماني"></i> 5000</dd></dl>
           <p class="q" data-en="A building on earth, a reward in heaven. Have a share in building this mosque.">بنيان في الأرض، أجرة في السماء. ليكن لك سهم في بناء هذا المسجد.</p>
         </li>
       </ol>
@@ -314,18 +315,18 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <h2 id="ctag" data-en="With your giving we complete the building of the house of Allah">بعطائكم نكمل بناء بيت الله</h2>
       <div class="goal card">
         <div class="gtop">
-          <div><small data-en="Paid">المدفوع</small><strong id="paid" data-en="4544 rials">4544 ريال</strong></div>
-          <div><small data-en="Remaining">المتبقي</small><strong id="left" data-en="9456 rials">9456 ريال</strong></div>
-          <div><small data-en="Total">المجموع</small><strong id="total" data-en="14000 rials">14000 ريال</strong></div>
+          <div><small data-en="Paid">المدفوع</small><strong id="paid" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 4544"><i class="omr" role="img" aria-label="ريال عماني"></i> 4544</strong></div>
+          <div><small data-en="Remaining">المتبقي</small><strong id="left" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 9456"><i class="omr" role="img" aria-label="ريال عماني"></i> 9456</strong></div>
+          <div><small data-en="Total">المجموع</small><strong id="total" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 14000"><i class="omr" role="img" aria-label="ريال عماني"></i> 14000</strong></div>
         </div>
         <div class="bar" id="bar" role="img" aria-label="المدفوع 4544 من 14000 ريال" data-en-aria="Paid 4544 of 14000 rials"><i id="barfill" style="width:32.5%"></i></div>
         <p class="pct" id="pct" data-en="32% of the amount raised">تم جمع 32% من المبلغ</p>
         <p class="pct" id="cdate" hidden></p>
       </div>
       <div class="items" id="citems">
-        <div class="item"><b data-en="Electrical supplies">أدوات الكهرباء</b><span data-en="4000 rials">4000 ريال</span></div>
-        <div class="item"><b data-en="Plumbing and sanitary ware">المواد الصحية</b><span data-en="3000 rials">3000 ريال</span></div>
-        <div class="item"><b data-en="Completing the minaret">تكملة المنارة</b><span data-en="7000 rials">7000 ريال</span></div>
+        <div class="item"><b data-en="Electrical supplies">أدوات الكهرباء</b><span data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 4000"><i class="omr" role="img" aria-label="ريال عماني"></i> 4000</span></div>
+        <div class="item"><b data-en="Plumbing and sanitary ware">المواد الصحية</b><span data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 3000"><i class="omr" role="img" aria-label="ريال عماني"></i> 3000</span></div>
+        <div class="item"><b data-en="Completing the minaret">تكملة المنارة</b><span data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 7000"><i class="omr" role="img" aria-label="ريال عماني"></i> 7000</span></div>
       </div>
       <div class="cta" style="justify-content:flex-start"><a class="btn p" href="#give" data-en="Donate now">ساهم الحين</a>
         <a class="btn g share" id="share" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span data-en="Share on WhatsApp">شارك الحملة في الواتساب</span></a></div>
@@ -379,9 +380,9 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <div class="gphone"><span>+968</span><input id="gphone" type="tel" inputmode="numeric" maxlength="15" placeholder="9XXXXXXX"></div>
           <h3 style="margin-top:20px" data-en="Donation amount">مبلغ التبرع</h3>
           <div class="amts" role="group" aria-label="مبلغ التبرع" data-en-aria="Donation amount">
-            <button type="button" data-a="5" aria-pressed="false" data-en="5 OMR">5 ر.ع</button>
-            <button type="button" data-a="10" aria-pressed="false" data-en="10 OMR">10 ر.ع</button>
-            <button type="button" data-a="20" aria-pressed="false" data-en="20 OMR">20 ر.ع</button>
+            <button type="button" data-a="5" aria-pressed="false" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 5"><i class="omr" role="img" aria-label="ريال عماني"></i> 5</button>
+            <button type="button" data-a="10" aria-pressed="false" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 10"><i class="omr" role="img" aria-label="ريال عماني"></i> 10</button>
+            <button type="button" data-a="20" aria-pressed="false" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 20"><i class="omr" role="img" aria-label="ريال عماني"></i> 20</button>
             <button type="button" data-a="x" aria-pressed="false" data-en="Other amount">مبلغ آخر</button>
           </div>
           <input id="gother" type="number" inputmode="decimal" min="1" step="any" placeholder="اكتب المبلغ بالريال" aria-label="مبلغ آخر" data-en-ph="Amount in rials" data-en-aria="Other amount" hidden>
@@ -572,13 +573,14 @@ if (firebaseConfig.apiKey) {
   const n = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
   const EN = document.documentElement.lang === 'en', R = EN ? ' rials' : ' ريال', LOC = EN ? 'en-GB' : 'ar-OM-u-nu-latn';
   const $ = id => document.getElementById(id);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text instanceof Node) e.append(text); else if (text !== undefined) e.textContent = text; return e; };
+  const money = x => { const s = el('span', 'amt'), i = el('i', 'omr'); i.setAttribute('role', 'img'); i.setAttribute('aria-label', EN ? 'Omani rials' : 'ريال عماني'); s.append(i, ' ' + n(x)); return s; };
   function setFigures(total, remaining) {
     if (!(total > 0) || !(remaining >= 0)) return;
     const paid = Math.max(0, total - remaining), pc = Math.min(100, paid / total * 100);
-    $('paid').textContent = n(paid) + R;
-    $('left').textContent = n(remaining) + R;
-    $('total').textContent = n(total) + R;
+    $('paid').replaceChildren(money(paid));
+    $('left').replaceChildren(money(remaining));
+    $('total').replaceChildren(money(total));
     $('barfill').style.width = pc.toFixed(1) + '%';
     $('bar').setAttribute('aria-label', EN ? `Paid ${n(paid)} of ${n(total)} rials` : `المدفوع ${n(paid)} من ${n(total)} ريال`);
     $('pct').textContent = EN ? `${Math.floor(pc)}% of the amount raised` : `تم جمع ${Math.floor(pc)}% من المبلغ`;
@@ -597,10 +599,10 @@ if (firebaseConfig.apiKey) {
       $('ctag').hidden = !active.tagline;
       const box = $('citems'); box.textContent = '';
       for (const it of items) {
-        const d = el('div', 'item'); d.append(el('b', '', it.name || ''), el('span', '', n(it.amount || 0) + R));
+        const d = el('div', 'item'); d.append(el('b', '', it.name || ''), el('span', '', money(it.amount || 0)));
         if (typeof it.paid === 'number' && it.amount > 0) {
           const ib = el('div', 'ib'), i = el('i'); i.style.width = Math.min(100, it.paid / it.amount * 100).toFixed(1) + '%'; ib.append(i);
-          d.append(ib, el('small', '', EN ? `Paid ${n(it.paid)} of ${n(it.amount)} rials` : `المدفوع ${n(it.paid)} من ${n(it.amount)} ريال`));
+          { const sm = el('small'); sm.append(EN ? 'Paid ' : 'المدفوع ', money(it.paid), EN ? ' of ' : ' من ', money(it.amount)); d.append(ib, sm); }
         }
         box.append(d);
       }
@@ -616,7 +618,7 @@ if (firebaseConfig.apiKey) {
       const li = el('li', 'done');
       const dt = c.updatedAt?.toDate?.();
       li.append(el('span', 'ok', EN ? 'Fully completed' : 'تمت بالكامل'), el('time', '', dt ? dt.toLocaleDateString(LOC, { year: 'numeric', month: 'long', day: 'numeric' }) : ''), el('h3', '', c.title || ''));
-      const dl = el('dl'); dl.append(el('dt', '', EN ? 'Amount needed' : 'المبلغ المطلوب'), el('dd', '', n(total) + R)); li.append(dl);
+      const dl = el('dl'); dl.append(el('dt', '', EN ? 'Amount needed' : 'المبلغ المطلوب'), el('dd', '', money(total))); li.append(dl);
       if (items.length) li.append(el('p', '', items.map(i => i.name).filter(Boolean).join('، ')));
       tl.append(li);
     }
@@ -632,7 +634,7 @@ if (firebaseConfig.apiKey) {
         const a = el('article', 'up');
         const dt = u.createdAt?.toDate?.();
         const dl = el('dl');
-        for (const [k, v] of [[EN ? 'Amount' : 'المبلغ', n(u.amount) + R], [EN ? 'Where it goes' : 'وين يروح', u.purpose], [EN ? 'Remaining' : 'المتبقي', n(u.remaining) + R]]) {
+        for (const [k, v] of [[EN ? 'Amount' : 'المبلغ', money(u.amount)], [EN ? 'Where it goes' : 'وين يروح', u.purpose], [EN ? 'Remaining' : 'المتبقي', money(u.remaining)]]) {
           if (v === undefined || v === '') continue;
           dl.append(el('dt', '', k), el('dd', '', v));
         }

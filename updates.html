@@ -68,6 +68,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .gift .gb button,.gift .gb a{margin:0}
 .gift .gb a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:var(--m);color:#fff;font:700 14px Tajawal,sans-serif;text-decoration:none}
 .gift canvas{display:block;width:100%;max-width:320px;height:auto;border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+.omr{display:inline-block;width:1.25em;height:.66em;background:currentColor;-webkit-mask:url(omr.svg) center/contain no-repeat;mask:url(omr.svg) center/contain no-repeat;vertical-align:-.02em}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -227,6 +228,17 @@ if (!firebaseConfig.apiKey) {
   const num = x => Number(x).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 });
   let me = null, isOwner = false, latest = null;
 
+  const sym = () => { const i = document.createElement('i'); i.className = 'omr'; i.setAttribute('role', 'img'); i.setAttribute('aria-label', 'ريال عماني'); return i; };
+  const OMR = new Path2D('M671.0 174.5 296.5 174.5 296.2 172.8 284.5 160.0 277.8 151.0 272.8 142.5 269.8 135.2 268.8 130.8 268.8 125.0 270.2 119.2 274.5 112.8 279.8 107.5 285.8 103.5 291.2 100.8 306.0 96.8 323.2 97.0 327.5 98.5 332.0 99.0 344.5 103.2 355.5 108.5 363.8 113.2 378.0 123.5 393.5 136.8 414.2 158.5 416.5 159.2 418.8 157.8 419.5 156.0 422.0 144.5 427.5 126.0 428.0 121.8 429.5 118.0 430.0 113.8 431.5 110.0 440.0 75.8 443.5 64.2 443.8 60.2 442.8 57.5 437.5 52.0 426.0 41.8 413.5 32.0 403.8 25.5 389.5 17.8 375.5 11.8 360.2 7.2 346.8 5.0 337.0 5.0 325.8 7.2 316.2 11.0 308.0 15.5 304.8 17.8 293.8 28.2 286.8 36.8 279.8 46.8 267.0 67.2 258.8 84.2 254.8 94.2 248.2 114.8 247.8 119.2 246.2 123.5 245.8 128.2 244.2 133.5 244.0 138.8 242.0 150.0 242.0 171.5 241.2 174.5 116.0 174.5 74.8 245.5 268.5 245.5 269.0 247.5 278.8 261.0 290.8 275.0 291.8 278.8 290.5 280.5 289.2 280.8 289.2 282.2 45.0 282.5 3.8 353.5 558.8 353.5 600.0 282.5 472.0 282.5 471.8 280.8 461.8 278.8 442.2 272.2 421.2 263.0 396.8 250.0 394.5 248.0 394.2 245.8 629.8 245.5Z');
+  // يرسم الرقم ورمز الريال العماني قبله (يمين الرقم بالعربي)
+  function money(c, v, x, y, align) {
+    const size = parseFloat(/(\d+(?:\.\d+)?)px/.exec(c.font)[1]), h = size * 0.66, sw = h * 676 / 357, gap = size * 0.22;
+    const t = num(v); c.save(); c.direction = 'ltr'; c.textAlign = 'left';
+    const tw = c.measureText(t).width, tot = tw + gap + sw;
+    const left = align === 'center' ? x - tot / 2 : align === 'right' ? x - tot : x;
+    c.fillText(t, left, y);
+    c.translate(left + tw + gap, y - h - size * 0.04); c.scale(h / 357, h / 357); c.fill(OMR); c.restore();
+  }
   const W = 1080, H = 1920, M = '#6e2b2b', MD = '#4a1c1c', INK = '#1d1a1a', SOFT = '#5f5a59';
   const logo = new Image(); logo.src = 'logo.png';
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -321,7 +333,7 @@ if (!firebaseConfig.apiKey) {
         c.fillStyle = INK; c.font = `700 ${rh > 110 ? 36 : 32}px Tajawal, sans-serif`;
         c.fillText(wrap(c, it.name, tw, 1)[0] || '', tx, y + 12 + (rh - 24) * 0.42);
         c.fillStyle = M; c.font = `800 ${rh > 110 ? 44 : 38}px Tajawal, sans-serif`;
-        c.fillText(num(it.amount) + ' ريال', tx, y + 12 + (rh - 24) * 0.86);
+        money(c, it.amount, tx, y + 12 + (rh - 24) * 0.86, 'right');
         c.textAlign = 'center';
         y += rh + gap;
       }
@@ -332,8 +344,8 @@ if (!firebaseConfig.apiKey) {
     const FB = hasItems ? 250 : 310, k2 = FB / 310;
     rr(c, 70, y, W - 140, FB, 36); c.fillStyle = MD; c.fill();
     c.fillStyle = '#e9b9b2'; c.font = '700 38px Tajawal, sans-serif'; c.fillText('المبلغ المطلوب', W / 2, y + 62 * k2);
-    c.fillStyle = '#fff'; c.font = `800 ${Math.round(92 * k2)}px Tajawal, sans-serif`; c.fillText(num(total) + ' ريال', W / 2, y + 160 * k2);
-    for (const [x, k, v] of [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]]) { c.fillStyle = '#e9b9b2'; c.font = '700 34px Tajawal, sans-serif'; c.fillText(k, x, y + 225 * k2); c.fillStyle = '#fff'; c.font = `800 ${Math.round(54 * Math.max(k2, .85))}px Tajawal, sans-serif`; c.fillText(num(v) + ' ريال', x, y + 285 * k2); }
+    c.fillStyle = '#fff'; c.font = `800 ${Math.round(92 * k2)}px Tajawal, sans-serif`; money(c, total, W / 2, y + 160 * k2, 'center');
+    for (const [x, k, v] of [[W * 0.72, 'المدفوع', paid], [W * 0.28, 'المتبقي', rem]]) { c.fillStyle = '#e9b9b2'; c.font = '700 34px Tajawal, sans-serif'; c.fillText(k, x, y + 225 * k2); c.fillStyle = '#fff'; c.font = `800 ${Math.round(54 * Math.max(k2, .85))}px Tajawal, sans-serif`; money(c, v, x, y + 285 * k2, 'center'); }
     c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2, y + 195 * k2); c.lineTo(W / 2, y + 290 * k2); c.stroke();
     y += FB + 30;
     rr(c, 90, y, W - 180, 30, 15); c.fillStyle = '#d9d5d2'; c.fill();
@@ -379,7 +391,7 @@ if (!firebaseConfig.apiKey) {
   }
   function sum() {
     const total = readItems().reduce((a, i) => a + (i.amount || 0), 0), paid = Number($('cpaid').value) || 0;
-    $('csum').textContent = `المجموع ${num(total)} ريال · المتبقي ${num(Math.max(0, total - paid))} ريال`;
+    $('csum').replaceChildren('المجموع ', sym(), ' ' + num(total) + ' · المتبقي ', sym(), ' ' + num(Math.max(0, total - paid)));
     return { total, paid };
   }
   $('cpaid').oninput = sum;
@@ -407,7 +419,7 @@ if (!firebaseConfig.apiKey) {
     for (const c of done.reverse()) {
       const li = document.createElement('li'); const sp = document.createElement('span');
       const total = (c.items || []).reduce((a, i) => a + (Number(i.amount) || 0), 0);
-      sp.textContent = `${c.title || ''} · ${num(total)} ريال`; li.append(sp);
+      sp.append(`${c.title || ''} · `, sym(), ' ' + num(total)); li.append(sp);
       const back = document.createElement('button'); back.type = 'button'; back.className = 'g s'; back.textContent = 'إرجاعها حالية';
       back.onclick = async () => { if (activeId) { say('cmsg', 'خلصي الحملة الحالية أول، بعدين ارجعي هذي.', true); return; } try { await F.updateDoc(F.doc(db, 'campaigns', c.id), { status: 'active', updatedAt: F.serverTimestamp() }); loadCampaign(); } catch (e) { say('cmsg', err(e), true); } };
       li.append(back);
@@ -505,7 +517,7 @@ if (!firebaseConfig.apiKey) {
       const p = document.createElement('p'); p.textContent = u.text || '';
       const sm = document.createElement('small');
       const dt = u.createdAt?.toDate?.();
-      sm.textContent = `${dt ? dt.toLocaleDateString('ar-OM-u-nu-latn') + ' · ' : ''}المبلغ ${num(u.amount)} ريال · ${u.purpose || ''} · المتبقي ${num(u.remaining)} ريال`;
+      sm.append(`${dt ? dt.toLocaleDateString('ar-OM-u-nu-latn') + ' · ' : ''}المبلغ `, sym(), ` ${num(u.amount)} · ${u.purpose || ''} · المتبقي `, sym(), ' ' + num(u.remaining));
       box.append(p, sm);
       if (Array.isArray(u.photos) && u.photos.length) { const th = document.createElement('div'); th.className = 'thumbs'; for (const src of u.photos) { if (!String(src).startsWith('data:image/')) continue; const im = document.createElement('img'); im.src = src; im.alt = ''; th.append(im); } box.append(th); }
       li.append(box);
@@ -618,8 +630,8 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', num(g.amount) + ' ر.ع'], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
-        const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
+      for (const [k, v] of [['المتبرع', g.donor], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+        const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
       if (String(g.receipt || '').startsWith('data:image/')) {
