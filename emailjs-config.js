@@ -6,5 +6,5 @@ export const emailjsConfig = {
   serviceId: 'Jana',
   templateId: 'template_za00t7g',
   // قالب رسالة التأكيد للمتبرع (To Email في القالب = {{donor_email}}). فاضي = ما ترسل.
-  donorTemplateId: ''
+  donorTemplateId: 'template_re5wrs6'
 };
