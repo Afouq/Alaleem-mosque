@@ -500,6 +500,7 @@ var EN = document.documentElement.lang === 'en';
 <script type="module">
 import { drawGiftCard, loadLogo, compressImage, normPhone } from './gift-card.js';
 import { firebaseConfig } from './firebase-config.js';
+import { emailjsConfig } from './emailjs-config.js';
 const $ = id => document.getElementById(id);
 const cv = $('gcard'), logo = loadLogo();
 let amount = '', receipt = '', busy = false;
@@ -532,6 +533,17 @@ $('grc').addEventListener('change', async () => {
   if (!receipt) { say(T('ما قدرت أجهز الصورة، جرّب صورة ثانية.', 'Could not prepare the photo. Try another one.')); $('grc').value = ''; return; }
   $('grcprev').src = receipt; $('grcprev').hidden = false; say('');
 });
+// إيميل تنبيه للمسؤولة عن طلب إهداء جديد (EmailJS، مجاني). ما يوقف الطلب لو فشل.
+function notify(p) {
+  const k = emailjsConfig;
+  if (!k.publicKey || !k.serviceId || !k.templateId) return;
+  const time = new Date().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' });
+  const link = new URL('updates.html', location.href).href;
+  fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ service_id: k.serviceId, template_id: k.templateId, user_id: k.publicKey, template_params: { ...p, time, link } })
+  }).catch(() => {});
+}
 let fb = null;
 async function store() {
   if (fb) return fb;
@@ -554,6 +566,7 @@ $('gsend').addEventListener('click', async () => {
   try {
     const { F, db } = await store();
     await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
+    notify({ donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا' });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
     ['gdonor', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
