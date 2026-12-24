@@ -188,7 +188,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card">
       <h2>طلبات الإهداء</h2>
-      <p class="msg">تأكدي من الإيصال، بعدها حمّلي البطاقة وأرسليها للشخص في الواتساب.</p>
+      <p class="msg">بعد التأكد من الإيصال: اضغط «1. حفظ البطاقة» عشان تنحفظ في الصور، بعدها «2. فتح واتساب الشخص»، والرسالة تطلع مكتوبة جاهزة، أرفق البطاقة من الصور واضغط إرسال.</p>
       <p class="gnew" id="gnew" role="status" hidden></p>
       <ul id="gifts" class="list" style="margin-top:12px"></ul>
       <p class="msg" id="gmsg"></p>
@@ -663,9 +663,9 @@ if (!firebaseConfig.apiKey) {
       }
       const gb = document.createElement('div'); gb.className = 'gb';
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
-      const cardBtn = mk('البطاقة', 's');
-      const wa = document.createElement('a'); wa.textContent = 'افتحي محادثة الشخص'; wa.target = '_blank'; wa.rel = 'noopener';
-      wa.href = 'https://wa.me/' + String(g.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(`السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\nنسأل الله القبول والبركة.`);
+      const cardBtn = mk('1. حفظ البطاقة', 's');
+      const wa = document.createElement('a'); wa.textContent = '2. فتح واتساب الشخص'; wa.target = '_blank'; wa.rel = 'noopener';
+      wa.href = 'https://wa.me/' + String(g.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(`السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم، والبطاقة مرفقة.\nنسأل الله القبول والبركة.`);
       gb.append(wa);
       const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
       const delBtn = mk('حذف');
@@ -678,10 +678,11 @@ if (!firebaseConfig.apiKey) {
         cv.toBlob(async blob => {
           const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
-            try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+            try { await navigator.share({ files: [file] }); cardBtn.textContent = '1. انحفظت ✓'; return; } catch (e) { if (e.name === 'AbortError') return; }
           }
           const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          cardBtn.textContent = '1. انحفظت ✓';
         }, 'image/png');
       };
       sentBtn.onclick = async () => {
