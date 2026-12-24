@@ -104,9 +104,6 @@ export async function compressImage(file, limit = 380000) {
   } finally { URL.revokeObjectURL(url); }
 }
 export function normPhone(v) {
-  let d = String(v || '').replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  if (/^[79]\d{7}$/.test(d)) return '968' + d;
-  if (/^\d{10,15}$/.test(d)) return d;
-  return '';
+  const d = String(v || '').replace(/\D/g, '');
+  return /^\d{8}$/.test(d) ? '968' + d : '';
 }

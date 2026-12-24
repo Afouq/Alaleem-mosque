@@ -388,7 +388,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <label for="gname" data-en="Person’s name">اسم الشخص</label>
           <input id="gname" maxlength="40">
           <label for="gphone" data-en="Person’s WhatsApp number">رقم واتساب الشخص</label>
-          <div class="gphone"><span>+968</span><input id="gphone" type="tel" inputmode="numeric" maxlength="15" placeholder="9XXXXXXX"></div>
+          <div class="gphone"><span>+968</span><input id="gphone" type="tel" inputmode="numeric" maxlength="8" minlength="8" pattern="[0-9]{8}" required placeholder="9XXXXXXX"></div>
           <h3 style="margin-top:20px" data-en="Donation amount">مبلغ التبرع</h3>
           <div class="amts" role="group" aria-label="مبلغ التبرع" data-en-aria="Donation amount">
             <button type="button" data-a="5" aria-pressed="false" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 5"><i class="omr" role="img" aria-label="ريال عماني"></i> 5</button>
@@ -534,6 +534,7 @@ $('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
 $('ghide').addEventListener('change', draw);
+$('gphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
 const dBtns = [...document.querySelectorAll('.dpick button')];
 dBtns.forEach(b => b.addEventListener('click', () => {
   design = Number(b.dataset.d);

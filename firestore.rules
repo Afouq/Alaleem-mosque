@@ -70,7 +70,7 @@ service cloud.firestore {
                 && request.resource.data.donorEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')))
         && request.resource.data.donor is string && request.resource.data.donor.size() > 0 && request.resource.data.donor.size() <= 40
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
-        && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{10,15}$')
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^968[0-9]{8}$')
         && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
         && request.resource.data.receipt is string && request.resource.data.receipt.size() <= 400000
         && request.resource.data.receipt.matches('^data:image/jpeg;base64,.*')
