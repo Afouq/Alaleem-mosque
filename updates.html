@@ -630,7 +630,7 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: '1 الخمري', 2: '2 القوس', 3: '3 صورة القبة' })[g.design || 1]], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
@@ -652,7 +652,7 @@ if (!firebaseConfig.apiKey) {
       cardBtn.onclick = async () => {
         await glogo.ready;
         if (!cv) { cv = document.createElement('canvas'); li.append(cv); }
-        drawGiftCard(cv, { name: g.name, donor: shown }, glogo.img);
+        drawGiftCard(cv, { name: g.name, donor: shown, design: g.design || 1 }, glogo);
         cv.toBlob(async blob => {
           const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {

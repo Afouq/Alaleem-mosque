@@ -189,6 +189,12 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .share{display:inline-flex;align-items:center;gap:8px}
 .share svg{width:20px;height:20px;flex:none}
 .omr{display:inline-block;width:1.25em;height:.66em;background:currentColor;-webkit-mask:url(omr.svg) center/contain no-repeat;mask:url(omr.svg) center/contain no-repeat;vertical-align:-.02em}
+.dpick{margin:14px auto 0;max-width:420px}
+.dpick p{margin:0 0 8px;text-align:center;font-weight:700}
+.dpick div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dpick button{padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--line);cursor:pointer;aspect-ratio:4/5}
+.dpick button img{display:block;width:100%;height:100%;object-fit:cover}
+.dpick button[aria-checked=true]{border-color:var(--m);box-shadow:0 0 0 2px var(--paper)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -409,6 +415,14 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
               <div class="bub"><canvas id="gcard" width="1080" height="1350" role="img" aria-label="بطاقة الإهداء" data-en-aria="Gift card"></canvas><p id="gcap"></p><small id="gtime"></small></div>
             </div>
           </div>
+          <div class="dpick">
+            <p data-en="Choose the card design">اختر تصميم البطاقة</p>
+            <div role="radiogroup" aria-label="تصميم البطاقة" data-en-aria="Card design">
+              <button type="button" role="radio" data-d="1" aria-checked="true"><img src="gift-designs/d1.jpg" alt="التصميم 1: الخمري" data-en-alt="Design 1: maroon" width="270" height="338"></button>
+              <button type="button" role="radio" data-d="2" aria-checked="false"><img src="gift-designs/d2.jpg" alt="التصميم 2: القوس" data-en-alt="Design 2: arch" width="270" height="338"></button>
+              <button type="button" role="radio" data-d="3" aria-checked="false"><img src="gift-designs/d3.jpg" alt="التصميم 3: صورة القبة" data-en-alt="Design 3: dome photo" width="270" height="338"></button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -504,18 +518,24 @@ import { firebaseConfig } from './firebase-config.js';
 import { emailjsConfig } from './emailjs-config.js';
 const $ = id => document.getElementById(id);
 const cv = $('gcard'), logo = loadLogo();
-let amount = '', receipt = '', busy = false;
+let amount = '', receipt = '', busy = false, design = 1;
 const val = id => $(id).value.trim().replace(/\s+/g, ' ');
 const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
 function draw() {
   const name = val('gname') || '[اسم المُهدى إليه]', donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
-  drawGiftCard(cv, { name, donor }, logo.img);
+  drawGiftCard(cv, { name, donor, design }, logo);
   $('gcap').textContent = 'إهداء من ' + donor + ' إلى ' + name;
 }
 $('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-OM-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Muscat' });
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
 $('ghide').addEventListener('change', draw);
+const dBtns = [...document.querySelectorAll('.dpick button')];
+dBtns.forEach(b => b.addEventListener('click', () => {
+  design = Number(b.dataset.d);
+  dBtns.forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  draw();
+}));
 const amtBtns = [...document.querySelectorAll('.amts button')];
 amtBtns.forEach(b => b.addEventListener('click', () => {
   amtBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -566,8 +586,8 @@ $('gsend').addEventListener('click', async () => {
   busy = true; $('gsend').disabled = true; say(T('جاري إرسال الطلب...', 'Sending the request...'));
   try {
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
-    notify({ donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا' });
+    await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, design, name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
+    notify({ donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: String(design) });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
     ['gdonor', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
