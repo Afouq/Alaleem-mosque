@@ -337,9 +337,19 @@ if (!firebaseConfig.apiKey) {
         c.textAlign = 'right';
         const tx = icx - 18, tw = infoW - ic - 36;
         c.fillStyle = INK; c.font = `700 ${rh > 110 ? 36 : 32}px Tajawal, sans-serif`;
-        c.fillText(wrap(c, it.name, tw, 1)[0] || '', tx, y + 12 + (rh - 24) * 0.42);
-        c.fillStyle = M; c.font = `800 ${rh > 110 ? 44 : 38}px Tajawal, sans-serif`;
-        money(c, it.amount, tx, y + 12 + (rh - 24) * 0.86, 'right');
+        const nmT = wrap(c, it.name, tw, 1)[0] || '', nmY = y + 12 + (rh - 24) * 0.42;
+        if (it.done) c.fillStyle = SOFT;
+        c.fillText(nmT, tx, nmY);
+        const nmW = c.measureText(nmT).width, nmS = parseFloat(/(\d+)px/.exec(c.font)[1]);
+        c.fillStyle = it.done ? SOFT : M; c.font = `800 ${rh > 110 ? 44 : 38}px Tajawal, sans-serif`;
+        const amY = y + 12 + (rh - 24) * 0.86, amS = rh > 110 ? 44 : 38;
+        money(c, it.amount, tx, amY, 'right');
+        if (it.done) {
+          const amW = c.measureText(num(it.amount)).width + amS * 0.22 + amS * 0.66 * 676 / 357;
+          c.strokeStyle = M; c.lineWidth = 4; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(tx + 6, nmY - nmS * 0.2); c.lineTo(tx - nmW - 6, nmY - nmS * 0.2);
+          c.moveTo(tx + 6, amY - amS * 0.32); c.lineTo(tx - amW - 6, amY - amS * 0.32); c.stroke(); c.lineCap = 'butt';
+        }
         if (it.done) {
           const bw2 = 150, bh2 = 46, bx2 = bx + 16, by2 = y + 12 + (rh - 24) * 0.86 - 36;
           rr(c, bx2, by2, bw2, bh2, 23); c.fillStyle = M; c.fill();
