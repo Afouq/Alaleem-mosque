@@ -64,6 +64,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .gift .st.sent{background:var(--m);color:#fff}
 .gift .dz{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--m);background:var(--bg);border-radius:99px;padding:2px 10px 2px 4px}
 .gift .dz img{width:22px;height:28px;object-fit:cover;border-radius:5px}
+.gcnt{margin:10px 0 0;padding:10px 14px;border-radius:12px;border:2px solid var(--m);color:var(--m);font-weight:800;font-size:18px}
 .gnew{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--m);color:#fff;font-weight:700}
 .gift dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:8px 0}
 .gift dt{color:var(--soft)}.gift dd{margin:0;font-weight:700;overflow-wrap:anywhere}
@@ -191,6 +192,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
     <div class="card">
       <h2>طلبات الإهداء</h2>
       <p class="msg">بعد التأكد من الإيصال: اضغط «نسخ رقم الشخص»، بعدها «مشاركة البطاقة في الواتساب» واختر الواتساب اللي تبيه، والبطاقة والرسالة يروحون مع بعض. لو الشخص ليس عندك في الأسماء، الصق رقمه في بحث الواتساب.</p>
+      <p class="gcnt" id="gcount" hidden></p>
       <p class="gnew" id="gnew" role="status" hidden></p>
       <ul id="gifts" class="list" style="margin-top:12px"></ul>
       <p class="msg" id="gmsg"></p>
@@ -658,7 +660,21 @@ if (!firebaseConfig.apiKey) {
 
   // ===== طلبات الإهداء =====
   const glogo = loadLogo();
+  async function giftCounts() {
+    try {
+      const DAY = 86400000, OFF = 4 * 3600000, now = Date.now();
+      const t0 = Math.floor((now + OFF) / DAY) * DAY - OFF, y0 = t0 - DAY;
+      const col = F.collection(db, 'gifts'), ts = ms => F.Timestamp.fromMillis(ms);
+      const [a, b] = await Promise.all([
+        F.getCountFromServer(F.query(col, F.where('createdAt', '>=', ts(t0)))),
+        F.getCountFromServer(F.query(col, F.where('createdAt', '>=', ts(y0)), F.where('createdAt', '<', ts(t0))))
+      ]);
+      $('gcount').textContent = `المتبرعين كهدية: اليوم ${a.data().count} · أمس ${b.data().count}`;
+      $('gcount').hidden = false;
+    } catch (e) { $('gcount').hidden = true; }
+  }
   async function loadGifts() {
+    giftCounts();
     const ul = $('gifts'); ul.textContent = '';
     const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt', 'desc'), F.limit(50)));
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في طلبات إهداء بعد.'; ul.append(li); $('gnew').hidden = true; return; }
