@@ -693,7 +693,7 @@ if (!firebaseConfig.apiKey) {
       const gb = document.createElement('div'); gb.className = 'gb';
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
       const msg = `السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\nنسأل الله القبول والبركة.`;
-      const phoneTxt = '+' + String(g.phone || '').replace(/\D/g, '');
+      const phoneTxt = String(g.phone || '').replace(/\D/g, '').replace(/^968(?=\d{8}$)/, '');
       const cardBtn = mk('مشاركة البطاقة في الواتساب', 's');
       const copyBtn = mk('نسخ رقم الشخص');
       const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
