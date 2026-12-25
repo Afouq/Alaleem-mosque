@@ -45,10 +45,12 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .up small{color:var(--soft)}
 .dl{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--m);color:#fff;font:700 16px Tajawal,sans-serif;text-decoration:none;margin-top:12px}
 .crows{display:grid;gap:8px}
-.crow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.crow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.crow .cd{min-height:40px;padding:0 12px;font-size:14px}
+.crow .cd[aria-pressed=true]{background:var(--m);color:#fff}
 .crow input{padding:10px}
 .crow button{margin:0}
-@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.crow input:first-child{grid-column:1/-1}}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto}.crow input:first-child{grid-column:1/-1}}
 .btns{display:flex;flex-wrap:wrap;gap:0 10px}
 .uprev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .uprev figure{margin:0;position:relative}
@@ -338,6 +340,13 @@ if (!firebaseConfig.apiKey) {
         c.fillText(wrap(c, it.name, tw, 1)[0] || '', tx, y + 12 + (rh - 24) * 0.42);
         c.fillStyle = M; c.font = `800 ${rh > 110 ? 44 : 38}px Tajawal, sans-serif`;
         money(c, it.amount, tx, y + 12 + (rh - 24) * 0.86, 'right');
+        if (it.done) {
+          const bw2 = 150, bh2 = 46, bx2 = bx + 16, by2 = y + 12 + (rh - 24) * 0.86 - 36;
+          rr(c, bx2, by2, bw2, bh2, 23); c.fillStyle = M; c.fill();
+          c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
+          c.beginPath(); c.moveTo(bx2 + bw2 - 40, by2 + 24); c.lineTo(bx2 + bw2 - 31, by2 + 33); c.lineTo(bx2 + bw2 - 16, by2 + 14); c.stroke(); c.lineCap = 'butt';
+          c.fillStyle = '#fff'; c.font = '800 26px Tajawal, sans-serif'; c.textAlign = 'center'; c.fillText('اكتمل', bx2 + (bw2 - 30) / 2, by2 + 32); c.textAlign = 'right';
+        }
         c.textAlign = 'center';
         y += rh + gap;
       }
@@ -392,14 +401,18 @@ if (!firebaseConfig.apiKey) {
     const nm = document.createElement('input'); nm.placeholder = 'اسم البند'; nm.maxLength = 80; nm.value = it.name || ''; nm.className = 'cn';
     const am = document.createElement('input'); am.type = 'number'; am.min = '0'; am.step = '0.001'; am.inputMode = 'decimal'; am.placeholder = 'المبلغ'; am.className = 'ca'; if (it.amount !== undefined) am.value = it.amount;
     const pd = document.createElement('input'); pd.type = 'number'; pd.min = '0'; pd.step = '0.001'; pd.inputMode = 'decimal'; pd.placeholder = 'المدفوع منه'; pd.className = 'cp'; if (typeof it.paid === 'number') pd.value = it.paid;
+    const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'g s cd'; dn.title = 'علّم البند إنه اكتمل';
+    const setDn = v => { dn.setAttribute('aria-pressed', String(v)); dn.textContent = v ? 'اكتمل ✓' : 'اكتمل؟'; };
+    setDn(it.done === true); dn.onclick = () => setDn(dn.getAttribute('aria-pressed') !== 'true');
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'g s'; rm.textContent = 'حذف'; rm.onclick = () => { r.remove(); sum(); };
     for (const x of [am, pd]) x.oninput = sum;
-    r.append(nm, am, pd, rm); $('crows').append(r);
+    r.append(nm, am, pd, dn, rm); $('crows').append(r);
   }
   function readItems() {
     return [...document.querySelectorAll('#crows .crow')].map(r => {
       const it = { name: r.querySelector('.cn').value.trim(), amount: Number(r.querySelector('.ca').value) };
       const p = r.querySelector('.cp').value; if (p !== '') it.paid = Number(p);
+      if (r.querySelector('.cd').getAttribute('aria-pressed') === 'true') it.done = true;
       return it;
     }).filter(it => it.name || it.amount);
   }

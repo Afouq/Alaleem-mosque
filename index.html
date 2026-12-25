@@ -196,6 +196,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .dpick button[aria-checked=true] span{color:var(--m)}
 .dpick button[aria-checked=true]{border-color:var(--m);box-shadow:0 0 0 2px var(--paper)}
 @media(max-width:560px){nav a{padding:10px 8px;font-size:15px}.langbtn{padding:0 10px;font-size:14px}}
+.idone{display:inline-block;font-style:normal;font-size:14px;font-weight:800;color:var(--bg);background:var(--m);border-radius:99px;padding:1px 10px;vertical-align:middle}
+.item.isdone{border-color:var(--m)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -640,7 +642,9 @@ if (firebaseConfig.apiKey) {
       $('ctag').hidden = !active.tagline;
       const box = $('citems'); box.textContent = '';
       for (const it of items) {
-        const d = el('div', 'item'); d.append(el('b', '', it.name || ''), el('span', '', money(it.amount || 0)));
+        const nb = el('b', '', it.name || '');
+        if (it.done === true) nb.append(' ', el('em', 'idone', EN ? '✓ Completed' : '✓ اكتمل'));
+        const d = el('div', 'item' + (it.done === true ? ' isdone' : '')); d.append(nb, el('span', '', money(it.amount || 0)));
         if (typeof it.paid === 'number' && it.amount > 0) {
           const ib = el('div', 'ib'), i = el('i'); i.style.width = Math.min(100, it.paid / it.amount * 100).toFixed(1) + '%'; ib.append(i);
           { const sm = el('small'); sm.append(EN ? 'Paid ' : 'المدفوع ', money(it.paid), EN ? ' of ' : ' من ', money(it.amount)); d.append(ib, sm); }
