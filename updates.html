@@ -472,7 +472,9 @@ if (!firebaseConfig.apiKey) {
   }
   $('cf').onsubmit = async ev => {
     ev.preventDefault();
-    if (await saveCampaign('active')) { say('cmsg', 'انحفظت الحملة، وتظهر في الموقع.'); loadCampaign(); }
+    const items = readItems(), { total, paid } = sum();
+    const posterData = { date: new Date(), purpose: $('cti').value.trim(), text: $('ctg').value.trim(), items, total, remaining: Math.max(0, total - paid) };
+    if (await saveCampaign('active')) { say('cmsg', 'انحفظت الحملة، وتظهر في الموقع. البوستر تحت جاهز.'); loadCampaign(); poster(posterData).catch(() => {}); }
   };
   $('cdone').onclick = async () => {
     const b = $('cdone');
@@ -613,6 +615,7 @@ if (!firebaseConfig.apiKey) {
     ev.preventDefault();
     const total = Number($('total').value), remaining = Number($('remaining').value), amount = Number($('amount').value);
     if (remaining > total) { say('umsg', 'المتبقي لازم يكون أقل من المجموع أو يساويه.', true); return; }
+    const posterData = { text: $('text').value.trim(), purpose: $('purpose').value.trim(), amount, remaining, total, date: new Date(), ...(photos.length ? { photos: photos.slice(0, 3) } : {}) };
     try {
       await F.addDoc(F.collection(db, 'updates'), {
         text: $('text').value.trim(), purpose: $('purpose').value.trim(),
@@ -621,8 +624,9 @@ if (!firebaseConfig.apiKey) {
       });
       $('text').value = ''; $('purpose').value = ''; $('amount').value = ''; $('remaining').value = '';
       photos = []; drawPrev();
-      say('umsg', 'تم نشر التحديث، ويظهر في الصفحة الرئيسية.');
+      say('umsg', 'تم نشر التحديث، ويظهر في الصفحة الرئيسية. البوستر تحت جاهز.');
       loadUpdates();
+      poster(posterData).catch(() => {});
     } catch (e) { say('umsg', err(e), true); }
   };
 
