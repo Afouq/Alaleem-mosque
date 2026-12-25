@@ -198,7 +198,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 @media(max-width:560px){nav a{padding:10px 8px;font-size:15px}.langbtn{padding:0 10px;font-size:14px}}
 .idone{display:inline-block;font-style:normal;font-size:14px;font-weight:800;color:var(--bg);background:var(--m);border-radius:99px;padding:1px 10px;vertical-align:middle}
 .item.isdone{border-color:var(--m)}
-.item.isdone>b,.item.isdone>span{text-decoration:line-through;text-decoration-color:var(--m);text-decoration-thickness:2px;color:var(--soft,#6b6463)}
+.iname{font-style:normal}
+.item.isdone .iname,.item.isdone>span{text-decoration:line-through;text-decoration-color:var(--m);text-decoration-thickness:2px;color:var(--soft);filter:blur(1px);opacity:.6}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -643,7 +644,7 @@ if (firebaseConfig.apiKey) {
       $('ctag').hidden = !active.tagline;
       const box = $('citems'); box.textContent = '';
       for (const it of items) {
-        const nb = el('b', '', it.name || '');
+        const nb = el('b'); nb.append(el('i', 'iname', it.name || ''));
         if (it.done === true) nb.append(' ', el('em', 'idone', EN ? '✓ Completed' : '✓ اكتمل'));
         const d = el('div', 'item' + (it.done === true ? ' isdone' : '')); d.append(nb, el('span', '', money(it.amount || 0)));
         if (typeof it.paid === 'number' && it.amount > 0) {

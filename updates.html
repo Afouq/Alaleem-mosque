@@ -328,6 +328,7 @@ if (!firebaseConfig.apiKey) {
           const pw = RW - infoW - 24, px = X0 + 12, py = y + 12, ph2 = rh - 24;
           const sc = Math.max(pw / pic.naturalWidth, ph2 / pic.naturalHeight), sw = pw / sc, sh = ph2 / sc;
           c.save(); rr(c, px, py, pw, ph2, 18); c.clip(); c.drawImage(pic, (pic.naturalWidth - sw) / 2, (pic.naturalHeight - sh) / 2, sw, sh, px, py, pw, ph2); c.restore();
+          if (it.done) { rr(c, px, py, pw, ph2, 18); c.fillStyle = 'rgba(243,239,237,.55)'; c.fill(); }
         }
         // info box (right): icon circle + name + amount
         const bx = X0 + RW - 12 - infoW;
@@ -338,12 +339,13 @@ if (!firebaseConfig.apiKey) {
         const tx = icx - 18, tw = infoW - ic - 36;
         c.fillStyle = INK; c.font = `700 ${rh > 110 ? 36 : 32}px Tajawal, sans-serif`;
         const nmT = wrap(c, it.name, tw, 1)[0] || '', nmY = y + 12 + (rh - 24) * 0.42;
+        const fog = f => { if (!it.done) return f(0, 0); c.save(); c.globalAlpha = 0.12; for (let k = 0; k < 10; k++) { const an = k * Math.PI / 5; f(Math.cos(an) * 3, Math.sin(an) * 3); } c.restore(); };
         if (it.done) c.fillStyle = SOFT;
-        c.fillText(nmT, tx, nmY);
+        fog((ox, oy) => c.fillText(nmT, tx + ox, nmY + oy));
         const nmW = c.measureText(nmT).width, nmS = parseFloat(/(\d+)px/.exec(c.font)[1]);
         c.fillStyle = it.done ? SOFT : M; c.font = `800 ${rh > 110 ? 44 : 38}px Tajawal, sans-serif`;
         const amY = y + 12 + (rh - 24) * 0.86, amS = rh > 110 ? 44 : 38;
-        money(c, it.amount, tx, amY, 'right');
+        fog((ox, oy) => money(c, it.amount, tx + ox, amY + oy, 'right'));
         if (it.done) {
           const amW = c.measureText(num(it.amount)).width + amS * 0.22 + amS * 0.66 * 676 / 357;
           c.strokeStyle = M; c.lineWidth = 4; c.lineCap = 'round';
