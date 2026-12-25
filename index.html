@@ -200,6 +200,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .item.isdone{border-color:var(--m)}
 .iname{font-style:normal}
 .item.isdone .iname,.item.isdone>span{text-decoration:line-through;text-decoration-color:var(--m);text-decoration-thickness:2px;color:var(--soft);filter:blur(1px);opacity:.6}
+.gcountbox{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 18px;border-radius:99px;background:var(--m);color:var(--bg);font-weight:700}
+.gcountbox b{font-size:24px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -380,6 +382,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <span class="tag" data-en="Gift donation">تبرع كهدية</span>
       <h2 data-en="Gift the reward &lt;b&gt;to someone you love&lt;/b&gt;">أهدِ الأجر <b>لمن تحب</b></h2>
       <p class="sub" data-en="Donate to the building of the mosque in the name of someone dear to you, and we will send them a gift card.">تبرّع لبناء المسجد باسم شخص عزيز عليك، ونرسل له بطاقة إهداء.</p>
+      <p class="gcountbox" id="gcountbox" hidden><span data-en="Gift donors so far">عدد المتبرعين كهدية</span> <b id="gcountnum">0</b></p>
       <div class="gf">
         <div class="card">
           <h3 data-en="Donor details">بيانات المُهدي</h3>
@@ -574,6 +577,16 @@ function notify(templateId, p) {
     body: JSON.stringify({ service_id: k.serviceId, template_id: templateId, user_id: k.publicKey, template_params: { ...p, time, link } })
   }).catch(() => {});
 }
+async function showGiftCount() {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/stats/gifts?key=${firebaseConfig.apiKey}`);
+    if (!r.ok) return;
+    const n = Number((await r.json()).fields?.count?.integerValue || 0);
+    if (!(n > 0)) return;
+    $('gcountnum').textContent = n; $('gcountbox').hidden = false;
+  } catch (e) {}
+}
+showGiftCount();
 let fb = null;
 async function store() {
   if (fb) return fb;
@@ -596,7 +609,15 @@ $('gsend').addEventListener('click', async () => {
   busy = true; $('gsend').disabled = true; say(T('جاري إرسال الطلب...', 'Sending the request...'));
   try {
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'gifts'), { donor, hideName: $('ghide').checked, design, ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() });
+    const gdata = { donor, hideName: $('ghide').checked, design, ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
+    const gref = F.doc(F.collection(db, 'gifts'));
+    try {
+      const b = F.writeBatch(db);
+      b.set(gref, gdata);
+      b.update(F.doc(db, 'stats', 'gifts'), { count: F.increment(1), last: gref.id, updatedAt: F.serverTimestamp() });
+      await b.commit();
+    } catch (e1) { await F.setDoc(gref, gdata); }
+    showGiftCount();
     notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[design], donor_email: donorEmail || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));

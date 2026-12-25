@@ -82,6 +82,23 @@ service cloud.firestore {
       allow delete: if isEditor();
     }
 
+    match /stats/gifts {
+      allow read: if true;
+      allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['count', 'last', 'updatedAt'])
+        && request.resource.data.count is int && request.resource.data.count >= 0
+        && request.resource.data.updatedAt == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['count', 'last', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.count is int
+        && ((isEditor() && request.resource.data.count >= 0)
+            || (request.resource.data.count == resource.data.count + 1
+                && request.resource.data.last is string
+                && !exists(/databases/$(database)/documents/gifts/$(request.resource.data.last))
+                && existsAfter(/databases/$(database)/documents/gifts/$(request.resource.data.last))));
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

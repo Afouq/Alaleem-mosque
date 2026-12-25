@@ -671,6 +671,11 @@ if (!firebaseConfig.apiKey) {
       ]);
       $('gcount').textContent = `المتبرعين كهدية: اليوم ${a.data().count} · أمس ${b.data().count}`;
       $('gcount').hidden = false;
+      const sref = F.doc(db, 'stats', 'gifts');
+      if (!(await F.getDoc(sref)).exists()) {
+        const all = await F.getCountFromServer(col);
+        await F.setDoc(sref, { count: all.data().count, last: '', updatedAt: F.serverTimestamp() });
+      }
     } catch (e) { $('gcount').hidden = true; }
   }
   async function loadGifts() {
