@@ -239,6 +239,11 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .gmini{position:fixed;left:12px;bottom:12px;z-index:30;width:118px;padding:6px 6px 4px;margin:0;border:2px solid var(--m);border-radius:14px;background:var(--paper);color:var(--m);box-shadow:0 8px 24px rgba(0,0,0,.25);font:800 13px Tajawal,sans-serif;cursor:pointer}
 .gmini canvas{display:block;width:100%;height:auto;border-radius:8px}
 .gmini span{display:block;text-align:center;margin-top:3px}
+.occ{display:flex;flex-wrap:wrap;gap:8px}
+.occ button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Tajawal,sans-serif;cursor:pointer}
+.occ button[aria-checked=true]{background:var(--m);border-color:var(--m);color:var(--bg)}
+#gnote{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px Tajawal,sans-serif;resize:vertical}
+.gcnt2{display:block;text-align:left;color:var(--soft);font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -422,17 +427,28 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <p class="gcountbox" id="gcountbox" hidden><span data-en="Gift donors so far">عدد المتبرعين كهدية</span> <b id="gcountnum">0</b></p>
       <div class="gf">
         <div class="card">
-          <h3 data-en="Donor details">بيانات المُهدي</h3>
+          <h3 data-en="Occasion">المناسبة</h3>
+          <div class="occ" role="radiogroup" aria-label="المناسبة" data-en-aria="Occasion">
+            <button type="button" role="radio" data-o="none" aria-checked="true" data-en="No occasion">بدون مناسبة</button>
+            <button type="button" role="radio" data-o="grad" aria-checked="false" data-en="Graduation">تخرج</button>
+            <button type="button" role="radio" data-o="wedding" aria-checked="false" data-en="Wedding">زواج</button>
+            <button type="button" role="radio" data-o="parents" aria-checked="false" data-en="For parents">للوالدين</button>
+            <button type="button" role="radio" data-o="memorial" aria-checked="false" data-en="For someone who passed away">لشخص متوفى</button>
+          </div>
+          <h3 style="margin-top:20px" data-en="Donor details">بيانات المُهدي</h3>
           <label for="gdonor" data-en="Donor name">اسم المتبرع</label>
           <input id="gdonor" autocomplete="name" maxlength="40">
           <label for="gemail" data-en="Donor email &lt;small&gt;(optional, for a confirmation message)&lt;/small&gt;">إيميل المتبرع <small>(اختياري، توصلك رسالة تأكيد)</small></label>
           <input id="gemail" type="email" autocomplete="email" maxlength="100" dir="ltr">
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
           <h3 style="margin-top:20px" data-en="Recipient details">بيانات المُهدى إليه</h3>
-          <label for="gname" data-en="Person’s name">اسم الشخص</label>
+          <label for="gname" id="glname" data-en="Person’s name">اسم الشخص</label>
           <input id="gname" maxlength="40">
-          <label for="gphone" data-en="Person’s WhatsApp number">رقم واتساب الشخص</label>
+          <label for="gphone" id="glphone" data-en="Person’s WhatsApp number">رقم واتساب الشخص</label>
           <div class="gphone"><span>+968</span><input id="gphone" type="tel" inputmode="numeric" maxlength="8" minlength="8" pattern="[0-9]{8}" required placeholder="9XXXXXXX"></div>
+          <label for="gnote" data-en="Personal message &lt;small&gt;(optional, shown inside the card)&lt;/small&gt;">رسالة شخصية <small>(اختياري، تظهر داخل البطاقة)</small></label>
+          <textarea id="gnote" maxlength="80" rows="2" placeholder="مثلاً: ربي يحفظكم ويسعدكم" data-en-ph="For example: may God bless you"></textarea>
+          <small class="gcnt2" id="gnotecnt">0 / 80</small>
           <h3 style="margin-top:20px" data-en="Donation amount">مبلغ التبرع</h3>
           <div class="amts" role="group" aria-label="مبلغ التبرع" data-en-aria="Donation amount">
             <button type="button" data-a="5" aria-pressed="false" data-en="&lt;i class=&quot;omr&quot; role=&quot;img&quot; aria-label=&quot;Omani rials&quot;&gt;&lt;/i&gt; 5"><i class="omr" role="img" aria-label="ريال عماني"></i> 5</button>
@@ -561,13 +577,14 @@ var EN = document.documentElement.lang === 'en';
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') open(cur + 1); if (e.key === 'ArrowRight') open(cur - 1); });
 }
 </script>
+<script src="qrcode.js"></script>
 <script type="module">
-import { drawGiftCard, loadLogo, compressImage, normPhone } from './gift-card.js';
+import { drawGiftCard, loadLogo, compressImage, normPhone, OCC, NOTE_MAX } from './gift-card.js';
 import { firebaseConfig } from './firebase-config.js';
 import { emailjsConfig } from './emailjs-config.js';
 const $ = id => document.getElementById(id);
 const cv = $('gcard'), logo = loadLogo();
-let amount = '', receipt = '', busy = false, design = 1;
+let amount = '', receipt = '', busy = false, design = 1, occasion = 'none';
 const val = id => $(id).value.trim().replace(/\s+/g, ' ');
 const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
 function watermark(c0) {
@@ -582,11 +599,14 @@ function watermark(c0) {
   c.restore();
 }
 function draw() {
-  const name = val('gname') || '[اسم المُهدى إليه]', donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
-  drawGiftCard(cv, { name, donor, design }, logo);
+  const mem = occasion === 'memorial';
+  const name = val('gname') || (mem ? '[اسم المتوفى]' : '[اسم المُهدى إليه]'), donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
+  const note = $('gnote').value.trim().slice(0, NOTE_MAX);
+  drawGiftCard(cv, { name, donor, design, occasion, note, qr: location.origin + location.pathname }, logo);
   watermark(cv);
-  $('gcap').textContent = 'إهداء من ' + donor + ' إلى ' + name;
-  const mc = $('gminicv').getContext('2d'); mc.clearRect(0, 0, 240, 300); mc.drawImage(cv, 0, 0, 240, 300);
+  $('gcap').textContent = (mem ? 'صدقة جارية من ' + donor + ' عن روح ' : 'إهداء من ' + donor + ' إلى ') + name;
+  const mc = $('gminicv'); mc.height = Math.round(240 * cv.height / cv.width);
+  mc.getContext('2d').drawImage(cv, 0, 0, mc.width, mc.height);
 }
 {
   let chatSeen = false, typing = false;
@@ -606,6 +626,16 @@ $('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
 $('ghide').addEventListener('change', draw);
+$('gnote').addEventListener('input', () => { $('gnotecnt').textContent = $('gnote').value.length + ' / ' + NOTE_MAX; draw(); });
+const oBtns = [...document.querySelectorAll('.occ button')];
+oBtns.forEach(b => b.addEventListener('click', () => {
+  occasion = b.dataset.o;
+  oBtns.forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  const mem = occasion === 'memorial';
+  $('glname').textContent = mem ? T('اسم المتوفى', 'Name of the deceased') : T('اسم الشخص', 'Person’s name');
+  $('glphone').textContent = mem ? T('رقم واتساب أحد أهله', 'WhatsApp number of a family member') : T('رقم واتساب الشخص', 'Person’s WhatsApp number');
+  draw();
+}));
 $('gphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
 const dBtns = [...document.querySelectorAll('.dpick button')];
 dBtns.forEach(b => b.addEventListener('click', () => {
@@ -674,7 +704,8 @@ $('gsend').addEventListener('click', async () => {
   busy = true; $('gsend').disabled = true; say(T('جاري إرسال الطلب...', 'Sending the request...'));
   try {
     const { F, db } = await store();
-    const gdata = { donor, hideName: $('ghide').checked, design, ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
+    const note = $('gnote').value.trim().slice(0, NOTE_MAX);
+    const gdata = { donor, hideName: $('ghide').checked, design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
     const gref = F.doc(F.collection(db, 'gifts'));
     try {
       const b = F.writeBatch(db);
@@ -683,10 +714,10 @@ $('gsend').addEventListener('click', async () => {
       await b.commit();
     } catch (e1) { await F.setDoc(gref, gdata); }
     showGiftCount();
-    notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[design], donor_email: donorEmail || '-' });
+    notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
-    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc'].forEach(id => { $(id).value = ''; });
+    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {

@@ -61,10 +61,12 @@ service cloud.firestore {
 
     match /gifts/{id} {
       allow read: if isEditor();
-      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'design', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'design', 'occasion', 'note', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['donor', 'hideName', 'design', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.hideName is bool
         && request.resource.data.design in [1, 2, 3]
+        && (!('occasion' in request.resource.data) || request.resource.data.occasion in ['none', 'grad', 'wedding', 'parents', 'memorial'])
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
         && (!('donorEmail' in request.resource.data)
             || (request.resource.data.donorEmail is string && request.resource.data.donorEmail.size() <= 100
                 && request.resource.data.donorEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')))
@@ -77,8 +79,25 @@ service cloud.firestore {
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
       allow update: if isEditor()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['new', 'sent'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'card'])
+        && request.resource.data.status in ['new', 'sent']
+        && (!('card' in request.resource.data) || (request.resource.data.card is string && request.resource.data.card.size() <= 40));
+      allow delete: if isEditor();
+    }
+
+    match /cards/{k} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isEditor()
+        && k.matches('^[A-Za-z0-9]{20,40}$')
+        && request.resource.data.keys().hasOnly(['occ', 'name', 'from', 'design', 'note', 'createdAt'])
+        && request.resource.data.occ in ['none', 'grad', 'wedding', 'parents', 'memorial']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.from is string && request.resource.data.from.size() <= 40
+        && request.resource.data.design in [1, 2, 3]
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
       allow delete: if isEditor();
     }
 

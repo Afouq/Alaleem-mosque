@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>إهداء من مسجد العليم</title>
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<meta name="theme-color" content="#4a1c1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efeeec,#171313);--paper:light-dark(#ffffff,#1f1a1a);--ink:light-dark(#1d1a1a,#efe8e6);--soft:light-dark(#5f5a59,#b8afad);--line:light-dark(#d9d5d2,#3a3131);--m:light-dark(#6e2b2b,#d39a93)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.8 Tajawal,"Segoe UI",Tahoma,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+.logo{width:110px;height:110px;border-radius:50%;border:4px solid var(--paper);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+h1{margin:12px 0 4px;font:700 clamp(46px,12vw,68px)/1.25 "Aref Ruqaa",serif;color:var(--m)}
+.lead{margin:0 0 18px;font-size:19px}
+.dua{font:700 22px/1.8 Amiri,serif;margin:4px 0 18px}
+canvas{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.15);margin:0 auto 22px}
+.btns{display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:2px solid var(--m);font:800 17px Tajawal,sans-serif;text-decoration:none;color:var(--m)}
+.btn.p{background:var(--m);color:var(--bg)}
+.msg{color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.png" alt="شعار مسجد العليم" width="110" height="110">
+  <p class="msg" id="wait">جاري فتح الإهداء...</p>
+  <section id="ok" hidden>
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <p class="dua" id="dua"></p>
+    <canvas id="card" width="1080" height="1350" role="img" aria-label="بطاقة الإهداء"></canvas>
+  </section>
+  <p class="msg" id="bad" hidden>هذا الرابط غير صحيح، أو البطاقة انحذفت.</p>
+  <div class="btns">
+    <a class="btn p" href="./#gift">أهدِ الأجر لمن تحب</a>
+    <a class="btn" href="./">زيارة موقع مسجد العليم</a>
+  </div>
+</main>
+<script type="module">
+import { firebaseConfig } from './firebase-config.js';
+import { drawGiftCard, loadLogo, OCC } from './gift-card.js';
+const $ = id => document.getElementById(id);
+const show = ok => { $('wait').hidden = true; $('ok').hidden = !ok; $('bad').hidden = ok; };
+const k = new URLSearchParams(location.search).get('k') || '';
+if (!/^[A-Za-z0-9]{20,40}$/.test(k)) show(false);
+else {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/cards/${k}?key=${firebaseConfig.apiKey}`);
+    if (!r.ok) throw new Error(r.status);
+    const f = (await r.json()).fields || {};
+    const v = x => x ? (x.stringValue ?? x.integerValue ?? '') : '';
+    const occ = OCC[v(f.occ)] ? v(f.occ) : 'none', name = v(f.name), from = v(f.from), note = v(f.note), design = Number(v(f.design)) || 1;
+    const mem = occ === 'memorial';
+    $('title').textContent = occ === 'none' ? 'هدية خير باسمك' : OCC[occ].t;
+    $('lead').textContent = mem
+      ? `تبرّع ${from} بمساهمة في بناء مسجد العليم، صدقة جارية عن روح ${name}.`
+      : `${name}، أهدى لك ${from} مساهمة في بناء مسجد العليم، ولك أجرها بإذن الله.`;
+    $('dua').textContent = OCC[occ].dua;
+    document.title = mem ? 'صدقة جارية · مسجد العليم' : 'إهداء · مسجد العليم';
+    show(true);
+    const logo = loadLogo(); await logo.ready;
+    await document.fonts.ready;
+    drawGiftCard($('card'), { name, donor: from, design, occasion: occ, note }, logo);
+  } catch (e) { show(false); }
+}
+</script>
+</body>
+</html>

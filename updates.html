@@ -205,9 +205,10 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
   </div>
 </div>
 
+<script src="qrcode.js"></script>
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
-import { drawGiftCard, loadLogo } from './gift-card.js';
+import { drawGiftCard, loadLogo, OCC } from './gift-card.js';
 const $ = id => document.getElementById(id);
 const show = (...ids) => { for (const id of ['login','verify','denied','editor']) $(id).hidden = !ids.includes(id); };
 const say = (el, t, bad) => { $(el).textContent = t; $(el).classList.toggle('bad', !!bad); };
@@ -713,7 +714,7 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st, dz);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[g.design || 1]], ['المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
@@ -724,7 +725,11 @@ if (!firebaseConfig.apiKey) {
       }
       const gb = document.createElement('div'); gb.className = 'gb';
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
-      const msg = `السلام عليكم ${g.name}،\nوصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\nنرجو منكم التفاعل مع هذه الرسالة أو الرد عليها، لنطمئن أنها وصلتكم.\nنسأل الله القبول والبركة.`;
+      const ask = 'نرجو منكم التفاعل مع هذه الرسالة أو الرد عليها، لنطمئن أنها وصلتكم.';
+      const intro = ({ grad: 'بمناسبة التخرج، ', wedding: 'بمناسبة الزواج، ', parents: 'برًّا وإحسانًا، ' })[g.occasion] || '';
+      const msg = g.occasion === 'memorial'
+        ? `السلام عليكم،\nوصلتكم صدقة جارية عن روح ${g.name} من ${shown}: مساهمة خيرية في بناء مسجد العليم.\n${ask}\nاللهم ارحم موتانا وموتى المسلمين.`
+        : `السلام عليكم ${g.name}،\n${intro}وصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\n${ask}\nنسأل الله القبول والبركة.`;
       const phoneTxt = String(g.phone || '').replace(/\D/g, '').replace(/^968(?=\d{8}$)/, '');
       const cardBtn = mk('مشاركة البطاقة في الواتساب', 's');
       const copyBtn = mk('نسخ رقم الشخص');
@@ -737,7 +742,17 @@ if (!firebaseConfig.apiKey) {
       cardBtn.onclick = async () => {
         await glogo.ready;
         if (!cv) { cv = document.createElement('canvas'); li.append(cv); }
-        drawGiftCard(cv, { name: g.name, donor: shown, design: g.design || 1 }, glogo);
+        let token = g.card;
+        if (!token) {
+          const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(24));
+          token = [...r].map(x => A[x % 62]).join('');
+          try {
+            await F.setDoc(F.doc(db, 'cards', token), { occ: g.occasion || 'none', name: g.name, from: shown, design: g.design || 1, ...(g.note ? { note: g.note } : {}), createdAt: F.serverTimestamp() });
+            await F.updateDoc(F.doc(db, 'gifts', d.id), { card: token }); g.card = token;
+          } catch (e) { token = ''; say('gmsg', 'البطاقة طلعت بدون رمز QR، لأن قواعد Firebase الجديدة لسا ما انتشرت.', true); }
+        }
+        const qr = token ? new URL('g.html?k=' + token, location.href).href : '';
+        drawGiftCard(cv, { name: g.name, donor: shown, design: g.design || 1, occasion: g.occasion || 'none', note: g.note || '', qr }, glogo);
         const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
         const file = new File([blob], 'اهداء-مسجد-العليم.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file], text: msg })) {
@@ -757,7 +772,7 @@ if (!firebaseConfig.apiKey) {
       };
       delBtn.onclick = async () => {
         if (delBtn.dataset.sure !== '1') { delBtn.dataset.sure = '1'; delBtn.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; }
-        try { await F.deleteDoc(F.doc(db, 'gifts', d.id)); li.remove(); loadGifts().catch(() => {}); } catch (e) { say('gmsg', err(e), true); }
+        try { await F.deleteDoc(F.doc(db, 'gifts', d.id)); if (g.card) F.deleteDoc(F.doc(db, 'cards', g.card)).catch(() => {}); li.remove(); loadGifts().catch(() => {}); } catch (e) { say('gmsg', err(e), true); }
       };
       ul.append(li);
     });
