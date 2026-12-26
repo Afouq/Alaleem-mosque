@@ -944,12 +944,16 @@ if (!firebaseConfig.apiKey) {
       const copyBtn = mk('نسخ رقم الشخص');
       const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
       const delBtn = mk('حذف');
-      const listBtn = g.listMe && !g.listed ? mk('إضافة لسجل المساهمين') : null;
+      // كل متبرع كهدية ينضاف للسجل: فاعل خير، إلا إذا اختار يظهر اسمه
+      const listAs = g.listMe ? String(g.listName || g.donor || '').slice(0, 40) || 'فاعل خير' : 'فاعل خير';
+      const addToList = async () => {
+        if (g.listed) return;
+        await F.addDoc(F.collection(db, 'contributors'), { name: listAs, createdAt: F.serverTimestamp() });
+        await F.updateDoc(F.doc(db, 'gifts', d.id), { listed: true }); g.listed = true; loadContrib().catch(() => {});
+      };
+      const listBtn = !g.listed ? mk('إضافة لسجل المساهمين باسم «' + listAs + '»') : null;
       if (listBtn) listBtn.onclick = async () => {
-        try {
-          await F.addDoc(F.collection(db, 'contributors'), { name: String(g.listName || g.donor || '').slice(0, 40), createdAt: F.serverTimestamp() });
-          await F.updateDoc(F.doc(db, 'gifts', d.id), { listed: true }); g.listed = true; listBtn.remove(); loadContrib().catch(() => {});
-        } catch (e) { say('gmsg', err(e), true); }
+        try { await addToList(); listBtn.remove(); } catch (e) { say('gmsg', err(e), true); }
       };
       li.append(gb);
       let cv = null;
@@ -983,7 +987,7 @@ if (!firebaseConfig.apiKey) {
       };
       sentBtn.onclick = async () => {
         const next = g.status === 'sent' ? 'new' : 'sent';
-        try { await F.updateDoc(F.doc(db, 'gifts', d.id), { status: next }); g.status = next; st.className = 'st' + (next === 'sent' ? ' sent' : ''); st.textContent = next === 'sent' ? 'تم الإرسال' : 'جديد'; sentBtn.textContent = next === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال'; loadGifts().catch(() => {}); }
+        try { await F.updateDoc(F.doc(db, 'gifts', d.id), { status: next }); g.status = next; if (next === 'sent') await addToList().catch(e => say('gmsg', 'انرسل، بس ما انضاف للسجل: ' + err(e), true)); st.className = 'st' + (next === 'sent' ? ' sent' : ''); st.textContent = next === 'sent' ? 'تم الإرسال' : 'جديد'; sentBtn.textContent = next === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال'; loadGifts().catch(() => {}); }
         catch (e) { say('gmsg', err(e), true); }
       };
       delBtn.onclick = async () => {
