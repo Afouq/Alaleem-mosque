@@ -394,14 +394,18 @@ if (!firebaseConfig.apiKey) {
     if (posterURL) URL.revokeObjectURL(posterURL);
     posterURL = URL.createObjectURL(blob);
     posterFile = new File([blob], 'alaleem-story.png', { type: 'image/png' });
+    const shRem = Number(u && u.remaining);
+    posterText = 'ساهموا معنا في بناء مسجد العليم، وكل مساهمة تقرّبنا من إكمال بيت الله.\n'
+      + (shRem > 0 ? `المتبقي: ${num(shRem)} ريال عماني\n` : '')
+      + 'للتبرع وتفاصيل الحملة:\nhttps://afouq.github.io/Alaleem-mosque/\nجزاكم الله خيراً';
     $('pimg').src = posterURL; $('pdl').href = posterURL; $('pout').hidden = false;
     $('pshare').hidden = !(navigator.canShare && navigator.canShare({ files: [posterFile] }));
     $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  let posterURL = '', posterFile = null;
+  let posterURL = '', posterFile = null, posterText = '';
   $('pshare').onclick = async () => {
     if (!posterFile) return;
-    try { await navigator.share({ files: [posterFile] }); }
+    try { await navigator.share({ files: [posterFile], text: posterText }); }
     catch (e) { if (e.name !== 'AbortError') say('pmsg', 'ما قدرت أفتح المشاركة، اضغط مطولًا على البوستر واختر حفظ.', true); }
   };
   $('mkposter').onclick = () => latest ? poster(latest) : $('cposter').onclick();
