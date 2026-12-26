@@ -372,6 +372,29 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     </div>
   </dialog>
 
+  <section id="contributors">
+    <div class="wrap">
+      <h2 data-en="Contributors &lt;b&gt;list&lt;/b&gt;">سجل <b>المساهمين</b></h2>
+      <p class="sub" data-en="Names of those who chose to show their names. May Allah reward them all.">أسماء من اختاروا إظهار أسمائهم. جزاهم الله وكل المساهمين خيراً.</p>
+      <ul class="cbl" id="cbl"></ul>
+      <button class="btn p" type="button" id="dnopen" aria-expanded="false" aria-controls="dnform" data-en="Donated? Register your contribution">تبرعت؟ سجّل مساهمتك</button>
+      <form class="card bzf" id="dnform" hidden novalidate>
+        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». Names appear after review.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الأسماء تظهر بعد المراجعة.</p>
+        <label for="dnname" data-en="Name to show">الاسم اللي يظهر</label>
+        <input id="dnname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family">
+        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnanon" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show me as «فاعل خير» (an anonymous donor)">يظهر «فاعل خير» بدل اسمي</span></label>
+        <label for="dnamt" data-en="Amount (rials)">المبلغ (ريال)</label>
+        <input id="dnamt" type="number" inputmode="decimal" min="1" step="any" required>
+        <label for="dnrc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
+        <input id="dnrc" type="file" accept="image/*">
+        <label for="dnphone" data-en="WhatsApp number &lt;small&gt;(optional)&lt;/small&gt;">رقم الواتساب <small>(اختياري)</small></label>
+        <div class="gphone"><span>+968</span><input id="dnphone" type="tel" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX"></div>
+        <button class="btn p" type="submit" id="dnsend" data-en="Send">أرسل</button>
+        <p class="bzmsg" id="dnmsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
   <section id="campaign">
     <div class="wrap">
       <span class="tag" id="ctitle" data-en="Campaign to buy and install">حملة المساهمة للشراء والتركيب</span>
@@ -552,29 +575,6 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="contributors">
-    <div class="wrap">
-      <h2 data-en="Contributors &lt;b&gt;list&lt;/b&gt;">سجل <b>المساهمين</b></h2>
-      <p class="sub" data-en="Names of those who chose to show their names. May Allah reward them all.">أسماء من اختاروا إظهار أسمائهم. جزاهم الله وكل المساهمين خيراً.</p>
-      <ul class="cbl" id="cbl"></ul>
-      <button class="btn p" type="button" id="dnopen" aria-expanded="false" aria-controls="dnform" data-en="Donated? Register your contribution">تبرعت؟ سجّل مساهمتك</button>
-      <form class="card bzf" id="dnform" hidden novalidate>
-        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». Names appear after review.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الأسماء تظهر بعد المراجعة.</p>
-        <label for="dnname" data-en="Name to show">الاسم اللي يظهر</label>
-        <input id="dnname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family">
-        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnanon" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show me as «فاعل خير» (an anonymous donor)">يظهر «فاعل خير» بدل اسمي</span></label>
-        <label for="dnamt" data-en="Amount (rials)">المبلغ (ريال)</label>
-        <input id="dnamt" type="number" inputmode="decimal" min="1" step="any" required>
-        <label for="dnrc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
-        <input id="dnrc" type="file" accept="image/*">
-        <label for="dnphone" data-en="WhatsApp number &lt;small&gt;(optional)&lt;/small&gt;">رقم الواتساب <small>(اختياري)</small></label>
-        <div class="gphone"><span>+968</span><input id="dnphone" type="tel" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX"></div>
-        <button class="btn p" type="submit" id="dnsend" data-en="Send">أرسل</button>
-        <p class="bzmsg" id="dnmsg" role="status"></p>
-      </form>
     </div>
   </section>
 
