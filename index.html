@@ -202,6 +202,42 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .item.isdone .iname,.item.isdone>span{text-decoration:line-through;text-decoration-color:var(--m);text-decoration-thickness:2px;color:var(--soft);filter:blur(1px);opacity:.6}
 .gcountbox{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 18px;border-radius:99px;background:var(--m);color:var(--bg);font-weight:700}
 .gcountbox b{font-size:24px}
+@media(max-width:600px){
+  body{line-height:1.6}
+  section{padding:36px 0}
+  #gift{padding-bottom:24px}
+  .hero{padding-bottom:32px}
+  .hero h1{padding:.3em 0 .2em}
+  .logo{margin-top:14px}
+  .verse{margin-top:16px}
+  .lead{margin-top:10px}
+  .cta{margin-top:18px}
+  .sub{margin-bottom:16px}
+  .tag{margin-bottom:6px}
+  .grid{gap:12px}
+  .card{padding:16px}
+  .items{gap:8px;margin-top:12px}
+  .item{padding:11px 14px}
+  .bar{margin:12px 0 6px}
+  .tl{gap:10px}
+  .tl li{padding-top:12px;padding-bottom:12px}
+  .ulist{gap:10px}
+  .up{padding:14px 16px}
+  .people{gap:8px}
+  .person{padding:11px 14px}
+  .dua{margin-top:20px}
+  .num{margin:8px 0}
+  .gf{gap:16px}
+  .gf label{margin:8px 0 4px}
+  .gsteps{margin-top:12px;gap:6px}
+  .gbtns{margin-top:12px}
+  .gal{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:42%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .gal .gi{scroll-snap-align:start}
+  footer{padding-top:20px}
+}
+.gmini{position:fixed;left:12px;bottom:12px;z-index:30;width:118px;padding:6px 6px 4px;margin:0;border:2px solid var(--m);border-radius:14px;background:var(--paper);color:var(--m);box-shadow:0 8px 24px rgba(0,0,0,.25);font:800 13px Tajawal,sans-serif;cursor:pointer}
+.gmini canvas{display:block;width:100%;height:auto;border-radius:8px}
+.gmini span{display:block;text-align:center;margin-top:3px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -427,7 +463,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         </div>
         <div>
           <p class="sub" style="margin:0 0 10px;text-align:center" data-en="This is how the card reaches the person on WhatsApp">هكذا تصل البطاقة للشخص في الواتساب</p>
-          <div class="chat" aria-label="معاينة بطاقة الإهداء" data-en-aria="Gift card preview">
+          <button type="button" class="gmini" id="gmini" hidden aria-label="شوف معاينة البطاقة" data-en-aria="See the card preview"><canvas id="gminicv" width="240" height="300"></canvas><span data-en="Card preview">معاينة البطاقة</span></button>
+          <div class="chat" id="gchat" aria-label="معاينة بطاقة الإهداء" data-en-aria="Gift card preview">
             <div class="ch"><img src="logo.png" alt="" width="36" height="36"><div><b>مسجد العليم</b><small data-en="online">متصل الآن</small></div></div>
             <div class="cb">
               <span class="day" data-en="Today">اليوم</span>
@@ -536,6 +573,21 @@ function draw() {
   const name = val('gname') || '[اسم المُهدى إليه]', donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
   drawGiftCard(cv, { name, donor, design }, logo);
   $('gcap').textContent = 'إهداء من ' + donor + ' إلى ' + name;
+  const mc = $('gminicv').getContext('2d'); mc.clearRect(0, 0, 240, 300); mc.drawImage(cv, 0, 0, 240, 300);
+}
+{
+  let chatSeen = false, typing = false;
+  const upd = () => { $('gmini').hidden = !(typing && !chatSeen); };
+  new IntersectionObserver(es => { chatSeen = es[0].isIntersecting; upd(); }, { threshold: 0.35 }).observe($('gchat'));
+  ['gname', 'gdonor', 'ghide'].forEach(id => {
+    $(id).addEventListener('focus', () => { typing = true; upd(); });
+    $(id).addEventListener('input', () => { typing = true; upd(); });
+  });
+  document.addEventListener('scroll', () => {
+    const r = $('gift').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { typing = false; upd(); }
+  }, { passive: true });
+  $('gmini').addEventListener('click', () => $('gchat').scrollIntoView({ behavior: 'smooth', block: 'center' }));
 }
 $('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-OM-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Muscat' });
 draw(); logo.ready.then(draw);
