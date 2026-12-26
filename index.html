@@ -569,9 +569,21 @@ const cv = $('gcard'), logo = loadLogo();
 let amount = '', receipt = '', busy = false, design = 1;
 const val = id => $(id).value.trim().replace(/\s+/g, ' ');
 const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
+function watermark(c0) {
+  const c = c0.getContext('2d'), W = c0.width, H = c0.height;
+  c.save(); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 6);
+  c.font = '800 96px Tajawal, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+  c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.35)'; c.fillStyle = 'rgba(110,43,43,.22)';
+  for (let y = -900; y <= 900; y += 300) for (let x = -900; x <= 900; x += 480) {
+    const xx = x + ((y / 300) % 2 ? 240 : 0);
+    c.strokeText('معاينة', xx, y); c.fillText('معاينة', xx, y);
+  }
+  c.restore();
+}
 function draw() {
   const name = val('gname') || '[اسم المُهدى إليه]', donor = $('ghide').checked ? 'فاعل خير' : (val('gdonor') || '[اسم المتبرع]');
   drawGiftCard(cv, { name, donor, design }, logo);
+  watermark(cv);
   $('gcap').textContent = 'إهداء من ' + donor + ' إلى ' + name;
   const mc = $('gminicv').getContext('2d'); mc.clearRect(0, 0, 240, 300); mc.drawImage(cv, 0, 0, 240, 300);
 }
