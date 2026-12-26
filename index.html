@@ -476,10 +476,10 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
               <button type="button" role="radio" data-d="1" aria-checked="true"><img src="gift-designs/d1.jpg" alt="التصميم 1: الخمري" data-en-alt="Design 1: maroon" width="270" height="338"><span data-en="Maroon">الخمري</span></button>
               <button type="button" role="radio" data-d="2" aria-checked="false"><img src="gift-designs/d2.jpg" alt="التصميم 2: القوس" data-en-alt="Design 2: arch" width="270" height="338"><span data-en="Arch">القوس</span></button>
               <button type="button" role="radio" data-d="3" aria-checked="false"><img src="gift-designs/d3.jpg" alt="التصميم 3: صورة القبة" data-en-alt="Design 3: dome photo" width="270" height="338"><span data-en="Dome photo">صورة القبة</span></button>
-              <button type="button" role="radio" data-d="4" data-occ="grad" aria-checked="false" hidden><img src="gift-designs/d4.jpg" alt="تصميم التخرج" data-en-alt="Graduation design" width="270" height="338"><span data-en="Graduation">التخرج</span></button>
-              <button type="button" role="radio" data-d="5" data-occ="wedding" aria-checked="false" hidden><img src="gift-designs/d5.jpg" alt="تصميم الزواج" data-en-alt="Wedding design" width="270" height="338"><span data-en="Wedding">الزواج</span></button>
-              <button type="button" role="radio" data-d="6" data-occ="parents" aria-checked="false" hidden><img src="gift-designs/d6.jpg" alt="تصميم الوالدين" data-en-alt="Parents design" width="270" height="338"><span data-en="Parents">الوالدين</span></button>
-              <button type="button" role="radio" data-d="7" data-occ="memorial" aria-checked="false" hidden><img src="gift-designs/d7.jpg" alt="تصميم الصدقة الجارية" data-en-alt="Charity in memory design" width="270" height="338"><span data-en="Charity in memory">الصدقة الجارية</span></button>
+              <button type="button" role="radio" data-d="4" data-occ="grad" aria-checked="false"><img src="gift-designs/d4.jpg" alt="تصميم التخرج" data-en-alt="Graduation design" width="270" height="338"><span data-en="Graduation">التخرج</span></button>
+              <button type="button" role="radio" data-d="5" data-occ="wedding" aria-checked="false"><img src="gift-designs/d5.jpg" alt="تصميم الزواج" data-en-alt="Wedding design" width="270" height="338"><span data-en="Wedding">الزواج</span></button>
+              <button type="button" role="radio" data-d="6" data-occ="parents" aria-checked="false"><img src="gift-designs/d6.jpg" alt="تصميم الوالدين" data-en-alt="Parents design" width="270" height="338"><span data-en="Parents">الوالدين</span></button>
+              <button type="button" role="radio" data-d="7" data-occ="memorial" aria-checked="false"><img src="gift-designs/d7.jpg" alt="تصميم الصدقة الجارية" data-en-alt="Charity in memory design" width="270" height="338"><span data-en="Charity in memory">الصدقة الجارية</span></button>
               <button type="button" role="radio" data-d="8" aria-checked="false"><img src="gift-designs/d8.jpg" alt="تصميم النقوش" data-en-alt="Pattern design" width="270" height="338"><span data-en="Pattern">النقوش</span></button>
               <button type="button" role="radio" data-d="9" aria-checked="false"><img src="gift-designs/d9.jpg" alt="تصميم الحجر" data-en-alt="Stone design" width="270" height="338"><span data-en="Stone">الحجر</span></button>
             </div>
@@ -675,10 +675,8 @@ oBtns.forEach(b => b.addEventListener('click', () => {
   const mem = occasion === 'memorial';
   $('glname').textContent = mem ? T('اسم المتوفى', 'Name of the deceased') : T('اسم الشخص', 'Person’s name');
   $('glphone').textContent = mem ? T('رقم واتساب أحد أهله', 'WhatsApp number of a family member') : T('رقم واتساب الشخص', 'Person’s WhatsApp number');
-  let pick = null;
-  dBtns.forEach(x => { if (x.dataset.occ) { const on = x.dataset.occ === occasion; x.hidden = !on; if (on) { pick = x; x.parentNode.prepend(x); } } });
-  if (!pick && dBtns.find(x => x.dataset.occ && Number(x.dataset.d) === design)) pick = dBtns[0];
-  if (pick) { design = Number(pick.dataset.d); dBtns.forEach(x => x.setAttribute('aria-checked', String(x === pick))); }
+  const pick = dBtns.find(x => x.dataset.occ === occasion);
+  if (pick) { pick.parentNode.prepend(pick); design = Number(pick.dataset.d); dBtns.forEach(x => x.setAttribute('aria-checked', String(x === pick))); }
   draw();
 }));
 $('gphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
