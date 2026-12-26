@@ -892,6 +892,7 @@ const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projec
     const r = await fetch(`${FS}/contributors?key=${firebaseConfig.apiKey}&pageSize=300&orderBy=createdAt%20desc&mask.fieldPaths=name&mask.fieldPaths=amount`);
     if (!r.ok) return;
     const rows = ((await r.json()).documents || []).map(d => ({ n: d.fields?.name?.stringValue, a: Number(d.fields?.amount?.integerValue ?? d.fields?.amount?.doubleValue ?? 0) })).filter(x => x.n);
+    rows.sort((x, y) => y.a - x.a); // الأكبر أول، والمتساوية تبقى الأحدث أول (الترتيب الأصلي من الأحدث)
     const top = Math.max(0, ...rows.map(x => x.a));
     rows.forEach(({ n, a }) => {
       const li = document.createElement('li'); const nm = document.createElement('span'); nm.className = 'cbn'; nm.textContent = n; li.append(nm);
