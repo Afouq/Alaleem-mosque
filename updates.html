@@ -209,7 +209,12 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
     <div class="card">
       <h2>سجل المساهمين</h2>
       <p class="msg">الأسماء هنا تظهر في الموقع العام. تقدرين تضيفين اسم بنفسش، أو تضغطين «إضافة لسجل المساهمين» تحت طلب إهداء اختار صاحبه يظهر اسمه.</p>
-      <form id="cbf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="cbname" maxlength="40" placeholder="اسم المساهم" style="flex:1;min-width:180px"><button type="submit">إضافة</button></form>
+      <form id="cbf">
+        <label for="cbname">اسم المساهم</label><input id="cbname" maxlength="40" placeholder="الاسم اللي يظهر في السجل">
+        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="cbanon" type="checkbox" style="width:22px;height:22px;min-height:0"> يظهر «فاعل خير» بدل الاسم</label>
+        <label for="cbamt">المبلغ <small>(اختياري، ما يظهر في الموقع، بس يدخل في التقرير الشهري)</small></label><input id="cbamt" type="number" min="0" step="0.001" inputmode="decimal">
+        <button type="submit">إضافة للسجل</button>
+      </form>
       <ul id="cblist" class="list" style="margin-top:12px"></ul>
       <p class="msg" id="cbmsg"></p>
     </div>
@@ -741,9 +746,15 @@ if (!firebaseConfig.apiKey) {
     });
   }
   $('cbf').onsubmit = async e => {
-    e.preventDefault(); const n = $('cbname').value.trim(); if (!n) return;
-    try { await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), createdAt: F.serverTimestamp() }); $('cbname').value = ''; say('cbmsg', 'انضاف الاسم.'); loadContrib().catch(() => {}); }
-    catch (er) { say('cbmsg', err(er), true); }
+    e.preventDefault();
+    const anon = $('cbanon').checked, n = anon ? 'فاعل خير' : $('cbname').value.trim(), amt = Number($('cbamt').value);
+    if (!n) { say('cbmsg', 'اكتبي الاسم، أو اختاري فاعل خير.', true); return; }
+    if ($('cbamt').value !== '' && !(amt > 0 && amt <= 100000)) { say('cbmsg', 'المبلغ مكتوب غلط.', true); return; }
+    try {
+      await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), createdAt: F.serverTimestamp() });
+      if (amt > 0) await F.addDoc(F.collection(db, 'donations'), { anon, ...(anon ? {} : { name: n.slice(0, 40) }), amount: amt, manual: true, listed: true, createdAt: F.serverTimestamp() });
+      $('cbname').value = ''; $('cbamt').value = ''; $('cbanon').checked = false; say('cbmsg', 'انضاف للسجل.'); loadContrib().catch(() => {}); loadDonations().catch(() => {});
+    } catch (er) { say('cbmsg', err(er), true); }
   };
   // ===== المساهمات المسجلة =====
   async function loadDonations() {
@@ -756,7 +767,7 @@ if (!firebaseConfig.apiKey) {
       const dt = g.createdAt ? g.createdAt.toDate().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '';
       const sp = document.createElement('span');
       const amt = document.createElement('b'); amt.append(sym(), ' ' + num(g.amount));
-      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.listed ? ' · انضاف للسجل' : ''}`);
+      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.manual ? ' · أضافها المحرر' : g.listed ? ' · انضاف للسجل' : ''}`);
       li.append(sp);
       if (g.receipt) { const im = document.createElement('img'); im.src = g.receipt; im.alt = 'صورة الإيصال'; im.style.cssText = 'max-width:140px;max-height:180px;border-radius:10px;cursor:zoom-in'; im.onclick = () => window.open(g.receipt, '_blank'); li.append(im); }
       const mkb = t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = t; li.append(b); return b; };
