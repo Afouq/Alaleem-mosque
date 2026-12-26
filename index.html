@@ -409,13 +409,12 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <ul class="cbl" id="cbl"></ul>
       <button class="btn p" type="button" id="dnopen" aria-expanded="false" aria-controls="dnform" data-en="Donated? Register your contribution">تبرعت؟ سجّل مساهمتك</button>
       <form class="card bzf" id="dnform" hidden novalidate>
-        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». Names appear after review.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الأسماء تظهر بعد المراجعة.</p>
+        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». The name and amount appear after review.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الاسم والمبلغ يظهرون بعد المراجعة.</p>
         <label for="dnname" data-en="Name to show">الاسم اللي يظهر</label>
         <input id="dnname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family">
         <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnanon" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show me as «فاعل خير» (an anonymous donor)">يظهر «فاعل خير» بدل اسمي</span></label>
         <label for="dnamt" data-en="Amount (rials)">المبلغ (ريال)</label>
         <input id="dnamt" type="number" inputmode="decimal" min="1" step="any" required>
-        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnshow" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show the amount next to my name in the list">أظهر المبلغ جنب اسمي في السجل</span></label>
         <label for="dnrc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
         <input id="dnrc" type="file" accept="image/*">
         <label for="dnphone" data-en="WhatsApp number &lt;small&gt;(optional)&lt;/small&gt;">رقم الواتساب <small>(اختياري)</small></label>
@@ -617,7 +616,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <details class="qa"><summary data-en="Can I donate materials instead of money?">هل أقدر أتبرع بمواد بدل المبلغ؟</summary><p data-en="Yes. Contact us on the numbers in the contact section and we will agree on the materials the building needs.">نعم، تواصل معنا على الأرقام في قسم التواصل، ونتفق معك على المواد اللي يحتاجها البناء.</p></details>
         <details class="qa"><summary data-en="How do I donate as a gift?">كيف أتبرع كهدية لشخص؟</summary><p data-en="Transfer the amount first, then fill in the gift form: choose the occasion and design, write the person's name and WhatsApp number, and attach the receipt. After we confirm the transfer we send them the card on WhatsApp.">حوّل المبلغ أول، بعدها عبّ نموذج «أهدِ الأجر لمن تحب»: اختر المناسبة والتصميم، واكتب اسم الشخص ورقم واتسابه، وأرفق صورة الإيصال. بعد ما نتأكد من التحويل نرسل له البطاقة في الواتساب.</p></details>
         <details class="qa"><summary data-en="How can I make sure my donation arrived?">كيف أتأكد إن مساهمتي وصلت؟</summary><p data-en="Keep the transfer receipt from your bank. If you donated as a gift and wrote your email, you get a message that your request arrived. To confirm any transfer, contact us on the numbers in the contact section.">احتفظ بإيصال التحويل من البنك. ولو تبرعت كهدية وكتبت إيميلك، توصلك رسالة إن طلبك وصل. وللتأكد من أي تحويل، تواصل معنا على الأرقام في قسم التواصل.</p></details>
-        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="The amount is shown only if you choose to show it. Every gift donor appears in the contributors list as «فاعل خير», and your name shows only if you choose that, after we review it.">المبلغ ما يظهر إلا إذا اخترت إظهاره. وكل من يتبرع كهدية يظهر في سجل المساهمين باسم «فاعل خير»، واسمك ما يظهر إلا إذا اخترت هذا، وبعد ما نراجعه.</p></details>
+        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="When you register your contribution, the amount appears next to your name or «فاعل خير» after we check it against the receipt. Every gift donor appears as «فاعل خير», and your name shows only if you choose that.">لما تسجّل مساهمتك، يظهر المبلغ جنب اسمك أو «فاعل خير» بعد ما نطابقه مع الإيصال. وكل من يتبرع كهدية يظهر في السجل باسم «فاعل خير»، واسمك ما يظهر إلا إذا اخترت هذا.</p></details>
         <details class="qa"><summary data-en="What is the QR code on the card for?">وش فائدة رمز QR في البطاقة؟</summary><p data-en="It opens a page for that gift only, showing the card text. Only someone with the card knows the link, and it has no phone number, amount or receipt.">يفتح صفحة خاصة بالإهداء نفسه، فيها نص البطاقة بس. الرابط ما ينعرف إلا لمن عنده البطاقة، وما فيه رقم ولا مبلغ ولا إيصال.</p></details>
       </div>
     </div>
@@ -884,9 +883,9 @@ $('dnform').addEventListener('submit', async e => {
     const receipt = await compressImage(file);
     if (!receipt) { m(T('الصورة كبيرة واجد، جرب صورة ثانية.', 'The photo is too large, please try another.')); return; }
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'donations'), { anon, ...(name ? { name } : {}), amount: amt, showAmount: $('dnshow').checked, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() });
+    await F.addDoc(F.collection(db, 'donations'), { anon, ...(name ? { name } : {}), amount: amt, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() });
     m(T('وصلت مساهمتك، جزاك الله خيراً. الاسم يظهر في السجل بعد المراجعة.', 'Your contribution has arrived, may Allah reward you. The name appears in the list after review.'));
-    ['dnname', 'dnamt', 'dnrc', 'dnphone'].forEach(id => { $(id).value = ''; }); $('dnanon').checked = false; $('dnshow').checked = false; $('dnname').disabled = false;
+    ['dnname', 'dnamt', 'dnrc', 'dnphone'].forEach(id => { $(id).value = ''; }); $('dnanon').checked = false; $('dnname').disabled = false;
   } catch (er) { m(T('ما قدرنا نستقبل المساهمة الحين، تواصل معنا على الأرقام تحت.', 'We could not receive it right now. Please contact us on the numbers below.')); }
   finally { dnBusy = false; $('dnsend').disabled = false; }
 });
