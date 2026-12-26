@@ -244,15 +244,16 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .occ button[aria-checked=true]{background:var(--m);border-color:var(--m);color:var(--bg)}
 #gnote{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px Tajawal,sans-serif;resize:vertical}
 .gcnt2{display:block;text-align:left;color:var(--soft);font-size:13px}
-.rb{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 16px}
-.rbtop,.rbbot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.rbn{font:800 26px Tajawal,sans-serif;background:linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa);-webkit-background-clip:text;background-clip:text;color:transparent}
-.rbn .omr{background:#8e24aa}
-.rbbar{height:20px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}
-.rbbar i{display:block;height:100%;width:0;border-radius:99px;margin-inline-start:0;background:linear-gradient(90deg,#8e24aa,#1e88e5,#43a047,#fdd835,#fb8c00,#e53935);background-size:200% 100%;animation:rbm 4s linear infinite;transition:width 1.2s ease}
-@keyframes rbm{to{background-position:200% 0}}
-@media(prefers-reduced-motion:reduce){.rbbar i{animation:none}}
-.rbbot{color:var(--soft);font-size:15px}.rbbot b{color:var(--ink)}
+.rb{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;margin:0 0 16px;text-align:center;max-width:460px}
+.arc{display:block;width:100%;max-width:300px;margin:0 auto}
+.arc path{fill:none;stroke-width:22;stroke-linecap:round}
+.arcbg{stroke:var(--line)}
+.arcfg{stroke:var(--m);stroke-dasharray:0 100;transition:stroke-dasharray 1.4s ease}
+.rbp{margin:-62px 0 22px;font:800 34px Tajawal,sans-serif;color:var(--m)}
+.rbp small{display:block;font:700 14px Tajawal,sans-serif;color:var(--soft)}
+.rbrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rbrow small{display:block;color:var(--soft);font-size:14px}
+.rbrow b{font:800 20px Tajawal,sans-serif;color:var(--ink)}
 .cbl:empty{display:none}
 .cba{color:var(--m);font-weight:800}
 .cbl{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -387,9 +388,15 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <h2 data-en="Contributors &lt;b&gt;list&lt;/b&gt;">سجل <b>المساهمين</b></h2>
       <p class="sub" data-en="Names of those who chose to show their names. May Allah reward them all.">أسماء من اختاروا إظهار أسمائهم. جزاهم الله وكل المساهمين خيراً.</p>
       <div class="rb" id="rb" hidden>
-        <div class="rbtop"><b data-en="Raised so far">مجموع المساهمات</b><span class="rbn" id="rbpaid"></span></div>
-        <div class="rbbar"><i id="rbfill"></i></div>
-        <div class="rbbot"><span id="rbpct"></span><span><span data-en="Left to complete the campaign:">المتبقي لاكتمال الحملة:</span> <b id="rbleft"></b></span></div>
+        <svg class="arc" viewBox="0 0 240 132" role="img" aria-labelledby="rbpct">
+          <path d="M220 120 A100 100 0 0 0 20 120" pathLength="100" class="arcbg"/>
+          <path d="M220 120 A100 100 0 0 0 20 120" pathLength="100" class="arcfg" id="rbarc"/>
+        </svg>
+        <p class="rbp" id="rbpct"></p>
+        <div class="rbrow">
+          <div><small data-en="Paid">المدفوع</small><b id="rbpaid"></b></div>
+          <div><small data-en="Left to complete">المتبقي لاكتمال الحملة</small><b id="rbleft"></b></div>
+        </div>
       </div>
       <ul class="cbl" id="cbl"></ul>
       <button class="btn p" type="button" id="dnopen" aria-expanded="false" aria-controls="dnform" data-en="Donated? Register your contribution">تبرعت؟ سجّل مساهمتك</button>
@@ -813,8 +820,8 @@ showGiftCount();
     const fmt = v => { const sp = document.createElement('span'), ic = document.createElement('i'); ic.className = 'omr'; ic.setAttribute('role', 'img'); ic.setAttribute('aria-label', T('ريال عماني', 'Omani rials')); sp.append(ic, ' ' + v.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 })); return sp; };
     const pct = Math.min(100, Math.round(paid / total * 100));
     $('rbpaid').append(fmt(paid)); $('rbleft').append(fmt(Math.max(0, total - paid)));
-    $('rbpct').textContent = T(`تم جمع ${pct}% من ${total}`, `${pct}% of ${total} raised`);
-    $('rb').hidden = false; requestAnimationFrame(() => { $('rbfill').style.width = pct + '%'; });
+    $('rbpct').textContent = pct + '%'; const sm = document.createElement('small'); sm.textContent = T('من الحملة', 'of the campaign'); $('rbpct').append(sm);
+    $('rb').hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { $('rbarc').style.strokeDasharray = pct + ' 100'; }));
   } catch (e) {}
 })();
 // ===== الأسواق الخيرية =====

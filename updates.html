@@ -192,7 +192,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card" id="giftcard">
       <h2>طلبات الإهداء</h2>
-      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><a id="gall" class="dl" href="?view=gifts">كل طلبات الإهداء</a><a id="gback" class="dl" href="updates.html" hidden>رجوع لصفحة المحررين</a></p>
+      <p style="margin:0 0 8px"><button type="button" id="gall" class="g">عرض كل طلبات الإهداء</button></p>
       <p class="msg">بعد التأكد من الإيصال: اضغط «نسخ رقم الشخص»، بعدها «مشاركة البطاقة في الواتساب» واختر الواتساب اللي تبيه، والبطاقة والرسالة يروحون مع بعض. لو الشخص ليس عندك في الأسماء، الصق رقمه في بحث الواتساب.</p>
       <p class="gcnt" id="gcount" hidden></p>
       <p class="gnew" id="gnew" role="status" hidden></p>
@@ -880,6 +880,8 @@ if (!firebaseConfig.apiKey) {
       }
     } catch (e) { $('gcount').hidden = true; }
   }
+  let giftsAll = false;
+  $('gall').onclick = () => { giftsAll = !giftsAll; loadGifts().catch(e => say('gmsg', err(e), true)); };
   async function loadGifts() {
     giftCounts();
     const ul = $('gifts'); ul.textContent = '';
@@ -892,8 +894,8 @@ if (!firebaseConfig.apiKey) {
       $('gnew').textContent = `عندش ${fresh.length} ${fresh.length === 1 ? 'طلب إهداء جديد' : 'طلبات إهداء جديدة'}: ` + Object.entries(cnt).map(([k, v]) => `${k} (${v})`).join('، ');
       $('gnew').hidden = false;
     } else $('gnew').hidden = true;
-    const ALL = new URLSearchParams(location.search).get('view') === 'gifts';
-    const list = ALL ? snap.docs : fresh;
+    const list = giftsAll ? snap.docs : fresh;
+    $('gall').textContent = giftsAll ? 'عرض الطلبات اللي ما انرسلت بس' : 'عرض كل طلبات الإهداء';
     if (!list.length) { const li = document.createElement('li'); li.textContent = 'ما في طلبات إهداء جديدة. كل الطلبات في «كل طلبات الإهداء».'; ul.append(li); }
     list.forEach(d => {
       const g = d.data();
@@ -990,11 +992,6 @@ if (!firebaseConfig.apiKey) {
     say('status', email);
     if (!ok) { show('denied'); return; }
     show('editor'); $('owner').hidden = !isOwner;
-    if (new URLSearchParams(location.search).get('view') === 'gifts') {
-      document.querySelectorAll('#editor .card').forEach(c => { if (c.id !== 'giftcard') c.hidden = true; });
-      $('gall').hidden = true; $('gback').hidden = false;
-      loadGifts().catch(e => say('gmsg', err(e), true)); return;
-    }
     loadCampaign().catch(e => say('cmsg', err(e), true)).finally(() => loadUpdates().catch(() => {}));
     if (isOwner) loadEditors().catch(e => say('amsg', err(e), true));
     loadGifts().catch(e => say('gmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات الإهداء.' : err(e), true));
