@@ -217,6 +217,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
         <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="cbshow" type="checkbox" style="width:22px;height:22px;min-height:0"> أظهري المبلغ جنب الاسم في الموقع</label>
         <button type="submit">إضافة للسجل</button>
       </form>
+      <button type="button" id="cbpast" style="margin-top:10px" hidden>إضافة المتبرعين السابقين كهدية (10) باسم «فاعل خير»</button>
       <ul id="cblist" class="list" style="margin-top:12px"></ul>
       <p class="msg" id="cbmsg"></p>
     </div>
@@ -742,6 +743,27 @@ if (!firebaseConfig.apiKey) {
   // ===== طلبات الإهداء =====
   const glogo = loadLogo();
   // ===== سجل المساهمين =====
+  // المتبرعين السابقين كهدية (10 حسب جنى): كلهم «فاعل خير»، مرة وحدة
+  const PAST_GIFTS = 10;
+  if (localStorage.getItem('pastGiftsListed') !== '1') $('cbpast').hidden = false;
+  $('cbpast').onclick = async () => {
+    const btn = $('cbpast');
+    if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; }
+    btn.disabled = true; say('cbmsg', 'جاري الإضافة...');
+    try {
+      const snap = await F.getDocs(F.collection(db, 'gifts'));
+      const already = snap.docs.filter(d => d.data().listed === true).length;
+      const open = snap.docs.filter(d => d.data().listed !== true);
+      const need = Math.max(0, PAST_GIFTS - already);
+      for (let i = 0; i < need; i++) {
+        await F.addDoc(F.collection(db, 'contributors'), { name: 'فاعل خير', createdAt: F.serverTimestamp() });
+        if (open[i]) await F.updateDoc(F.doc(db, 'gifts', open[i].id), { listed: true });
+      }
+      localStorage.setItem('pastGiftsListed', '1'); btn.hidden = true;
+      say('cbmsg', need ? `انضاف ${need} باسم «فاعل خير»` + (already ? ` (${already} كانوا في السجل من قبل).` : '.') : 'كلهم موجودين في السجل من قبل.');
+      loadContrib().catch(() => {}); loadGifts().catch(() => {});
+    } catch (e) { btn.disabled = false; say('cbmsg', err(e), true); }
+  };
   async function loadContrib() {
     const ul = $('cblist'); ul.textContent = '';
     const snap = await F.getDocs(F.query(F.collection(db, 'contributors'), F.orderBy('createdAt', 'desc'), F.limit(300)));
