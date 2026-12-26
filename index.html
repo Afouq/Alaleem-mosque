@@ -545,15 +545,15 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           </div>
           <h3 style="margin-top:20px" data-en="Donor details">بيانات المُهدي</h3>
           <label for="gdonor" data-en="Donor name">اسم المتبرع</label>
-          <input id="gdonor" autocomplete="name" maxlength="40">
+          <input id="gdonor" autocomplete="name" maxlength="25">
           <label for="gemail" data-en="Donor email &lt;small&gt;(optional, for a confirmation message)&lt;/small&gt;">إيميل المتبرع <small>(اختياري، توصلك رسالة تأكيد)</small></label>
           <input id="gemail" type="email" autocomplete="email" maxlength="100" dir="ltr">
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
-          <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:6px;cursor:pointer"><input id="glist" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show my name in the contributors list (otherwise you appear as «فاعل خير»)">أظهر اسمي في سجل المساهمين (وإلا بتظهر «فاعل خير»)</span></label>
-          <div id="glistbox" hidden><label for="glistname" data-en="The name to show in the list">الاسم اللي تحب يظهر في السجل</label><input id="glistname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family"></div>
+          <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:6px;cursor:pointer"><input id="glist" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show my name or a chosen name in the contributors list (otherwise «فاعل خير»)">أظهر اسمي أو اسم مختار في سجل المساهمين (وإلا بتظهر «فاعل خير»)</span></label>
+          <div id="glistbox" hidden style="margin:6px 0 4px;padding-inline-start:32px"><label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;margin:4px 0"><input type="radio" name="glistkind" value="mine" checked style="width:20px;height:20px;min-height:0;accent-color:var(--m)"> <span data-en="My name">اسمي</span></label><label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;margin:4px 0"><input type="radio" name="glistkind" value="custom" style="width:20px;height:20px;min-height:0;accent-color:var(--m)"> <span data-en="A chosen name">اسم مختار</span></label><div id="glistcustom" hidden><label for="glistname" data-en="The name to show in the list">اكتب الاسم اللي تحب يظهر</label><input id="glistname" maxlength="25" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family"></div></div>
           <h3 style="margin-top:20px" data-en="Recipient details">بيانات المُهدى إليه</h3>
           <label for="gname" id="glname" data-en="Person’s name">اسم الشخص</label>
-          <input id="gname" maxlength="40">
+          <input id="gname" maxlength="25">
           <label for="gphone" id="glphone" data-en="Person’s WhatsApp number">رقم واتساب الشخص</label>
           <div class="gphone"><span>+968</span><input id="gphone" type="tel" inputmode="numeric" maxlength="8" minlength="8" pattern="[0-9]{8}" required placeholder="9XXXXXXX"></div>
           <label for="gnote" data-en="Personal message &lt;small&gt;(optional, shown inside the card)&lt;/small&gt;">رسالة شخصية <small>(اختياري، تظهر داخل البطاقة)</small></label>
@@ -756,7 +756,9 @@ $('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
 $('ghide').addEventListener('change', draw);
-$('glist').addEventListener('change', () => { $('glistbox').hidden = !$('glist').checked; if ($('glist').checked && !$('glistname').value) $('glistname').value = val('gdonor'); });
+const listKind = () => (document.querySelector('input[name=glistkind]:checked') || {}).value || 'mine';
+$('glist').addEventListener('change', () => { $('glistbox').hidden = !$('glist').checked; });
+document.querySelectorAll('input[name=glistkind]').forEach(r => r.addEventListener('change', () => { $('glistcustom').hidden = listKind() !== 'custom'; if (listKind() === 'custom') $('glistname').focus(); }));
 $('gnote').addEventListener('input', () => { $('gnotecnt').textContent = $('gnote').value.length + ' / ' + NOTE_MAX; draw(); });
 const oBtns = [...document.querySelectorAll('.occ button')];
 oBtns.forEach(b => b.addEventListener('click', () => {
@@ -953,12 +955,14 @@ $('gsend').addEventListener('click', async () => {
   if (!(amt > 0) || amt > 100000) return say(T('اختر مبلغ التبرع.', 'Choose the donation amount.'));
   if (donorEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(donorEmail)) return say(T('الإيميل مكتوب غلط.', 'The email address is not valid.'));
   if (!receipt) return say(T('أرفق صورة إيصال التحويل.', 'Attach the transfer receipt photo.'));
+  const custom = $('glist').checked && listKind() === 'custom';
+  if (custom && !$('glistname').value.trim()) { $('glistname').focus(); return say(T('اكتب الاسم المختار اللي تحب يظهر في السجل.', 'Write the chosen name to show in the list.')); }
   if (!firebaseConfig.apiKey) return say(T('الطلبات غير متاحة الحين.', 'Requests are not available right now.'));
   busy = true; $('gsend').disabled = true; say(T('جاري إرسال الطلب...', 'Sending the request...'));
   try {
     const { F, db } = await store();
     const note = $('gnote').value.trim().slice(0, NOTE_MAX);
-    const listName = $('glist').checked ? ($('glistname').value.trim() || donor).slice(0, 40) : '';
+    const listName = $('glist').checked ? (custom ? $('glistname').value.trim() : donor).slice(0, 25) : '';
     const gdata = { donor, hideName: $('ghide').checked, listMe: $('glist').checked, ...(listName ? { listName } : {}), design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
     const gref = F.doc(F.collection(db, 'gifts'));
     try {
@@ -974,7 +978,7 @@ $('gsend').addEventListener('click', async () => {
     notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
-    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('glist').checked = false; $('glistname').value = ''; $('glistbox').hidden = true; $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
+    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('glist').checked = false; $('glistname').value = ''; $('glistbox').hidden = true; $('glistcustom').hidden = true; document.querySelector('input[name=glistkind][value=mine]').checked = true; $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {
