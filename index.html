@@ -770,7 +770,10 @@ $('gsend').addEventListener('click', async () => {
       b.set(gref, gdata);
       b.update(F.doc(db, 'stats', 'gifts'), { count: F.increment(1), last: gref.id, updatedAt: F.serverTimestamp() });
       await b.commit();
-    } catch (e1) { await F.setDoc(gref, gdata); }
+    } catch (e1) {
+      try { await F.setDoc(gref, gdata); }
+      catch (e2) { const { listMe, occasion: o2, note: n2, ...old } = gdata; await F.setDoc(gref, old); }
+    }
     showGiftCount();
     notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
