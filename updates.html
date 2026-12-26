@@ -774,7 +774,7 @@ if (!firebaseConfig.apiKey) {
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في طلبات إهداء بعد.'; ul.append(li); $('gnew').hidden = true; return; }
     const fresh = snap.docs.filter(d => d.data().status !== 'sent');
     if (fresh.length) {
-      const names = { 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' }, cnt = {};
+      const names = { 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' }, cnt = {};
       fresh.forEach(d => { const k = names[d.data().design || 1]; cnt[k] = (cnt[k] || 0) + 1; });
       $('gnew').textContent = `عندش ${fresh.length} ${fresh.length === 1 ? 'طلب إهداء جديد' : 'طلبات إهداء جديدة'}: ` + Object.entries(cnt).map(([k, v]) => `${k} (${v})`).join('، ');
       $('gnew').hidden = false;
@@ -787,11 +787,11 @@ if (!firebaseConfig.apiKey) {
       const t = document.createElement('b'); t.textContent = `${g.donor || ''} ← ${g.name || ''}`;
       const st = document.createElement('span'); st.className = 'st' + (g.status === 'sent' ? ' sent' : '');
       st.textContent = g.status === 'sent' ? 'تم الإرسال' : 'جديد';
-      const dz = document.createElement('span'); dz.className = 'dz'; const di = document.createElement('img'); di.src = `gift-designs/d${g.design || 1}.jpg`; di.alt = ''; dz.append(di, 'تصميم ' + ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[g.design || 1]);
+      const dz = document.createElement('span'); dz.className = 'dz'; const di = document.createElement('img'); di.src = `gift-designs/d${g.design || 1}.jpg`; di.alt = ''; dz.append(di, 'تصميم ' + ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[g.design || 1]);
       gh.append(t, st, dz);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف اسمه' : 'يبي اسمه يظهر') : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف اسمه' : 'يبي اسمه يظهر') : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);

@@ -101,7 +101,7 @@ export function drawGiftCard(cv, { name, donor, design = 1, occasion = 'none', n
   c.setTransform(1, 0, 0, 1, 0, 0); c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (logo && logo.img) { dome = logo.dome; logo = logo.img; }
   const d = Number(design);
-  (d === 2 ? designB : d === 3 ? designC : designA)(c, name, donor, logo, dome, tx);
+  ({2:designB,3:designC,8:designPattern,9:designStone,4:designGrad,5:designWedding,6:designParents,7:designMemorial}[d] || designA)(c, name, donor, logo, dome, tx);
   let y = H;
   if (note) {
     c.fillStyle = '#fbf8f6'; c.fillRect(0, y, W, NOTE_H); c.fillStyle = M; c.fillRect(0, y, W, 8);
@@ -144,4 +144,86 @@ export async function compressImage(file, limit = 380000) {
 export function normPhone(v) {
   const d = String(v || '').replace(/\D/g, '');
   return /^\d{8}$/.test(d) ? '968' + d : '';
+}
+
+// ===== تصاميم المناسبات =====
+function frameText(c,name,donor,logo,tx,col){
+ circleLogo(c,W/2,col.ly||230,110,col.ring,logo);
+ line(c,tx.t,col.ty||500,'700 #px "Aref Ruqaa", serif',124,col.title);
+ c.fillStyle=col.accent;c.fillRect(W/2-90,(col.ty||500)+35,180,4);c.beginPath();c.arc(W/2,(col.ty||500)+37,9,0,7);c.fill();
+ const y0=(col.ty||500)+125;
+ line(c,tx.to,y0,'500 #px Tajawal, sans-serif',44,col.soft);
+ line(c,name,y0+95,'800 #px Tajawal, sans-serif',88,col.ink);
+ line(c,tx.ln,y0+195,'500 #px Tajawal, sans-serif',42,col.soft,860);
+ line(c,donor,y0+280,'800 #px Tajawal, sans-serif',66,col.accent2||col.accent);
+ line(c,'في بناء مسجد العليم',y0+360,'500 #px Tajawal, sans-serif',44,col.soft);
+ line(c,tx.dua,y0+455,'700 #px Amiri, serif',56,col.ink);
+}
+function star(c,x,y,r,col){c.save();c.fillStyle=col;c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);}c.closePath();c.fill();c.restore();}
+// 4: graduation, deep navy + gold, cap and stars
+export function designGrad(c,name,donor,logo,dome,tx){
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14213d');g.addColorStop(1,'#0b1326');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const GOLD='#d9b45a';
+ for(let i=0;i<40;i++){const x=(i*197)%W,y=(i*331)%(H-300)+40;star(c,x,y,4+(i%3)*2,'rgba(217,180,90,.35)');}
+ c.strokeStyle=GOLD;c.lineWidth=4;rr(c,50,50,W-100,H-100,30);c.stroke();c.lineWidth=1.5;rr(c,66,66,W-132,H-132,24);c.stroke();
+ // cap
+ c.save();c.translate(W/2,H-170);c.fillStyle=GOLD;c.beginPath();c.moveTo(-130,0);c.lineTo(0,-55);c.lineTo(130,0);c.lineTo(0,55);c.closePath();c.fill();
+ c.fillStyle='#b8963f';c.beginPath();c.moveTo(-70,25);c.lineTo(-70,75);c.quadraticCurveTo(0,105,70,75);c.lineTo(70,25);c.lineTo(0,55);c.closePath();c.fill();
+ c.strokeStyle=GOLD;c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(105,15);c.lineTo(105,80);c.stroke();c.beginPath();c.arc(105,88,10,0,7);c.fill();c.restore();
+ frameText(c,name,donor,logo,tx,{ring:GOLD,title:'#fff',accent:GOLD,soft:'#c9cfdd',ink:'#fff',ty:480});
+}
+// 5: wedding, ivory + soft gold + blush, rings and leaves
+export function designWedding(c,name,donor,logo,dome,tx){
+ c.fillStyle='#fbf7f1';c.fillRect(0,0,W,H);
+ const GOLD='#b8925a',BL='#e8c9c1';
+ c.strokeStyle=GOLD;c.lineWidth=3;rr(c,50,50,W-100,H-100,40);c.stroke();
+ const leaf=(x,y,a,s,col)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*.5,-s*.35,s,0);c.quadraticCurveTo(s*.5,s*.35,0,0);c.fill();c.restore();};
+ const branch=(x,y,dir)=>{c.strokeStyle='#9bb08f';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+dir*120,y+40,x+dir*230,y+150);c.stroke();for(let i=0;i<7;i++){const t=i/7,px=x+dir*230*t,py=y+150*t*t+10;leaf(px,py,dir>0?.6+t:Math.PI-.6-t,46,i%2?'#a9bf9c':'#c7d6bd');leaf(px,py,dir>0?-.4+t:Math.PI+.4-t,40,'#b9cbab');}
+  for(let i=0;i<3;i++){c.fillStyle=BL;c.beginPath();c.arc(x+dir*(40+i*80),y+20+i*35,16,0,7);c.fill();}};
+ branch(80,90,1);branch(W-80,90,-1);
+ c.save();c.translate(W,H);c.rotate(Math.PI);branch(80,90,1);branch(W-80,90,-1);c.restore();
+ // rings
+ c.strokeStyle=GOLD;c.lineWidth=7;c.beginPath();c.arc(W/2-28,H-185,42,0,7);c.stroke();c.beginPath();c.arc(W/2+28,H-185,42,0,7);c.stroke();
+ frameText(c,name,donor,logo,tx,{ring:GOLD,title:'#8a5a3c',accent:GOLD,soft:'#7a6a60',ink:'#3a2a22',accent2:'#8a5a3c',ty:480});
+}
+// 6: parents, warm sage green + cream, heart of leaves
+export function designParents(c,name,donor,logo,dome,tx){
+ c.fillStyle='#f3f1e8';c.fillRect(0,0,W,H);
+ const G='#5f7a5a',G2='#8aa283';
+ c.fillStyle='#e3e8d9';c.beginPath();c.arc(W/2,-260,760,0,7);c.fill();
+ c.strokeStyle=G;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();
+ // heart
+ c.save();c.translate(W/2,H-185);c.scale(1.25,1.25);c.fillStyle=G2;c.beginPath();c.moveTo(0,30);c.bezierCurveTo(-70,-15,-45,-65,0,-35);c.bezierCurveTo(45,-65,70,-15,0,30);c.fill();c.restore();
+ for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;star(c,W/2+Math.cos(a)*170,H-185+Math.sin(a)*-60+30,0,G2);}
+ frameText(c,name,donor,logo,tx,{ring:G2,title:G,accent:G2,soft:'#6b6a5f',ink:'#2f3a2c',accent2:G,ty:480});
+}
+// 7: memorial, calm grey-blue, crescent and soft light
+export function designMemorial(c,name,donor,logo,dome,tx){
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9eef1');g.addColorStop(1,'#cfd8de');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const B='#4f6573',S='#7f929e';
+ c.strokeStyle='rgba(79,101,115,.6)';c.lineWidth=3;rr(c,50,50,W-100,H-100,34);c.stroke();
+ for(let i=0;i<4;i++) mosque(c,-40+i*290,H-200,300,'fill','rgba(79,101,115,.12)');
+ // crescent
+ c.save();c.translate(W/2,H-170);c.fillStyle='rgba(79,101,115,.5)';c.beginPath();c.arc(0,0,34,0,7);c.fill();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(14,-8,30,0,7);c.fill();c.restore();
+ frameText(c,name,donor,logo,tx,{ring:S,title:B,accent:S,soft:'#5f6f78',ink:'#2b3a43',accent2:B,ty:480});
+}
+
+function oct(c,x,y,r){c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rr2=i%2?r*.72:r;c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);}c.closePath();}
+// 8: geometric border, cream + maroon
+export function designPattern(c,name,donor,logo,dome,tx){
+ c.fillStyle='#faf6f2';c.fillRect(0,0,W,H);
+ const MM='#6e2b2b';
+ c.save();c.beginPath();c.rect(0,0,W,H);c.rect(110,110,W-220,H-220);c.clip('evenodd');c.fillStyle=MM;c.fillRect(0,0,W,H);
+ c.strokeStyle='rgba(243,217,139,.55)';c.lineWidth=2.5;for(let y=0;y<H+60;y+=90)for(let x=((y/90)%2)*45;x<W+60;x+=90){oct(c,x,y,34);c.stroke();}c.restore();
+ c.strokeStyle='#c9a227';c.lineWidth=4;rr(c,110,110,W-220,H-220,8);c.stroke();
+ frameText(c,name,donor,logo,tx,{ring:'#c9a227',title:MM,accent:'#c9a227',soft:'#6b5f5c',ink:'#2a1d1d',accent2:MM,ty:500,ly:265});
+}
+// 9: stone grey + line-art mosque
+export function designStone(c,name,donor,logo,dome,tx){
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ecebe8');g.addColorStop(1,'#d6d3cf');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const MM='#4a1c1c';
+ mosque(c,W/2-300,H-260,600,'stroke','rgba(110,43,43,.3)',3);
+ c.fillStyle=MM;c.fillRect(0,0,W,24);c.fillRect(0,H-24,W,24);
+ c.strokeStyle='rgba(74,28,28,.5)';c.lineWidth=2;rr(c,60,70,W-120,H-140,20);c.stroke();
+ frameText(c,name,donor,logo,tx,{ring:'#fff',title:MM,accent:'#8a5a3c',soft:'#5f5a59',ink:'#1d1a1a',accent2:'#6e2b2b',ty:480});
 }

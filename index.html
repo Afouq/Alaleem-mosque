@@ -190,7 +190,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .share svg{width:20px;height:20px;flex:none}
 .omr{display:inline-block;width:1.25em;height:.66em;background:currentColor;-webkit-mask:url(omr.svg) center/contain no-repeat;mask:url(omr.svg) center/contain no-repeat;vertical-align:-.02em}
 .dpick{margin:0 0 6px}
-.dpick div{max-width:380px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dpick div{max-width:420px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dpick button{padding:0 0 6px;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--paper);cursor:pointer;color:var(--ink);font:700 14px Tajawal,sans-serif}
 .dpick button img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;margin-bottom:4px}
 .dpick button[aria-checked=true] span{color:var(--m)}
@@ -476,6 +476,12 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
               <button type="button" role="radio" data-d="1" aria-checked="true"><img src="gift-designs/d1.jpg" alt="التصميم 1: الخمري" data-en-alt="Design 1: maroon" width="270" height="338"><span data-en="Maroon">الخمري</span></button>
               <button type="button" role="radio" data-d="2" aria-checked="false"><img src="gift-designs/d2.jpg" alt="التصميم 2: القوس" data-en-alt="Design 2: arch" width="270" height="338"><span data-en="Arch">القوس</span></button>
               <button type="button" role="radio" data-d="3" aria-checked="false"><img src="gift-designs/d3.jpg" alt="التصميم 3: صورة القبة" data-en-alt="Design 3: dome photo" width="270" height="338"><span data-en="Dome photo">صورة القبة</span></button>
+              <button type="button" role="radio" data-d="4" data-occ="grad" aria-checked="false" hidden><img src="gift-designs/d4.jpg" alt="تصميم التخرج" data-en-alt="Graduation design" width="270" height="338"><span data-en="Graduation">التخرج</span></button>
+              <button type="button" role="radio" data-d="5" data-occ="wedding" aria-checked="false" hidden><img src="gift-designs/d5.jpg" alt="تصميم الزواج" data-en-alt="Wedding design" width="270" height="338"><span data-en="Wedding">الزواج</span></button>
+              <button type="button" role="radio" data-d="6" data-occ="parents" aria-checked="false" hidden><img src="gift-designs/d6.jpg" alt="تصميم الوالدين" data-en-alt="Parents design" width="270" height="338"><span data-en="Parents">الوالدين</span></button>
+              <button type="button" role="radio" data-d="7" data-occ="memorial" aria-checked="false" hidden><img src="gift-designs/d7.jpg" alt="تصميم الصدقة الجارية" data-en-alt="Charity in memory design" width="270" height="338"><span data-en="Charity in memory">الصدقة الجارية</span></button>
+              <button type="button" role="radio" data-d="8" aria-checked="false"><img src="gift-designs/d8.jpg" alt="تصميم النقوش" data-en-alt="Pattern design" width="270" height="338"><span data-en="Pattern">النقوش</span></button>
+              <button type="button" role="radio" data-d="9" aria-checked="false"><img src="gift-designs/d9.jpg" alt="تصميم الحجر" data-en-alt="Stone design" width="270" height="338"><span data-en="Stone">الحجر</span></button>
             </div>
           </div>
           <label for="grc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
@@ -669,6 +675,10 @@ oBtns.forEach(b => b.addEventListener('click', () => {
   const mem = occasion === 'memorial';
   $('glname').textContent = mem ? T('اسم المتوفى', 'Name of the deceased') : T('اسم الشخص', 'Person’s name');
   $('glphone').textContent = mem ? T('رقم واتساب أحد أهله', 'WhatsApp number of a family member') : T('رقم واتساب الشخص', 'Person’s WhatsApp number');
+  let pick = null;
+  dBtns.forEach(x => { if (x.dataset.occ) { const on = x.dataset.occ === occasion; x.hidden = !on; if (on) { pick = x; x.parentNode.prepend(x); } } });
+  if (!pick && dBtns.find(x => x.dataset.occ && Number(x.dataset.d) === design)) pick = dBtns[0];
+  if (pick) { design = Number(pick.dataset.d); dBtns.forEach(x => x.setAttribute('aria-checked', String(x === pick))); }
   draw();
 }));
 $('gphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
@@ -772,10 +782,10 @@ $('gsend').addEventListener('click', async () => {
       await b.commit();
     } catch (e1) {
       try { await F.setDoc(gref, gdata); }
-      catch (e2) { const { listMe, occasion: o2, note: n2, ...old } = gdata; await F.setDoc(gref, old); }
+      catch (e2) { const { listMe, occasion: o2, note: n2, ...old } = gdata; if (old.design > 3) old.design = 1; await F.setDoc(gref, old); }
     }
     showGiftCount();
-    notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
+    notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
     ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('glist').checked = false; $('gnotecnt').textContent = '0 / ' + NOTE_MAX;

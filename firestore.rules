@@ -65,7 +65,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['donor', 'hideName', 'design', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.hideName is bool
         && (!('listMe' in request.resource.data) || request.resource.data.listMe is bool)
-        && request.resource.data.design in [1, 2, 3]
+        && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9]
         && (!('occasion' in request.resource.data) || request.resource.data.occasion in ['none', 'grad', 'wedding', 'parents', 'memorial'])
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
         && (!('donorEmail' in request.resource.data)
@@ -96,7 +96,7 @@ service cloud.firestore {
         && request.resource.data.occ in ['none', 'grad', 'wedding', 'parents', 'memorial']
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.from is string && request.resource.data.from.size() <= 40
-        && request.resource.data.design in [1, 2, 3]
+        && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9]
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
         && request.resource.data.createdAt == request.time;
       allow update: if false;
