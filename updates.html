@@ -26,6 +26,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,Tahoma
 h1{font:800 30px/1.2 Tajawal,sans-serif;margin:0 0 6px}
 h2{font:800 22px/1.3 Tajawal,sans-serif;margin:0 0 12px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px}
+.card.fold>h2{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.card.fold>h2::after{content:'\2212';flex:none;width:34px;height:34px;border-radius:50%;background:var(--m);color:#fff;display:grid;place-items:center;font:700 24px/1 Tajawal,sans-serif}
+.card.shut>h2::after{content:'+'}
+.card.shut>h2{margin:0}
+.card.shut>:not(h2){display:none!important}
 label{display:block;font-weight:700;margin:14px 0 6px}
 label small{font-weight:400;color:var(--soft)}
 input,textarea{width:100%;font:16px Tajawal,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
@@ -477,7 +482,7 @@ if (!firebaseConfig.apiKey) {
       + 'للتبرع وتفاصيل الحملة:\nhttps://afouq.github.io/Alaleem-mosque/\nجزاكم الله خيراً';
     $('pimg').src = posterURL; $('pdl').href = posterURL; $('pout').hidden = false;
     $('pshare').hidden = !(navigator.canShare && navigator.canShare({ files: [posterFile] }));
-    $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('postercard').classList.remove('shut'); $('postercard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   let posterURL = '', posterFile = null, posterText = '';
   $('pshare').onclick = async () => {
@@ -1048,5 +1053,16 @@ if (!firebaseConfig.apiKey) {
 }
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>
+// كل قسم في صفحة المحررين ينطوي بعلامة + و −، و«تحديث جديد» يبدأ مقفول
+document.querySelectorAll('#editor .card').forEach(card => {
+  const h = card.querySelector(':scope > h2'); if (!h) return;
+  card.classList.add('fold'); if (card.id === 'uf') card.classList.add('shut');
+  h.setAttribute('role', 'button'); h.tabIndex = 0;
+  const sync = () => h.setAttribute('aria-expanded', String(!card.classList.contains('shut')));
+  const flip = () => { card.classList.toggle('shut'); sync(); };
+  h.addEventListener('click', flip); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } }); sync();
+});
+</script>
 </body>
 </html>
