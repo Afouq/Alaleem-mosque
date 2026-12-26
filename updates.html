@@ -212,7 +212,8 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <form id="cbf">
         <label for="cbname">اسم المساهم</label><input id="cbname" maxlength="40" placeholder="الاسم اللي يظهر في السجل">
         <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="cbanon" type="checkbox" style="width:22px;height:22px;min-height:0"> يظهر «فاعل خير» بدل الاسم</label>
-        <label for="cbamt">المبلغ <small>(اختياري، ما يظهر في الموقع، بس يدخل في التقرير الشهري)</small></label><input id="cbamt" type="number" min="0" step="0.001" inputmode="decimal">
+        <label for="cbamt">المبلغ <small>(اختياري، يدخل في التقرير الشهري)</small></label><input id="cbamt" type="number" min="0" step="0.001" inputmode="decimal">
+        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="cbshow" type="checkbox" style="width:22px;height:22px;min-height:0"> أظهري المبلغ جنب الاسم في الموقع</label>
         <button type="submit">إضافة للسجل</button>
       </form>
       <ul id="cblist" class="list" style="margin-top:12px"></ul>
@@ -739,7 +740,7 @@ if (!firebaseConfig.apiKey) {
     const snap = await F.getDocs(F.query(F.collection(db, 'contributors'), F.orderBy('createdAt', 'desc'), F.limit(300)));
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في أسماء بعد.'; ul.append(li); return; }
     snap.forEach(d => {
-      const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = d.data().name || '';
+      const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = (d.data().name || '') + (d.data().amount ? ' · ' + num(d.data().amount) + ' ريال' : '');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = 'حذف';
       b.onclick = async () => { try { await F.deleteDoc(F.doc(db, 'contributors', d.id)); li.remove(); } catch (e) { say('cbmsg', err(e), true); } };
       li.append(sp, b); ul.append(li);
@@ -751,9 +752,9 @@ if (!firebaseConfig.apiKey) {
     if (!n) { say('cbmsg', 'اكتبي الاسم، أو اختاري فاعل خير.', true); return; }
     if ($('cbamt').value !== '' && !(amt > 0 && amt <= 100000)) { say('cbmsg', 'المبلغ مكتوب غلط.', true); return; }
     try {
-      await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), createdAt: F.serverTimestamp() });
+      await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), ...(amt > 0 && $('cbshow').checked ? { amount: amt } : {}), createdAt: F.serverTimestamp() });
       if (amt > 0) await F.addDoc(F.collection(db, 'donations'), { anon, ...(anon ? {} : { name: n.slice(0, 40) }), amount: amt, manual: true, listed: true, createdAt: F.serverTimestamp() });
-      $('cbname').value = ''; $('cbamt').value = ''; $('cbanon').checked = false; say('cbmsg', 'انضاف للسجل.'); loadContrib().catch(() => {}); loadDonations().catch(() => {});
+      $('cbname').value = ''; $('cbamt').value = ''; $('cbanon').checked = false; $('cbshow').checked = false; say('cbmsg', 'انضاف للسجل.'); loadContrib().catch(() => {}); loadDonations().catch(() => {});
     } catch (er) { say('cbmsg', err(er), true); }
   };
   // ===== المساهمات المسجلة =====
@@ -767,7 +768,7 @@ if (!firebaseConfig.apiKey) {
       const dt = g.createdAt ? g.createdAt.toDate().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '';
       const sp = document.createElement('span');
       const amt = document.createElement('b'); amt.append(sym(), ' ' + num(g.amount));
-      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.manual ? ' · أضافها المحرر' : g.listed ? ' · انضاف للسجل' : ''}`);
+      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.showAmount ? ' · يبي المبلغ يظهر' : ''}${g.manual ? ' · أضافها المحرر' : g.listed ? ' · انضاف للسجل' : ''}`);
       li.append(sp);
       if (g.receipt) { const im = document.createElement('img'); im.src = g.receipt; im.alt = 'صورة الإيصال'; im.style.cssText = 'max-width:140px;max-height:180px;border-radius:10px;cursor:zoom-in'; im.onclick = () => window.open(g.receipt, '_blank'); li.append(im); }
       const mkb = t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = t; li.append(b); return b; };
@@ -775,7 +776,7 @@ if (!firebaseConfig.apiKey) {
         const add = mkb('إضافة لسجل المساهمين');
         add.onclick = async () => {
           try {
-            await F.addDoc(F.collection(db, 'contributors'), { name: shownName.slice(0, 40), createdAt: F.serverTimestamp() });
+            await F.addDoc(F.collection(db, 'contributors'), { name: shownName.slice(0, 40), ...(g.showAmount && g.amount > 0 ? { amount: g.amount } : {}), createdAt: F.serverTimestamp() });
             await F.updateDoc(F.doc(db, 'donations', d.id), { listed: true }); add.remove(); loadContrib().catch(() => {}); loadDonations().catch(() => {});
           } catch (e) { say('dnmsg', err(e), true); }
         };

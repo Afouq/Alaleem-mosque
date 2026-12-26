@@ -245,6 +245,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 #gnote{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px Tajawal,sans-serif;resize:vertical}
 .gcnt2{display:block;text-align:left;color:var(--soft);font-size:13px}
 .cbl:empty{display:none}
+.cba{color:var(--m);font-weight:800}
 .cbl{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .cbl li{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:700}
 #faq,#contributors{padding-top:0}
@@ -385,6 +386,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnanon" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show me as «فاعل خير» (an anonymous donor)">يظهر «فاعل خير» بدل اسمي</span></label>
         <label for="dnamt" data-en="Amount (rials)">المبلغ (ريال)</label>
         <input id="dnamt" type="number" inputmode="decimal" min="1" step="any" required>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnshow" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show the amount next to my name in the list">أظهر المبلغ جنب اسمي في السجل</span></label>
         <label for="dnrc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
         <input id="dnrc" type="file" accept="image/*">
         <label for="dnphone" data-en="WhatsApp number &lt;small&gt;(optional)&lt;/small&gt;">رقم الواتساب <small>(اختياري)</small></label>
@@ -586,7 +588,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <details class="qa"><summary data-en="Can I donate materials instead of money?">هل أقدر أتبرع بمواد بدل المبلغ؟</summary><p data-en="Yes. Contact us on the numbers in the contact section and we will agree on the materials the building needs.">نعم، تواصل معنا على الأرقام في قسم التواصل، ونتفق معك على المواد اللي يحتاجها البناء.</p></details>
         <details class="qa"><summary data-en="How do I donate as a gift?">كيف أتبرع كهدية لشخص؟</summary><p data-en="Transfer the amount first, then fill in the gift form: choose the occasion and design, write the person's name and WhatsApp number, and attach the receipt. After we confirm the transfer we send them the card on WhatsApp.">حوّل المبلغ أول، بعدها عبّ نموذج «أهدِ الأجر لمن تحب»: اختر المناسبة والتصميم، واكتب اسم الشخص ورقم واتسابه، وأرفق صورة الإيصال. بعد ما نتأكد من التحويل نرسل له البطاقة في الواتساب.</p></details>
         <details class="qa"><summary data-en="How can I make sure my donation arrived?">كيف أتأكد إن مساهمتي وصلت؟</summary><p data-en="Keep the transfer receipt from your bank. If you donated as a gift and wrote your email, you get a message that your request arrived. To confirm any transfer, contact us on the numbers in the contact section.">احتفظ بإيصال التحويل من البنك. ولو تبرعت كهدية وكتبت إيميلك، توصلك رسالة إن طلبك وصل. وللتأكد من أي تحويل، تواصل معنا على الأرقام في قسم التواصل.</p></details>
-        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="Amounts are never shown. Your name appears in the contributors list only if you choose that in the gift form or in «Register your contribution», after we review it.">المبالغ ما تظهر لأحد. واسمك ما يظهر في سجل المساهمين إلا إذا اخترت هذا في نموذج الإهداء أو في «سجّل مساهمتك»، وبعد ما نراجعه.</p></details>
+        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="The amount is shown only if you choose to show it. Your name appears in the contributors list only if you choose that in the gift form or in «Register your contribution», after we review it.">المبلغ ما يظهر إلا إذا اخترت إظهاره. واسمك ما يظهر في سجل المساهمين إلا إذا اخترت هذا في نموذج الإهداء أو في «سجّل مساهمتك»، وبعد ما نراجعه.</p></details>
         <details class="qa"><summary data-en="What is the QR code on the card for?">وش فائدة رمز QR في البطاقة؟</summary><p data-en="It opens a page for that gift only, showing the card text. Only someone with the card knows the link, and it has no phone number, amount or receipt.">يفتح صفحة خاصة بالإهداء نفسه، فيها نص البطاقة بس. الرابط ما ينعرف إلا لمن عنده البطاقة، وما فيه رقم ولا مبلغ ولا إيصال.</p></details>
       </div>
     </div>
@@ -821,9 +823,9 @@ $('dnform').addEventListener('submit', async e => {
     const receipt = await compressImage(file);
     if (!receipt) { m(T('الصورة كبيرة واجد، جرب صورة ثانية.', 'The photo is too large, please try another.')); return; }
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'donations'), { anon, ...(name ? { name } : {}), amount: amt, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() });
+    await F.addDoc(F.collection(db, 'donations'), { anon, ...(name ? { name } : {}), amount: amt, showAmount: $('dnshow').checked, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() });
     m(T('وصلت مساهمتك، جزاك الله خيراً. الاسم يظهر في السجل بعد المراجعة.', 'Your contribution has arrived, may Allah reward you. The name appears in the list after review.'));
-    ['dnname', 'dnamt', 'dnrc', 'dnphone'].forEach(id => { $(id).value = ''; }); $('dnanon').checked = false; $('dnname').disabled = false;
+    ['dnname', 'dnamt', 'dnrc', 'dnphone'].forEach(id => { $(id).value = ''; }); $('dnanon').checked = false; $('dnshow').checked = false; $('dnname').disabled = false;
   } catch (er) { m(T('ما قدرنا نستقبل المساهمة الحين، تواصل معنا على الأرقام تحت.', 'We could not receive it right now. Please contact us on the numbers below.')); }
   finally { dnBusy = false; $('dnsend').disabled = false; }
 });
@@ -846,11 +848,10 @@ $('bzform').addEventListener('submit', async e => {
 const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 (async () => {
   try {
-    const r = await fetch(`${FS}/contributors?key=${firebaseConfig.apiKey}&pageSize=300&orderBy=createdAt%20desc&mask.fieldPaths=name`);
+    const r = await fetch(`${FS}/contributors?key=${firebaseConfig.apiKey}&pageSize=300&orderBy=createdAt%20desc&mask.fieldPaths=name&mask.fieldPaths=amount`);
     if (!r.ok) return;
-    const names = ((await r.json()).documents || []).map(d => d.fields?.name?.stringValue).filter(Boolean);
-    if (!names.length) return;
-    names.forEach(n => { const li = document.createElement('li'); li.textContent = n; $('cbl').append(li); });
+    const rows = ((await r.json()).documents || []).map(d => ({ n: d.fields?.name?.stringValue, a: Number(d.fields?.amount?.integerValue ?? d.fields?.amount?.doubleValue ?? 0) })).filter(x => x.n);
+    rows.forEach(({ n, a }) => { const li = document.createElement('li'); li.textContent = n; if (a > 0) { const b = document.createElement('b'); b.className = 'cba'; const ic = document.createElement('i'); ic.className = 'omr'; ic.setAttribute('role', 'img'); ic.setAttribute('aria-label', T('ريال عماني', 'Omani rials')); b.append(ic, ' ' + a.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 })); li.append(' ', b); } $('cbl').append(li); });
   } catch (e) {}
 })();
 (async () => {

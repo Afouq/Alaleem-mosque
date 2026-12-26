@@ -107,8 +107,9 @@ service cloud.firestore {
     match /contributors/{id} {
       allow read: if true;
       allow create: if isEditor()
-        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'amount', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && (!('amount' in request.resource.data) || (request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000))
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isEditor();
@@ -160,10 +161,11 @@ service cloud.firestore {
           && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40))
           && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
           && request.resource.data.createdAt == request.time)
-        || (request.resource.data.keys().hasOnly(['anon', 'name', 'amount', 'receipt', 'phone', 'status', 'createdAt'])
+        || (request.resource.data.keys().hasOnly(['anon', 'name', 'amount', 'showAmount', 'receipt', 'phone', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['anon', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.anon is bool
         && (request.resource.data.anon || ('name' in request.resource.data))
+        && (!('showAmount' in request.resource.data) || request.resource.data.showAmount is bool)
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40))
         && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
         && request.resource.data.receipt is string && request.resource.data.receipt.size() <= 400000
