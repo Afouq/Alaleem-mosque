@@ -244,7 +244,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .occ button[aria-checked=true]{background:var(--m);border-color:var(--m);color:var(--bg)}
 #gnote{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px Tajawal,sans-serif;resize:vertical}
 .gcnt2{display:block;text-align:left;color:var(--soft);font-size:13px}
-.cbl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cbl:empty{display:none}
+.cbl{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .cbl li{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:700}
 #faq,#contributors{padding-top:0}
 .faq{display:grid;gap:10px}
@@ -554,11 +555,26 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     </div>
   </section>
 
-  <section id="contributors" hidden>
+  <section id="contributors">
     <div class="wrap">
       <h2 data-en="Contributors &lt;b&gt;list&lt;/b&gt;">سجل <b>المساهمين</b></h2>
       <p class="sub" data-en="Names of those who chose to show their names. May Allah reward them all.">أسماء من اختاروا إظهار أسمائهم. جزاهم الله وكل المساهمين خيراً.</p>
       <ul class="cbl" id="cbl"></ul>
+      <button class="btn p" type="button" id="dnopen" aria-expanded="false" aria-controls="dnform" data-en="Donated? Register your contribution">تبرعت؟ سجّل مساهمتك</button>
+      <form class="card bzf" id="dnform" hidden novalidate>
+        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». Names appear after review.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الأسماء تظهر بعد المراجعة.</p>
+        <label for="dnname" data-en="Name to show">الاسم اللي يظهر</label>
+        <input id="dnname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family">
+        <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnanon" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show me as «فاعل خير» (an anonymous donor)">يظهر «فاعل خير» بدل اسمي</span></label>
+        <label for="dnamt" data-en="Amount (rials)">المبلغ (ريال)</label>
+        <input id="dnamt" type="number" inputmode="decimal" min="1" step="any" required>
+        <label for="dnrc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
+        <input id="dnrc" type="file" accept="image/*">
+        <label for="dnphone" data-en="WhatsApp number &lt;small&gt;(optional)&lt;/small&gt;">رقم الواتساب <small>(اختياري)</small></label>
+        <div class="gphone"><span>+968</span><input id="dnphone" type="tel" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX"></div>
+        <button class="btn p" type="submit" id="dnsend" data-en="Send">أرسل</button>
+        <p class="bzmsg" id="dnmsg" role="status"></p>
+      </form>
     </div>
   </section>
 
@@ -570,7 +586,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <details class="qa"><summary data-en="Can I donate materials instead of money?">هل أقدر أتبرع بمواد بدل المبلغ؟</summary><p data-en="Yes. Contact us on the numbers in the contact section and we will agree on the materials the building needs.">نعم، تواصل معنا على الأرقام في قسم التواصل، ونتفق معك على المواد اللي يحتاجها البناء.</p></details>
         <details class="qa"><summary data-en="How do I donate as a gift?">كيف أتبرع كهدية لشخص؟</summary><p data-en="Transfer the amount first, then fill in the gift form: choose the occasion and design, write the person's name and WhatsApp number, and attach the receipt. After we confirm the transfer we send them the card on WhatsApp.">حوّل المبلغ أول، بعدها عبّ نموذج «أهدِ الأجر لمن تحب»: اختر المناسبة والتصميم، واكتب اسم الشخص ورقم واتسابه، وأرفق صورة الإيصال. بعد ما نتأكد من التحويل نرسل له البطاقة في الواتساب.</p></details>
         <details class="qa"><summary data-en="How can I make sure my donation arrived?">كيف أتأكد إن مساهمتي وصلت؟</summary><p data-en="Keep the transfer receipt from your bank. If you donated as a gift and wrote your email, you get a message that your request arrived. To confirm any transfer, contact us on the numbers in the contact section.">احتفظ بإيصال التحويل من البنك. ولو تبرعت كهدية وكتبت إيميلك، توصلك رسالة إن طلبك وصل. وللتأكد من أي تحويل، تواصل معنا على الأرقام في قسم التواصل.</p></details>
-        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="Amounts are never shown. Your name appears in the contributors list only if you choose that in the gift form, after we review it.">المبالغ ما تظهر لأحد. واسمك ما يظهر في سجل المساهمين إلا إذا اخترت هذا في نموذج الإهداء، وبعد ما نراجعه.</p></details>
+        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="Amounts are never shown. Your name appears in the contributors list only if you choose that in the gift form or in «Register your contribution», after we review it.">المبالغ ما تظهر لأحد. واسمك ما يظهر في سجل المساهمين إلا إذا اخترت هذا في نموذج الإهداء أو في «سجّل مساهمتك»، وبعد ما نراجعه.</p></details>
         <details class="qa"><summary data-en="What is the QR code on the card for?">وش فائدة رمز QR في البطاقة؟</summary><p data-en="It opens a page for that gift only, showing the card text. Only someone with the card knows the link, and it has no phone number, amount or receipt.">يفتح صفحة خاصة بالإهداء نفسه، فيها نص البطاقة بس. الرابط ما ينعرف إلا لمن عنده البطاقة، وما فيه رقم ولا مبلغ ولا إيصال.</p></details>
       </div>
     </div>
@@ -786,6 +802,31 @@ showGiftCount();
 })();
 $('bzopen').addEventListener('click', () => { const f = $('bzform'); f.hidden = !f.hidden; $('bzopen').setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) $('bzname').focus(); });
 $('bzphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
+// ===== تسجيل مساهمة =====
+$('dnopen').addEventListener('click', () => { const f = $('dnform'); f.hidden = !f.hidden; $('dnopen').setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) $('dnname').focus(); });
+$('dnanon').addEventListener('change', () => { $('dnname').disabled = $('dnanon').checked; });
+$('dnphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
+let dnBusy = false;
+$('dnform').addEventListener('submit', async e => {
+  e.preventDefault(); if (dnBusy) return;
+  const m = t => { $('dnmsg').textContent = t; };
+  const anon = $('dnanon').checked, name = anon ? '' : val('dnname'), amt = Number($('dnamt').value), file = $('dnrc').files[0];
+  const rawPhone = $('dnphone').value.trim(), phone = rawPhone ? normPhone(rawPhone) : '';
+  if (!anon && !name) return m(T('اكتب الاسم اللي تحب يظهر، أو اختر فاعل خير.', 'Write the name to show, or choose an anonymous donor.'));
+  if (!(amt > 0) || amt > 100000) return m(T('اكتب المبلغ.', 'Write the amount.'));
+  if (!file) return m(T('أرفق صورة إيصال التحويل.', 'Attach the transfer receipt photo.'));
+  if (rawPhone && !phone) return m(T('رقم الواتساب لازم يكون 8 أرقام.', 'The WhatsApp number must be 8 digits.'));
+  dnBusy = true; $('dnsend').disabled = true; m(T('جاري الإرسال...', 'Sending...'));
+  try {
+    const receipt = await compressImage(file);
+    if (!receipt) { m(T('الصورة كبيرة واجد، جرب صورة ثانية.', 'The photo is too large, please try another.')); return; }
+    const { F, db } = await store();
+    await F.addDoc(F.collection(db, 'donations'), { anon, ...(name ? { name } : {}), amount: amt, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() });
+    m(T('وصلت مساهمتك، جزاك الله خيراً. الاسم يظهر في السجل بعد المراجعة.', 'Your contribution has arrived, may Allah reward you. The name appears in the list after review.'));
+    ['dnname', 'dnamt', 'dnrc', 'dnphone'].forEach(id => { $(id).value = ''; }); $('dnanon').checked = false; $('dnname').disabled = false;
+  } catch (er) { m(T('ما قدرنا نستقبل المساهمة الحين، تواصل معنا على الأرقام تحت.', 'We could not receive it right now. Please contact us on the numbers below.')); }
+  finally { dnBusy = false; $('dnsend').disabled = false; }
+});
 let bzBusy = false;
 $('bzform').addEventListener('submit', async e => {
   e.preventDefault(); if (bzBusy) return;
@@ -810,7 +851,6 @@ const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projec
     const names = ((await r.json()).documents || []).map(d => d.fields?.name?.stringValue).filter(Boolean);
     if (!names.length) return;
     names.forEach(n => { const li = document.createElement('li'); li.textContent = n; $('cbl').append(li); });
-    $('contributors').hidden = false;
   } catch (e) {}
 })();
 (async () => {

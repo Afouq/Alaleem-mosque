@@ -200,6 +200,13 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
     </div>
 
     <div class="card">
+      <h2>المساهمات المسجلة</h2>
+      <p class="msg">من نموذج «سجّل مساهمتك» في الموقع. تأكدي من الإيصال، بعدها اضغطي «إضافة لسجل المساهمين».</p>
+      <ul id="dnlist" class="list"></ul>
+      <p class="msg" id="dnmsg"></p>
+    </div>
+
+    <div class="card">
       <h2>سجل المساهمين</h2>
       <p class="msg">الأسماء هنا تظهر في الموقع العام. تقدرين تضيفين اسم بنفسش، أو تضغطين «إضافة لسجل المساهمين» تحت طلب إهداء اختار صاحبه يظهر اسمه.</p>
       <form id="cbf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="cbname" maxlength="40" placeholder="اسم المساهم" style="flex:1;min-width:180px"><button type="submit">إضافة</button></form>
@@ -738,6 +745,35 @@ if (!firebaseConfig.apiKey) {
     try { await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), createdAt: F.serverTimestamp() }); $('cbname').value = ''; say('cbmsg', 'انضاف الاسم.'); loadContrib().catch(() => {}); }
     catch (er) { say('cbmsg', err(er), true); }
   };
+  // ===== المساهمات المسجلة =====
+  async function loadDonations() {
+    const ul = $('dnlist'); ul.textContent = '';
+    const snap = await F.getDocs(F.query(F.collection(db, 'donations'), F.orderBy('createdAt', 'desc'), F.limit(50)));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في مساهمات مسجلة بعد.'; ul.append(li); return; }
+    snap.forEach(d => {
+      const g = d.data(), li = document.createElement('li'); li.className = 'gift';
+      const shownName = g.anon ? 'فاعل خير' : (g.name || '');
+      const dt = g.createdAt ? g.createdAt.toDate().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '';
+      const sp = document.createElement('span');
+      const amt = document.createElement('b'); amt.append(sym(), ' ' + num(g.amount));
+      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.listed ? ' · انضاف للسجل' : ''}`);
+      li.append(sp);
+      if (g.receipt) { const im = document.createElement('img'); im.src = g.receipt; im.alt = 'صورة الإيصال'; im.style.cssText = 'max-width:140px;max-height:180px;border-radius:10px;cursor:zoom-in'; im.onclick = () => window.open(g.receipt, '_blank'); li.append(im); }
+      const mkb = t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = t; li.append(b); return b; };
+      if (!g.listed) {
+        const add = mkb('إضافة لسجل المساهمين');
+        add.onclick = async () => {
+          try {
+            await F.addDoc(F.collection(db, 'contributors'), { name: shownName.slice(0, 40), createdAt: F.serverTimestamp() });
+            await F.updateDoc(F.doc(db, 'donations', d.id), { listed: true }); add.remove(); loadContrib().catch(() => {}); loadDonations().catch(() => {});
+          } catch (e) { say('dnmsg', err(e), true); }
+        };
+      }
+      const del = mkb('حذف');
+      del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'donations', d.id)); li.remove(); } catch (e) { say('dnmsg', err(e), true); } };
+      ul.append(li);
+    });
+  }
   // ===== الأسواق الخيرية =====
   async function loadBazaars() {
     const ul = $('bzlist'); ul.textContent = '';
@@ -803,10 +839,12 @@ if (!firebaseConfig.apiKey) {
         const inM = ups.filter(u => u.t >= a && u.t < b), before = ups.filter(u => u.t < a);
         const end = inM.length ? inM[inM.length - 1].paid : null, prev = before.length ? before[before.length - 1].paid : null;
         const ag = await F.getAggregateFromServer(F.query(F.collection(db, 'gifts'), F.where('createdAt', '>=', F.Timestamp.fromMillis(a)), F.where('createdAt', '<', F.Timestamp.fromMillis(b))), { n: F.count(), s: F.sum('amount') });
-        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, ag.data().n, num(ag.data().s || 0)]);
+        let dn = { n: 0, s: 0 };
+        try { const ad = await F.getAggregateFromServer(F.query(F.collection(db, 'donations'), F.where('createdAt', '>=', F.Timestamp.fromMillis(a)), F.where('createdAt', '<', F.Timestamp.fromMillis(b))), { n: F.count(), s: F.sum('amount') }); dn = ad.data(); } catch (e) {}
+        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, ag.data().n, num(ag.data().s || 0), dn.n, num(dn.s || 0)]);
       }
       const tb = document.createElement('table'); tb.className = 'rep';
-      const hr = tb.insertRow(); ['الشهر', 'المدفوع آخر الشهر', 'الزيادة عن الشهر اللي قبله', 'التحديثات', 'طلبات الإهداء', 'مبالغ الإهداء'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
+      const hr = tb.insertRow(); ['الشهر', 'المدفوع آخر الشهر', 'الزيادة عن الشهر اللي قبله', 'التحديثات', 'طلبات الإهداء', 'مبالغ الإهداء', 'المساهمات المسجلة', 'مبالغها'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
       rows.forEach(rw => { const tr = tb.insertRow(); rw.forEach(v => { tr.insertCell().textContent = v; }); });
       out.textContent = ''; out.append(tb);
     } catch (e) { out.textContent = ''; say('smsg', ''); out.textContent = 'ما قدرت أحسب التقرير: ' + err(e); }
@@ -941,6 +979,7 @@ if (!firebaseConfig.apiKey) {
     loadGifts().catch(e => say('gmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات الإهداء.' : err(e), true));
     loadContrib().catch(e => say('cbmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان يشتغل سجل المساهمين.' : err(e), true));
     loadSeason().catch(() => {});
+    loadDonations().catch(e => say('dnmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر المساهمات المسجلة.' : err(e), true));
     loadBazaars().catch(e => say('bzmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تشتغل الأسواق الخيرية.' : err(e), true));
     loadSignups().catch(e => say('bzsmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات المشاركة.' : err(e), true));
   }
