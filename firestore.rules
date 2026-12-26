@@ -105,12 +105,29 @@ service cloud.firestore {
     }
 
     match /contributors/{id} {
+      function rp(col) {
+        return /databases/$(database)/documents/$(col)/$(id);
+      }
+      // ينزل مباشرة مع «سجّل مساهمتك» بنفس رقمها، وبنفس الاسم والمبلغ
+      function fromDonation() {
+        return !exists(rp('donations')) && existsAfter(rp('donations'))
+          && request.resource.data.amount == getAfter(rp('donations')).data.amount
+          && ((getAfter(rp('donations')).data.anon == true && request.resource.data.name == 'فاعل خير')
+              || (getAfter(rp('donations')).data.anon == false && request.resource.data.name == getAfter(rp('donations')).data.get('name', '')));
+      }
+      // ينزل مباشرة مع طلب الإهداء بنفس رقمه: فاعل خير، أو الاسم اللي اختاره
+      function fromGift() {
+        return !exists(rp('gifts')) && existsAfter(rp('gifts'))
+          && request.resource.data.amount == getAfter(rp('gifts')).data.amount
+          && (request.resource.data.name == 'فاعل خير'
+              || (getAfter(rp('gifts')).data.get('listMe', false) == true && request.resource.data.name == getAfter(rp('gifts')).data.get('listName', '')));
+      }
       allow read: if true;
-      allow create: if isEditor()
-        && request.resource.data.keys().hasOnly(['name', 'amount', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'amount', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && (!('amount' in request.resource.data) || (request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000))
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (isEditor() || fromDonation() || fromGift());
       allow update: if isEditor()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amount'])
         && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000;
@@ -176,8 +193,9 @@ service cloud.firestore {
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time);
       allow update: if isEditor()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listed', 'amount'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listed', 'amount', 'reviewed'])
         && (!('listed' in request.resource.data) || request.resource.data.listed is bool)
+        && (!('reviewed' in request.resource.data) || request.resource.data.reviewed is bool)
         && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000;
       allow delete: if isEditor();
     }

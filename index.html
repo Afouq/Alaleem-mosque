@@ -409,7 +409,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
       <ul class="cbl" id="cbl"></ul>
       <button class="btn p" type="button" id="dnopen" aria-expanded="false" aria-controls="dnform" data-en="Donated? Register your contribution">تبرعت؟ سجّل مساهمتك</button>
       <form class="card bzf" id="dnform" hidden novalidate>
-        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». The name and amount appear after review.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الاسم والمبلغ يظهرون بعد المراجعة.</p>
+        <p class="sub" style="margin:0" data-en="Write the name you would like to show in the list, or choose «فاعل خير». The name and amount show in the list right away.">اكتب الاسم اللي تحب يظهر في السجل، أو اختر «فاعل خير». الاسم والمبلغ ينزلون في السجل مباشرة.</p>
         <label for="dnname" data-en="Name to show">الاسم اللي يظهر</label>
         <input id="dnname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family">
         <label style="display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer"><input id="dnanon" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show me as «فاعل خير» (an anonymous donor)">يظهر «فاعل خير» بدل اسمي</span></label>
@@ -616,7 +616,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
         <details class="qa"><summary data-en="Can I donate materials instead of money?">هل أقدر أتبرع بمواد بدل المبلغ؟</summary><p data-en="Yes. Contact us on the numbers in the contact section and we will agree on the materials the building needs.">نعم، تواصل معنا على الأرقام في قسم التواصل، ونتفق معك على المواد اللي يحتاجها البناء.</p></details>
         <details class="qa"><summary data-en="How do I donate as a gift?">كيف أتبرع كهدية لشخص؟</summary><p data-en="Transfer the amount first, then fill in the gift form: choose the occasion and design, write the person's name and WhatsApp number, and attach the receipt. After we confirm the transfer we send them the card on WhatsApp.">حوّل المبلغ أول، بعدها عبّ نموذج «أهدِ الأجر لمن تحب»: اختر المناسبة والتصميم، واكتب اسم الشخص ورقم واتسابه، وأرفق صورة الإيصال. بعد ما نتأكد من التحويل نرسل له البطاقة في الواتساب.</p></details>
         <details class="qa"><summary data-en="How can I make sure my donation arrived?">كيف أتأكد إن مساهمتي وصلت؟</summary><p data-en="Keep the transfer receipt from your bank. If you donated as a gift and wrote your email, you get a message that your request arrived. To confirm any transfer, contact us on the numbers in the contact section.">احتفظ بإيصال التحويل من البنك. ولو تبرعت كهدية وكتبت إيميلك، توصلك رسالة إن طلبك وصل. وللتأكد من أي تحويل، تواصل معنا على الأرقام في قسم التواصل.</p></details>
-        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="When you register your contribution, the amount appears next to your name or «فاعل خير» after we check it against the receipt. Every gift donor appears as «فاعل خير», and your name shows only if you choose that.">لما تسجّل مساهمتك، يظهر المبلغ جنب اسمك أو «فاعل خير» بعد ما نطابقه مع الإيصال. وكل من يتبرع كهدية يظهر في السجل باسم «فاعل خير»، واسمك ما يظهر إلا إذا اخترت هذا.</p></details>
+        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="Yes. When you register your contribution or donate as a gift, the amount appears in the contributors list right away, next to your name or «فاعل خير». Gift donors appear as «فاعل خير» unless they choose to show a name.">إيه. لما تسجّل مساهمتك أو تتبرع كهدية، ينزل المبلغ في سجل المساهمين مباشرة، جنب اسمك أو «فاعل خير». والمتبرع كهدية يظهر «فاعل خير» إلا إذا اختار يظهر اسمه أو اسم مختار.</p></details>
         <details class="qa"><summary data-en="What is the QR code on the card for?">وش فائدة رمز QR في البطاقة؟</summary><p data-en="It opens a page for that gift only, showing the card text. Only someone with the card knows the link, and it has no phone number, amount or receipt.">يفتح صفحة خاصة بالإهداء نفسه، فيها نص البطاقة بس. الرابط ما ينعرف إلا لمن عنده البطاقة، وما فيه رقم ولا مبلغ ولا إيصال.</p></details>
       </div>
     </div>
@@ -883,8 +883,18 @@ $('dnform').addEventListener('submit', async e => {
     const receipt = await compressImage(file);
     if (!receipt) { m(T('الصورة كبيرة واجد، جرب صورة ثانية.', 'The photo is too large, please try another.')); return; }
     const { F, db } = await store();
-    await F.addDoc(F.collection(db, 'donations'), { anon, ...(name ? { name } : {}), amount: amt, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() });
-    m(T('وصلت مساهمتك، جزاك الله خيراً. الاسم يظهر في السجل بعد المراجعة.', 'Your contribution has arrived, may Allah reward you. The name appears in the list after review.'));
+    const ddata = { anon, ...(name ? { name } : {}), amount: amt, receipt, ...(phone ? { phone } : {}), status: 'new', createdAt: F.serverTimestamp() };
+    const dref = F.doc(F.collection(db, 'donations'));
+    let shown = true;
+    try {
+      // المساهمة تنزل في السجل مباشرة بنفس رقم المساهمة، والمسؤولة تراجعها بعدين
+      const b = F.writeBatch(db);
+      b.set(dref, ddata);
+      b.set(F.doc(db, 'contributors', dref.id), { name: anon ? 'فاعل خير' : name, amount: amt, createdAt: F.serverTimestamp() });
+      await b.commit();
+    } catch (e1) { shown = false; await F.setDoc(dref, ddata); }
+    m(shown ? T('وصلت مساهمتك، جزاك الله خيراً. ونزل اسمك في السجل.', 'Your contribution has arrived, may Allah reward you. Your name is now in the list.') : T('وصلت مساهمتك، جزاك الله خيراً.', 'Your contribution has arrived, may Allah reward you.'));
+    if (shown) loadCbl();
     ['dnname', 'dnamt', 'dnrc', 'dnphone'].forEach(id => { $(id).value = ''; }); $('dnanon').checked = false; $('dnname').disabled = false;
   } catch (er) { m(T('ما قدرنا نستقبل المساهمة الحين، تواصل معنا على الأرقام تحت.', 'We could not receive it right now. Please contact us on the numbers below.')); }
   finally { dnBusy = false; $('dnsend').disabled = false; }
@@ -906,10 +916,11 @@ $('bzform').addEventListener('submit', async e => {
   finally { bzBusy = false; $('bzsend').disabled = false; }
 });
 const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
-(async () => {
+async function loadCbl() {
   try {
     const r = await fetch(`${FS}/contributors?key=${firebaseConfig.apiKey}&pageSize=300&orderBy=createdAt%20desc&mask.fieldPaths=name&mask.fieldPaths=amount`);
     if (!r.ok) return;
+    $('cbl').textContent = '';
     const rows = ((await r.json()).documents || []).map(d => ({ n: d.fields?.name?.stringValue, a: Number(d.fields?.amount?.integerValue ?? d.fields?.amount?.doubleValue ?? 0) })).filter(x => x.n);
     rows.sort((x, y) => y.a - x.a); // الأكبر أول، والمتساوية تبقى الأحدث أول (الترتيب الأصلي من الأحدث)
     const top = Math.max(0, ...rows.map(x => x.a));
@@ -923,7 +934,8 @@ const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projec
       $('cbl').append(li);
     });
   } catch (e) {}
-})();
+}
+loadCbl();
 (async () => {
   try {
     const r = await fetch(`${FS}/settings/site?key=${firebaseConfig.apiKey}`);
@@ -964,11 +976,16 @@ $('gsend').addEventListener('click', async () => {
     const listName = $('glist').checked ? (custom ? $('glistname').value.trim() : donor).slice(0, 25) : '';
     const gdata = { donor, hideName: $('ghide').checked, listMe: $('glist').checked, ...(listName ? { listName } : {}), design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
     const gref = F.doc(F.collection(db, 'gifts'));
-    try {
+    const giftBatch = withList => {
       const b = F.writeBatch(db);
       b.set(gref, gdata);
       b.update(F.doc(db, 'stats', 'gifts'), { count: F.increment(1), last: gref.id, updatedAt: F.serverTimestamp() });
-      await b.commit();
+      // المتبرع كهدية ينزل في السجل مباشرة: فاعل خير، أو الاسم اللي اختاره
+      if (withList) b.set(F.doc(db, 'contributors', gref.id), { name: listName || 'فاعل خير', amount: amt, createdAt: F.serverTimestamp() });
+      return b.commit();
+    };
+    try {
+      try { await giftBatch(true); loadCbl(); } catch (e0) { await giftBatch(false); }
     } catch (e1) {
       try { await F.setDoc(gref, gdata); }
       catch (e2) { const { listMe, listName: l2, occasion: o2, note: n2, ...old } = gdata; if (old.design > 3) old.design = 1; await F.setDoc(gref, old); }

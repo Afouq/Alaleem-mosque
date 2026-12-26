@@ -756,8 +756,10 @@ if (!firebaseConfig.apiKey) {
     btn.disabled = true; say('cbmsg', 'جاري الإضافة...');
     try {
       const snap = await F.getDocs(F.collection(db, 'gifts'));
-      const already = snap.docs.filter(d => d.data().listed === true).length;
-      const open = snap.docs.filter(d => d.data().listed !== true);
+      const ids = await getContribIds();
+      const isIn = d => d.data().listed === true || ids.has(d.id);
+      const already = snap.docs.filter(isIn).length;
+      const open = snap.docs.filter(d => !isIn(d));
       const need = Math.max(0, PAST_GIFTS - already);
       for (let i = 0; i < need; i++) {
         await F.addDoc(F.collection(db, 'contributors'), { name: 'فاعل خير', createdAt: F.serverTimestamp() });
@@ -780,15 +782,32 @@ if (!firebaseConfig.apiKey) {
     };
     w.append(inp, b); return { el: w, get: () => Number(inp.value) };
   }
+  // أرقام اللي في السجل: المساهمة والإهداء ينزلون بنفس رقمهم
+  let contribIds = null;
+  async function getContribIds() {
+    if (!contribIds) { const c = await F.getDocs(F.collection(db, 'contributors')); contribIds = new Set(c.docs.map(x => x.id)); }
+    return contribIds;
+  }
   async function loadContrib() {
     const ul = $('cblist'); ul.textContent = '';
     const snap = await F.getDocs(F.query(F.collection(db, 'contributors'), F.orderBy('createdAt', 'desc'), F.limit(300)));
+    contribIds = new Set(snap.docs.map(x => x.id));
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في أسماء بعد.'; ul.append(li); return; }
     snap.forEach(d => {
       const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = (d.data().name || '') + (d.data().amount ? ' · ' + num(d.data().amount) + ' ريال' : '');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = 'حذف';
-      b.onclick = async () => { try { await F.deleteDoc(F.doc(db, 'contributors', d.id)); li.remove(); } catch (e) { say('cbmsg', err(e), true); } };
-      const ed = amtEditor(Number(d.data().amount) || 0, async v => { await F.updateDoc(F.doc(db, 'contributors', d.id), { amount: v }); sp.textContent = (d.data().name || '') + ' · ' + num(v) + ' ريال'; }, 'cbmsg');
+      b.onclick = async () => {
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; }
+        try {
+          await F.deleteDoc(F.doc(db, 'contributors', d.id)); contribIds && contribIds.delete(d.id); li.remove();
+          // لو جاي من «سجّل مساهمتك» تنحذف المساهمة بعد عشان ما تنحسب في التقرير
+          F.deleteDoc(F.doc(db, 'donations', d.id)).then(() => loadDonations().catch(() => {})).catch(() => {});
+        } catch (e) { say('cbmsg', err(e), true); }
+      };
+      const ed = amtEditor(Number(d.data().amount) || 0, async v => {
+        await F.updateDoc(F.doc(db, 'contributors', d.id), { amount: v }); sp.textContent = (d.data().name || '') + ' · ' + num(v) + ' ريال';
+        F.updateDoc(F.doc(db, 'donations', d.id), { amount: v }).then(() => loadDonations().catch(() => {})).catch(() => {});
+      }, 'cbmsg');
       li.append(sp, ed.el, b); ul.append(li);
     });
   }
@@ -807,20 +826,27 @@ if (!firebaseConfig.apiKey) {
   async function loadDonations() {
     const ul = $('dnlist'); ul.textContent = '';
     const snap = await F.getDocs(F.query(F.collection(db, 'donations'), F.orderBy('createdAt', 'desc'), F.limit(50)));
+    const ids = await getContribIds().catch(() => new Set());
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في مساهمات مسجلة بعد.'; ul.append(li); return; }
-    snap.forEach(d => {
+    // اللي ما انراجعت فوق، واللي انراجعت تحت
+    const docs = [...snap.docs].sort((a, b) => (a.data().reviewed === true) - (b.data().reviewed === true));
+    docs.forEach(d => {
       const g = d.data(), li = document.createElement('li'); li.className = 'gift';
+      if (g.reviewed === true) li.style.opacity = '.7';
       const shownName = g.anon ? 'فاعل خير' : (g.name || '');
       const dt = g.createdAt ? g.createdAt.toDate().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '';
       const sp = document.createElement('span');
       const amt = document.createElement('b'); amt.append(sym(), ' ' + num(g.amount));
-      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.manual ? ' · أضافها المحرر' : g.listed ? ' · انضاف للسجل' : ''}`);
+      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.reviewed === true ? ' · تمت المراجعة ✓' : g.manual ? '' : ' · ما انراجعت'}${g.manual ? ' · أضافها المحرر' : (g.listed || ids.has(d.id)) ? ' · في السجل' : ''}`);
       li.append(sp);
       if (g.receipt) { const im = document.createElement('img'); im.src = g.receipt; im.alt = 'صورة الإيصال'; im.style.cssText = 'max-width:140px;max-height:180px;border-radius:10px;cursor:zoom-in'; im.onclick = () => window.open(g.receipt, '_blank'); li.append(im); }
-      const ed = amtEditor(Number(g.amount) || 0, async v => { await F.updateDoc(F.doc(db, 'donations', d.id), { amount: v }); g.amount = v; amt.replaceChildren(sym(), ' ' + num(v)); }, 'dnmsg');
+      const ed = amtEditor(Number(g.amount) || 0, async v => {
+        await F.updateDoc(F.doc(db, 'donations', d.id), { amount: v }); g.amount = v; amt.replaceChildren(sym(), ' ' + num(v));
+        if (ids.has(d.id)) { await F.updateDoc(F.doc(db, 'contributors', d.id), { amount: v }); loadContrib().catch(() => {}); }
+      }, 'dnmsg');
       if (!g.manual) li.append(ed.el);
       const mkb = t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = t; li.append(b); return b; };
-      if (!g.listed) {
+      if (!g.listed && !ids.has(d.id)) {
         const add = mkb('إضافة لسجل المساهمين');
         add.onclick = async () => {
           try {
@@ -831,8 +857,12 @@ if (!firebaseConfig.apiKey) {
           } catch (e) { say('dnmsg', err(e), true); }
         };
       }
+      if (!g.manual) {
+        const rv = mkb(g.reviewed === true ? 'تمت المراجعة ✓ (رجّعيها)' : 'تمت المراجعة');
+        rv.onclick = async () => { try { await F.updateDoc(F.doc(db, 'donations', d.id), { reviewed: g.reviewed !== true }); loadDonations().catch(() => {}); } catch (e) { say('dnmsg', err(e), true); } };
+      }
       const del = mkb('حذف');
-      del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'donations', d.id)); li.remove(); } catch (e) { say('dnmsg', err(e), true); } };
+      del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'donations', d.id)); li.remove(); if (ids.has(d.id)) { await F.deleteDoc(F.doc(db, 'contributors', d.id)); ids.delete(d.id); loadContrib().catch(() => {}); } } catch (e) { say('dnmsg', err(e), true); } };
       ul.append(li);
     });
   }
@@ -943,6 +973,7 @@ if (!firebaseConfig.apiKey) {
     giftCounts();
     const ul = $('gifts'); ul.textContent = '';
     const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt', 'desc'), F.limit(50)));
+    const gids = await getContribIds().catch(() => new Set());
     if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في طلبات إهداء بعد.'; ul.append(li); $('gnew').hidden = true; return; }
     const fresh = snap.docs.filter(d => d.data().status !== 'sent');
     if (fresh.length) {
@@ -989,12 +1020,14 @@ if (!firebaseConfig.apiKey) {
       const delBtn = mk('حذف');
       // كل متبرع كهدية ينضاف للسجل: فاعل خير، إلا إذا اختار يظهر اسمه
       const listAs = g.listMe ? String(g.listName || g.donor || '').slice(0, 40) || 'فاعل خير' : 'فاعل خير';
+      const inList = gids.has(d.id);
       const addToList = async () => {
         if (g.listed) return;
+        if (inList) { await F.updateDoc(F.doc(db, 'gifts', d.id), { listed: true }); g.listed = true; return; }
         await F.addDoc(F.collection(db, 'contributors'), { name: listAs, ...(Number(g.amount) > 0 && Number(g.amount) <= 100000 ? { amount: Number(g.amount) } : {}), createdAt: F.serverTimestamp() });
         await F.updateDoc(F.doc(db, 'gifts', d.id), { listed: true }); g.listed = true; loadContrib().catch(() => {});
       };
-      const listBtn = !g.listed ? mk('إضافة لسجل المساهمين باسم «' + listAs + '»') : null;
+      const listBtn = !g.listed && !inList ? mk('إضافة لسجل المساهمين باسم «' + listAs + '»') : null;
       if (listBtn) listBtn.onclick = async () => {
         try { await addToList(); listBtn.remove(); } catch (e) { say('gmsg', err(e), true); }
       };
@@ -1035,7 +1068,7 @@ if (!firebaseConfig.apiKey) {
       };
       delBtn.onclick = async () => {
         if (delBtn.dataset.sure !== '1') { delBtn.dataset.sure = '1'; delBtn.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; }
-        try { await F.deleteDoc(F.doc(db, 'gifts', d.id)); if (g.card) F.deleteDoc(F.doc(db, 'cards', g.card)).catch(() => {}); li.remove(); loadGifts().catch(() => {}); } catch (e) { say('gmsg', err(e), true); }
+        try { await F.deleteDoc(F.doc(db, 'gifts', d.id)); if (gids.has(d.id)) { await F.deleteDoc(F.doc(db, 'contributors', d.id)).catch(() => {}); gids.delete(d.id); loadContrib().catch(() => {}); } if (g.card) F.deleteDoc(F.doc(db, 'cards', g.card)).catch(() => {}); li.remove(); loadGifts().catch(() => {}); } catch (e) { say('gmsg', err(e), true); }
       };
       ul.append(li);
     });
