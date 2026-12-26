@@ -669,14 +669,14 @@ var EN = document.documentElement.lang === 'en';
     try { localStorage.setItem('lang', EN ? 'ar' : 'en'); } catch (e) {}
     location.reload();
   });
-  // مشاركة الحملة في الواتساب
+  // مشاركة الحملة في الواتساب (رسالة فقط، والبوستر يضاف من الكود تحت لما يكون جاهز)
   var sh = document.getElementById('share');
-  sh.addEventListener('click', function () {
+  window.shareMsg = function () {
     var url = location.origin + location.pathname + '#campaign';
     var t = (document.getElementById('ctitle').textContent || '').trim();
-    var msg = EN ? (t + '\nHelp build Al-Aleem Mosque:\n' + url) : (t + '\nساهم معنا في بناء مسجد العليم:\n' + url);
-    sh.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
-  });
+    return EN ? (t + '\nHelp build Al-Aleem Mosque:\n' + url) : (t + '\nساهم معنا في بناء مسجد العليم:\n' + url);
+  };
+  sh.addEventListener('click', function () { sh.href = 'https://wa.me/?text=' + encodeURIComponent(window.shareMsg()); });
 })();
 </script>
 <script>
@@ -1008,7 +1008,7 @@ if (firebaseConfig.apiKey) {
     $('bar').setAttribute('aria-label', EN ? `Paid ${n(paid)} of ${n(total)} rials` : `المدفوع ${n(paid)} من ${n(total)} ريال`);
     $('pct').textContent = EN ? `${Math.floor(pc)}% of the amount raised` : `تم جمع ${Math.floor(pc)}% من المبلغ`;
   }
-  let campaignSet = false;
+  let campaignSet = false, shareData = null;
   // الحملات
   try {
     const cs = await getDocs(query(collection(db, 'campaigns'), orderBy('createdAt', 'asc')));
@@ -1034,6 +1034,7 @@ if (firebaseConfig.apiKey) {
       setFigures(total, Math.max(0, total - (Number(active.paid) || 0)));
       const ud = active.updatedAt?.toDate?.();
       if (ud) { $('cdate').textContent = (EN ? 'Last updated: ' : 'آخر تحديث: ') + ud.toLocaleDateString(LOC, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }); $('cdate').hidden = false; }
+      shareData = { title: active.title || '', items: items.map(i => ({ name: i.name || '', amount: Number(i.amount) || 0, done: i.done === true })), paid: Math.min(total, Number(active.paid) || 0), total, date: ud ? ud.toLocaleDateString('ar-OM-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Muscat' }) : '' };
       campaignSet = true;
     }
     const tl = document.querySelector('#journey .tl');
@@ -1048,6 +1049,35 @@ if (firebaseConfig.apiKey) {
       tl.append(li);
     }
   } catch (e) { console.error(e); }
+  // بوستر المشاركة: الحملة والإهداء في صورة وحدة، يرسل مع الرسالة
+  if (shareData) (async () => {
+    try {
+      const [{ drawSharePoster }, { loadLogo }] = await Promise.all([import('./share-poster.js'), import('./gift-card.js')]);
+      const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+      const lc = loadLogo();
+      const [pl] = await Promise.all([img('logo-poster.png'), lc.ready, document.fonts.load('700 90px "Aref Ruqaa"'), document.fonts.load('800 40px Tajawal'), document.fonts.load('500 30px Tajawal')].map(p => Promise.resolve(p).catch(() => null)));
+      const cv = document.createElement('canvas');
+      drawSharePoster(cv, shareData, { logo: pl, logoCard: lc, dome: null, makeCanvas: (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; } });
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      if (!blob) return;
+      const file = new File([blob], 'alaleem-campaign.png', { type: 'image/png' });
+      const url = URL.createObjectURL(blob);
+      const sh = $('share');
+      sh.addEventListener('click', e => {
+        const msg = window.shareMsg ? window.shareMsg() : '';
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          navigator.share({ files: [file], text: msg }).catch(er => {
+            if (er && er.name === 'AbortError') return;
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+          });
+          return;
+        }
+        // جهاز ما يرسل صور: ينزل البوستر وينفتح الواتساب بالرسالة
+        const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+      }, true);
+    } catch (e) { console.error(e); }
+  })();
   // التحديثات
   try {
     const snap = await getDocs(query(collection(db, 'updates'), orderBy('createdAt', 'desc'), limit(30)));
