@@ -853,7 +853,7 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st, dz);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف اسمه' : 'يبي اسمه يظهر') : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف باسم: ' : 'يبي يظهر باسم: ') + (g.listName || g.donor) : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
@@ -877,7 +877,7 @@ if (!firebaseConfig.apiKey) {
       const listBtn = g.listMe && !g.listed ? mk('إضافة لسجل المساهمين') : null;
       if (listBtn) listBtn.onclick = async () => {
         try {
-          await F.addDoc(F.collection(db, 'contributors'), { name: String(g.donor || '').slice(0, 40), createdAt: F.serverTimestamp() });
+          await F.addDoc(F.collection(db, 'contributors'), { name: String(g.listName || g.donor || '').slice(0, 40), createdAt: F.serverTimestamp() });
           await F.updateDoc(F.doc(db, 'gifts', d.id), { listed: true }); g.listed = true; listBtn.remove(); loadContrib().catch(() => {});
         } catch (e) { say('gmsg', err(e), true); }
       };

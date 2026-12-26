@@ -61,10 +61,11 @@ service cloud.firestore {
 
     match /gifts/{id} {
       allow read: if isEditor();
-      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'listMe', 'design', 'occasion', 'note', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'listMe', 'listName', 'design', 'occasion', 'note', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['donor', 'hideName', 'design', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.hideName is bool
         && (!('listMe' in request.resource.data) || request.resource.data.listMe is bool)
+        && (!('listName' in request.resource.data) || (request.resource.data.listName is string && request.resource.data.listName.size() <= 40))
         && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9]
         && (!('occasion' in request.resource.data) || request.resource.data.occasion in ['none', 'grad', 'wedding', 'parents', 'memorial'])
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))

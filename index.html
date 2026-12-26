@@ -495,6 +495,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <input id="gemail" type="email" autocomplete="email" maxlength="100" dir="ltr">
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:6px;cursor:pointer"><input id="glist" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show my name in the contributors list on the site (after review)">أظهر اسمي في سجل المساهمين في الموقع (بعد المراجعة)</span></label>
+          <div id="glistbox" hidden><label for="glistname" data-en="The name to show in the list">الاسم اللي تحب يظهر في السجل</label><input id="glistname" maxlength="40" placeholder="مثلاً: أبو أحمد، أو عائلة فلان" data-en-ph="For example: Abu Ahmed, or the X family"></div>
           <h3 style="margin-top:20px" data-en="Recipient details">بيانات المُهدى إليه</h3>
           <label for="gname" id="glname" data-en="Person’s name">اسم الشخص</label>
           <input id="gname" maxlength="40">
@@ -708,6 +709,7 @@ $('gtime').textContent = new Date().toLocaleTimeString(document.documentElement.
 draw(); logo.ready.then(draw);
 ['gname', 'gdonor'].forEach(id => $(id).addEventListener('input', draw));
 $('ghide').addEventListener('change', draw);
+$('glist').addEventListener('change', () => { $('glistbox').hidden = !$('glist').checked; if ($('glist').checked && !$('glistname').value) $('glistname').value = val('gdonor'); });
 $('gnote').addEventListener('input', () => { $('gnotecnt').textContent = $('gnote').value.length + ' / ' + NOTE_MAX; draw(); });
 const oBtns = [...document.querySelectorAll('.occ button')];
 oBtns.forEach(b => b.addEventListener('click', () => {
@@ -846,7 +848,8 @@ $('gsend').addEventListener('click', async () => {
   try {
     const { F, db } = await store();
     const note = $('gnote').value.trim().slice(0, NOTE_MAX);
-    const gdata = { donor, hideName: $('ghide').checked, listMe: $('glist').checked, design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
+    const listName = $('glist').checked ? ($('glistname').value.trim() || donor).slice(0, 40) : '';
+    const gdata = { donor, hideName: $('ghide').checked, listMe: $('glist').checked, ...(listName ? { listName } : {}), design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
     const gref = F.doc(F.collection(db, 'gifts'));
     try {
       const b = F.writeBatch(db);
@@ -855,13 +858,13 @@ $('gsend').addEventListener('click', async () => {
       await b.commit();
     } catch (e1) {
       try { await F.setDoc(gref, gdata); }
-      catch (e2) { const { listMe, occasion: o2, note: n2, ...old } = gdata; if (old.design > 3) old.design = 1; await F.setDoc(gref, old); }
+      catch (e2) { const { listMe, listName: l2, occasion: o2, note: n2, ...old } = gdata; if (old.design > 3) old.design = 1; await F.setDoc(gref, old); }
     }
     showGiftCount();
     notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
-    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('glist').checked = false; $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
+    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('glist').checked = false; $('glistname').value = ''; $('glistbox').hidden = true; $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {
