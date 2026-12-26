@@ -815,6 +815,19 @@ async function showGiftCount() {
   } catch (e) {}
 }
 showGiftCount();
+// ===== عداد الزيارات: مرة لكل متصفح في اليوم، والعدد يظهر للمحررين بس =====
+setTimeout(() => {
+  try {
+    const d = new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10);
+    if (localStorage.getItem('visit') === d) return;
+    const P = `projects/${firebaseConfig.projectId}/databases/(default)/documents/visits/`;
+    const inc = id => ({ transform: { document: P + id, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } });
+    fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents:commit?key=${firebaseConfig.apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: [inc('all'), inc('m-' + d.slice(0, 7)), inc('d-' + d)] })
+    }).then(r => { if (r.ok) localStorage.setItem('visit', d); }).catch(() => {});
+  } catch (e) {}
+}, 1500);
 (async () => {
   try {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/campaigns?key=${firebaseConfig.apiKey}&pageSize=20`);

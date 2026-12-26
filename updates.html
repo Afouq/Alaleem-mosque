@@ -255,6 +255,12 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
     </div>
 
     <div class="card">
+      <h2>زوار الموقع</h2>
+      <p class="msg">كل متصفح ينحسب مرة وحدة في اليوم، بتوقيت مسقط.</p>
+      <div id="visits" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center"></div>
+    </div>
+
+    <div class="card">
       <h2>التقرير الشهري</h2>
       <p class="msg">يحسب من اللي ينسجل في الموقع بس: المدفوع للحملة من التحديثات المنشورة، وطلبات الإهداء بالمبالغ اللي كتبها المتبرعين قبل التأكد من التحويل. التحويلات اللي ما انكتب عنها تحديث ما تدخل فيه.</p>
       <button type="button" id="repbtn">اعرض التقرير</button>
@@ -828,6 +834,14 @@ if (!firebaseConfig.apiKey) {
       li.append(sp, cp, del); ul.append(li);
     });
   }
+  // ===== زوار الموقع =====
+  async function loadVisits() {
+    const d = new Date(Date.now() + 4 * 3600000).toISOString().slice(0, 10);
+    const get = async id => { const x = await F.getDoc(F.doc(db, 'visits', id)); return x.exists() ? x.data().n || 0 : 0; };
+    const [t, m, a] = await Promise.all([get('d-' + d), get('m-' + d.slice(0, 7)), get('all')]);
+    const box = $('visits'); box.textContent = '';
+    [['اليوم', t], ['هذا الشهر', m], ['الكل', a]].forEach(([l, v]) => { const c = document.createElement('div'); c.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:10px'; const s1 = document.createElement('small'); s1.textContent = l; s1.style.cssText = 'display:block;color:var(--soft)'; const b = document.createElement('b'); b.textContent = v; b.style.cssText = 'font-size:26px;color:var(--m)'; c.append(s1, b); box.append(c); });
+  }
   // ===== موسم العطاء =====
   async function loadSeason() { const d = await F.getDoc(F.doc(db, 'settings', 'site')); if (d.exists()) $('season').value = d.data().season || 'none'; }
   $('seasonsave').onclick = async () => {
@@ -997,6 +1011,7 @@ if (!firebaseConfig.apiKey) {
     loadGifts().catch(e => say('gmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات الإهداء.' : err(e), true));
     loadContrib().catch(e => say('cbmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان يشتغل سجل المساهمين.' : err(e), true));
     loadSeason().catch(() => {});
+    loadVisits().catch(e => { $('visits').textContent = e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان يظهر عدد الزوار.' : err(e); });
     loadDonations().catch(e => say('dnmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر المساهمات المسجلة.' : err(e), true));
     loadBazaars().catch(e => say('bzmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تشتغل الأسواق الخيرية.' : err(e), true));
     loadSignups().catch(e => say('bzsmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات المشاركة.' : err(e), true));
