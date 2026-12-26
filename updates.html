@@ -208,6 +208,27 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
     </div>
 
     <div class="card">
+      <h2>الأسواق الخيرية</h2>
+      <p class="msg">الأسواق اللي تضيفينها هنا تظهر في الموقع العام في قسم «الأسواق الخيرية».</p>
+      <form id="bzf">
+        <label for="bzt">اسم السوق</label><input id="bzt" maxlength="100" required placeholder="مثلاً: السوق الخيري الأول">
+        <label for="bzw">التاريخ <small>(مثلاً: مارس 2026)</small></label><input id="bzw" maxlength="60">
+        <label for="bzp">المكان</label><input id="bzp" maxlength="100">
+        <label for="bzx">وصف قصير <small>(اختياري)</small></label><textarea id="bzx" maxlength="600" rows="3"></textarea>
+        <label for="bzph">صورة <small>(اختياري)</small></label><input id="bzph" type="file" accept="image/*">
+        <button type="submit">إضافة السوق</button>
+      </form>
+      <ul id="bzlist" class="list" style="margin-top:12px"></ul>
+      <p class="msg" id="bzmsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>طلبات المشاركة في الأسواق</h2>
+      <ul id="bzsign" class="list"></ul>
+      <p class="msg" id="bzsmsg"></p>
+    </div>
+
+    <div class="card">
       <h2>موسم العطاء</h2>
       <p class="msg">يغير شكل الموقع ويطلع شريط فوق الصفحة الرئيسية حسب الموسم.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -236,7 +257,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 <script src="qrcode.js"></script>
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
-import { drawGiftCard, loadLogo, OCC } from './gift-card.js';
+import { drawGiftCard, loadLogo, OCC, compressImage } from './gift-card.js';
 const $ = id => document.getElementById(id);
 const show = (...ids) => { for (const id of ['login','verify','denied','editor']) $(id).hidden = !ids.includes(id); };
 const say = (el, t, bad) => { $(el).textContent = t; $(el).classList.toggle('bad', !!bad); };
@@ -717,6 +738,47 @@ if (!firebaseConfig.apiKey) {
     try { await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), createdAt: F.serverTimestamp() }); $('cbname').value = ''; say('cbmsg', 'انضاف الاسم.'); loadContrib().catch(() => {}); }
     catch (er) { say('cbmsg', err(er), true); }
   };
+  // ===== الأسواق الخيرية =====
+  async function loadBazaars() {
+    const ul = $('bzlist'); ul.textContent = '';
+    const snap = await F.getDocs(F.query(F.collection(db, 'bazaars'), F.orderBy('createdAt', 'desc'), F.limit(50)));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في أسواق مضافة بعد.'; ul.append(li); return; }
+    snap.forEach(d => {
+      const b = d.data(), li = document.createElement('li'), sp = document.createElement('span');
+      sp.textContent = [b.title, b.when, b.place].filter(Boolean).join(' · ');
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'g s'; del.textContent = 'حذف';
+      del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'bazaars', d.id)); li.remove(); } catch (e) { say('bzmsg', err(e), true); } };
+      li.append(sp, del); ul.append(li);
+    });
+  }
+  $('bzf').onsubmit = async e => {
+    e.preventDefault();
+    const title = $('bzt').value.trim(); if (!title) return;
+    say('bzmsg', 'جاري الإضافة...');
+    try {
+      let photo = ''; const f = $('bzph').files[0];
+      if (f) { photo = await compressImage(f, 330000); if (!photo) { say('bzmsg', 'الصورة كبيرة واجد، جربي صورة ثانية.', true); return; } }
+      await F.addDoc(F.collection(db, 'bazaars'), { title, when: $('bzw').value.trim(), place: $('bzp').value.trim(), text: $('bzx').value.trim(), ...(photo ? { photo } : {}), createdAt: F.serverTimestamp() });
+      ['bzt', 'bzw', 'bzp', 'bzx', 'bzph'].forEach(id => { $(id).value = ''; }); say('bzmsg', 'انضاف السوق.'); loadBazaars().catch(() => {});
+    } catch (er) { say('bzmsg', err(er), true); }
+  };
+  async function loadSignups() {
+    const ul = $('bzsign'); ul.textContent = '';
+    const snap = await F.getDocs(F.query(F.collection(db, 'bazaarSignups'), F.orderBy('createdAt', 'desc'), F.limit(100)));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في طلبات مشاركة بعد.'; ul.append(li); return; }
+    const KIND = { food: 'طعام وشراب', games: 'ألعاب', extras: 'كماليات' };
+    snap.forEach(d => {
+      const g = d.data(), li = document.createElement('li'), sp = document.createElement('span');
+      const dt = g.createdAt ? g.createdAt.toDate().toLocaleDateString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat' }) : '';
+      sp.textContent = `${g.name} · ${KIND[g.kind] || g.kind} · ${dt}`;
+      const ph = String(g.phone || '').replace(/^968/, '');
+      const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'g s'; cp.textContent = 'نسخ الرقم ' + ph;
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(ph); cp.textContent = 'تم نسخ الرقم ✓'; } catch (e) { cp.textContent = ph; } };
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'g s'; del.textContent = 'حذف';
+      del.onclick = async () => { try { await F.deleteDoc(F.doc(db, 'bazaarSignups', d.id)); li.remove(); } catch (e) { say('bzsmsg', err(e), true); } };
+      li.append(sp, cp, del); ul.append(li);
+    });
+  }
   // ===== موسم العطاء =====
   async function loadSeason() { const d = await F.getDoc(F.doc(db, 'settings', 'site')); if (d.exists()) $('season').value = d.data().season || 'none'; }
   $('seasonsave').onclick = async () => {
@@ -879,6 +941,8 @@ if (!firebaseConfig.apiKey) {
     loadGifts().catch(e => say('gmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات الإهداء.' : err(e), true));
     loadContrib().catch(e => say('cbmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان يشتغل سجل المساهمين.' : err(e), true));
     loadSeason().catch(() => {});
+    loadBazaars().catch(e => say('bzmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تشتغل الأسواق الخيرية.' : err(e), true));
+    loadSignups().catch(e => say('bzsmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات المشاركة.' : err(e), true));
   }
 
   A.getRedirectResult(auth).catch(e => say('lmsg', err(e), true));

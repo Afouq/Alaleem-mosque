@@ -255,6 +255,20 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 :root[data-season] .seasonbar{display:block}
 :root[data-season] .hero h1{text-shadow:0 2px 0 rgba(201,162,39,.35)}
 :root[data-season] .logo{border-color:#c9a227}
+#bazaars{padding-top:0}
+.bzl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:18px}
+.bzl:empty{display:none}
+.bz{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.bz img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.bz div{padding:14px 16px}
+.bz h3{margin:0 0 4px;font:800 20px/1.3 Tajawal,sans-serif}
+.bz small{display:block;color:var(--m);font-weight:700}
+.bz p{margin:8px 0 0;white-space:pre-line}
+.bzf{margin-top:14px;max-width:560px}
+.bzf label{display:block;font-weight:700;margin:12px 0 6px}
+.bzf input,.bzf select{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px Tajawal,sans-serif}
+.bzf .btn{margin-top:14px}
+.bzmsg{font-weight:700;color:var(--m);min-height:1.7em;margin:8px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -512,6 +526,30 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     </div>
   </section>
 
+  <section id="bazaars">
+    <div class="wrap">
+      <span class="tag" data-en="Charity bazaars">الأسواق الخيرية</span>
+      <h2 data-en="Charity &lt;b&gt;bazaars&lt;/b&gt;">الأسواق <b>الخيرية</b></h2>
+      <p class="sub" data-en="Charity bazaars held to support building the mosque.">أسواق خيرية أقيمت لدعم بناء المسجد.</p>
+      <div class="bzl" id="bzl"></div>
+      <button class="btn p" type="button" id="bzopen" aria-expanded="false" aria-controls="bzform" data-en="Want to take part in the next charity bazaars? Fill in the form">لو حاب تشارك في الأسواق الخيرية القادمة، عبّئ النموذج</button>
+      <form class="card bzf" id="bzform" hidden novalidate>
+        <label for="bzname" data-en="Name">الاسم</label>
+        <input id="bzname" maxlength="40" autocomplete="name" required>
+        <label for="bzphone" data-en="WhatsApp number">رقم الواتساب</label>
+        <div class="gphone"><span>+968</span><input id="bzphone" type="tel" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required placeholder="9XXXXXXX"></div>
+        <label for="bzkind" data-en="Type of what you will take part with">نوع الشيء المشارك به</label>
+        <select id="bzkind" required>
+          <option value="food" data-en="Food and drinks">طعام وشراب</option>
+          <option value="games" data-en="Games">ألعاب</option>
+          <option value="extras" data-en="Accessories">كماليات</option>
+        </select>
+        <button class="btn p" type="submit" id="bzsend" data-en="Send">أرسل</button>
+        <p class="bzmsg" id="bzmsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
   <section id="contributors" hidden>
     <div class="wrap">
       <h2 data-en="Contributors &lt;b&gt;list&lt;/b&gt;">سجل <b>المساهمين</b></h2>
@@ -725,6 +763,40 @@ async function showGiftCount() {
   } catch (e) {}
 }
 showGiftCount();
+// ===== الأسواق الخيرية =====
+(async () => {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/bazaars?key=${firebaseConfig.apiKey}&pageSize=50&orderBy=createdAt%20desc`);
+    if (!r.ok) return;
+    for (const d of (await r.json()).documents || []) {
+      const f = d.fields || {}, v = k => f[k]?.stringValue || '';
+      const card = document.createElement('article'); card.className = 'bz';
+      if (v('photo').startsWith('data:image/jpeg')) { const im = document.createElement('img'); im.src = v('photo'); im.alt = v('title'); im.loading = 'lazy'; card.append(im); }
+      const box = document.createElement('div'); const h = document.createElement('h3'); h.textContent = v('title'); box.append(h);
+      const meta = [v('when'), v('place')].filter(Boolean).join(' · '); if (meta) { const sm = document.createElement('small'); sm.textContent = meta; box.append(sm); }
+      if (v('text')) { const p = document.createElement('p'); p.textContent = v('text'); box.append(p); }
+      card.append(box); $('bzl').append(card);
+    }
+  } catch (e) {}
+})();
+$('bzopen').addEventListener('click', () => { const f = $('bzform'); f.hidden = !f.hidden; $('bzopen').setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) $('bzname').focus(); });
+$('bzphone').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).slice(0, 8); if (v !== e.target.value) e.target.value = v; });
+let bzBusy = false;
+$('bzform').addEventListener('submit', async e => {
+  e.preventDefault(); if (bzBusy) return;
+  const m = t => { $('bzmsg').textContent = t; };
+  const name = $('bzname').value.trim(), phone = normPhone($('bzphone').value), kind = $('bzkind').value;
+  if (!name) return m(T('اكتب اسمك.', 'Write your name.'));
+  if (!phone) return m(T('اكتب رقم الواتساب (8 أرقام).', 'Write your WhatsApp number (8 digits).'));
+  bzBusy = true; $('bzsend').disabled = true; m(T('جاري الإرسال...', 'Sending...'));
+  try {
+    const { F, db } = await store();
+    await F.addDoc(F.collection(db, 'bazaarSignups'), { name, phone, kind, createdAt: F.serverTimestamp() });
+    m(T('وصل طلبك، وبنتواصل معك قبل السوق الجاي إن شاء الله.', 'Your request has arrived. We will contact you before the next bazaar, God willing.'));
+    ['bzname', 'bzphone'].forEach(id => { $(id).value = ''; });
+  } catch (er) { m(T('ما قدرنا نستقبل الطلب الحين، تواصل معنا على الأرقام تحت.', 'We could not receive the request right now. Please contact us on the numbers below.')); }
+  finally { bzBusy = false; $('bzsend').disabled = false; }
+});
 const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 (async () => {
   try {

@@ -122,6 +122,34 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /bazaars/{id} {
+      allow read: if true;
+      allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['title', 'when', 'place', 'text', 'photo', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.when is string && request.resource.data.when.size() <= 60
+        && request.resource.data.place is string && request.resource.data.place.size() <= 100
+        && request.resource.data.text is string && request.resource.data.text.size() <= 600
+        && (!('photo' in request.resource.data)
+            || (request.resource.data.photo is string && request.resource.data.photo.size() <= 350000
+                && request.resource.data.photo.matches('^data:image/jpeg;base64,.*')))
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isEditor();
+    }
+
+    match /bazaarSignups/{id} {
+      allow read: if isEditor();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'kind', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'phone', 'kind', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^968[0-9]{8}$')
+        && request.resource.data.kind in ['food', 'games', 'extras']
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isEditor();
+    }
+
     match /stats/gifts {
       allow read: if true;
       allow create: if isEditor()
