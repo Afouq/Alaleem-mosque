@@ -1054,10 +1054,11 @@ if (!firebaseConfig.apiKey) {
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 <script>
-// كل قسم في صفحة المحررين ينطوي بعلامة + و −، و«تحديث جديد» يبدأ مقفول
+// كل قسم في صفحة المحررين ينطوي بعلامة + و −، والأقسام الطويلة تبدأ مقفولة
+const SHUT = ['تحديث جديد', 'إيميلات المحررين', 'الحملة الحالية', 'بوستر ستوري انستجرام', 'المساهمات المسجلة', 'سجل المساهمين', 'الأسواق الخيرية'];
 document.querySelectorAll('#editor .card').forEach(card => {
   const h = card.querySelector(':scope > h2'); if (!h) return;
-  card.classList.add('fold'); if (card.id === 'uf') card.classList.add('shut');
+  card.classList.add('fold'); if (SHUT.includes(h.textContent.trim())) card.classList.add('shut');
   h.setAttribute('role', 'button'); h.tabIndex = 0;
   const sync = () => h.setAttribute('aria-expanded', String(!card.classList.contains('shut')));
   const flip = () => { card.classList.toggle('shut'); sync(); };
