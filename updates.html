@@ -38,6 +38,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .msg{margin:12px 0 0;color:var(--soft)}
 .msg.bad{color:var(--bad)}
 .or{text-align:center;color:var(--soft);margin:14px 0 0}
+.rep{width:100%;border-collapse:collapse;font-size:15px}.rep th,.rep td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;white-space:nowrap}.rep th{color:var(--soft);font-weight:700}
 .list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .list li span{margin-inline-end:auto;overflow-wrap:anywhere}
@@ -196,6 +197,33 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <p class="gnew" id="gnew" role="status" hidden></p>
       <ul id="gifts" class="list" style="margin-top:12px"></ul>
       <p class="msg" id="gmsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>سجل المساهمين</h2>
+      <p class="msg">الأسماء هنا تظهر في الموقع العام. تقدرين تضيفين اسم بنفسش، أو تضغطين «إضافة لسجل المساهمين» تحت طلب إهداء اختار صاحبه يظهر اسمه.</p>
+      <form id="cbf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="cbname" maxlength="40" placeholder="اسم المساهم" style="flex:1;min-width:180px"><button type="submit">إضافة</button></form>
+      <ul id="cblist" class="list" style="margin-top:12px"></ul>
+      <p class="msg" id="cbmsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>موسم العطاء</h2>
+      <p class="msg">يغير شكل الموقع ويطلع شريط فوق الصفحة الرئيسية حسب الموسم.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="season" aria-label="الموسم" style="min-height:46px;border-radius:12px;padding:0 12px;font:600 16px Tajawal,sans-serif">
+          <option value="none">بدون موسم</option><option value="ramadan">رمضان</option><option value="last10">العشر الأواخر</option><option value="eid">العيد</option>
+        </select>
+        <button type="button" id="seasonsave">حفظ الموسم</button>
+      </div>
+      <p class="msg" id="smsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>التقرير الشهري</h2>
+      <p class="msg">يحسب من اللي ينسجل في الموقع بس: المدفوع للحملة من التحديثات المنشورة، وطلبات الإهداء بالمبالغ اللي كتبها المتبرعين قبل التأكد من التحويل. التحويلات اللي ما انكتب عنها تحديث ما تدخل فيه.</p>
+      <button type="button" id="repbtn">اعرض التقرير</button>
+      <div id="repout" style="overflow-x:auto;margin-top:12px"></div>
     </div>
 
     <div class="card">
@@ -672,6 +700,55 @@ if (!firebaseConfig.apiKey) {
 
   // ===== طلبات الإهداء =====
   const glogo = loadLogo();
+  // ===== سجل المساهمين =====
+  async function loadContrib() {
+    const ul = $('cblist'); ul.textContent = '';
+    const snap = await F.getDocs(F.query(F.collection(db, 'contributors'), F.orderBy('createdAt', 'desc'), F.limit(300)));
+    if (snap.empty) { const li = document.createElement('li'); li.textContent = 'ما في أسماء بعد.'; ul.append(li); return; }
+    snap.forEach(d => {
+      const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = d.data().name || '';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g s'; b.textContent = 'حذف';
+      b.onclick = async () => { try { await F.deleteDoc(F.doc(db, 'contributors', d.id)); li.remove(); } catch (e) { say('cbmsg', err(e), true); } };
+      li.append(sp, b); ul.append(li);
+    });
+  }
+  $('cbf').onsubmit = async e => {
+    e.preventDefault(); const n = $('cbname').value.trim(); if (!n) return;
+    try { await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), createdAt: F.serverTimestamp() }); $('cbname').value = ''; say('cbmsg', 'انضاف الاسم.'); loadContrib().catch(() => {}); }
+    catch (er) { say('cbmsg', err(er), true); }
+  };
+  // ===== موسم العطاء =====
+  async function loadSeason() { const d = await F.getDoc(F.doc(db, 'settings', 'site')); if (d.exists()) $('season').value = d.data().season || 'none'; }
+  $('seasonsave').onclick = async () => {
+    try { await F.setDoc(F.doc(db, 'settings', 'site'), { season: $('season').value, updatedAt: F.serverTimestamp() }); say('smsg', 'انحفظ الموسم، وبيبين في الموقع بعد التحديث.'); }
+    catch (e) { say('smsg', err(e), true); }
+  };
+  // ===== التقرير الشهري =====
+  $('repbtn').onclick = async () => {
+    const out = $('repout'); out.textContent = 'جاري الحساب...';
+    try {
+      const OFF = 4 * 3600000, key = ms => { const d = new Date(ms + OFF); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+      const startOf = k => Date.UTC(Math.floor(k / 12), k % 12, 1) - OFF;
+      const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/updates?key=${firebaseConfig.apiKey}&pageSize=300&mask.fieldPaths=remaining&mask.fieldPaths=total&mask.fieldPaths=createdAt`);
+      const ups = ((await r.json()).documents || []).map(x => ({ t: Date.parse(x.fields.createdAt.timestampValue), paid: Number(Object.values(x.fields.total)[0]) - Number(Object.values(x.fields.remaining)[0]) })).filter(x => x.t).sort((a, b) => a.t - b.t);
+      const first = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt'), F.limit(1)));
+      const gt = first.empty ? Infinity : first.docs[0].data().createdAt.toMillis();
+      const now = key(Date.now()), k0 = Math.min(ups.length ? key(ups[0].t) : now, isFinite(gt) ? key(gt) : now);
+      const rows = [];
+      for (let k = now; k >= k0; k--) {
+        const a = startOf(k), b = startOf(k + 1);
+        const inM = ups.filter(u => u.t >= a && u.t < b), before = ups.filter(u => u.t < a);
+        const end = inM.length ? inM[inM.length - 1].paid : null, prev = before.length ? before[before.length - 1].paid : null;
+        const ag = await F.getAggregateFromServer(F.query(F.collection(db, 'gifts'), F.where('createdAt', '>=', F.Timestamp.fromMillis(a)), F.where('createdAt', '<', F.Timestamp.fromMillis(b))), { n: F.count(), s: F.sum('amount') });
+        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, ag.data().n, num(ag.data().s || 0)]);
+      }
+      const tb = document.createElement('table'); tb.className = 'rep';
+      const hr = tb.insertRow(); ['الشهر', 'المدفوع آخر الشهر', 'الزيادة عن الشهر اللي قبله', 'التحديثات', 'طلبات الإهداء', 'مبالغ الإهداء'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
+      rows.forEach(rw => { const tr = tb.insertRow(); rw.forEach(v => { tr.insertCell().textContent = v; }); });
+      out.textContent = ''; out.append(tb);
+    } catch (e) { out.textContent = ''; say('smsg', ''); out.textContent = 'ما قدرت أحسب التقرير: ' + err(e); }
+  };
   async function giftCounts() {
     try {
       const DAY = 86400000, OFF = 4 * 3600000, now = Date.now();
@@ -714,7 +791,7 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st, dz);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف اسمه' : 'يبي اسمه يظهر') : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
@@ -735,6 +812,13 @@ if (!firebaseConfig.apiKey) {
       const copyBtn = mk('نسخ رقم الشخص');
       const sentBtn = mk(g.status === 'sent' ? 'رجّعيه جديد' : 'تم الإرسال');
       const delBtn = mk('حذف');
+      const listBtn = g.listMe && !g.listed ? mk('إضافة لسجل المساهمين') : null;
+      if (listBtn) listBtn.onclick = async () => {
+        try {
+          await F.addDoc(F.collection(db, 'contributors'), { name: String(g.donor || '').slice(0, 40), createdAt: F.serverTimestamp() });
+          await F.updateDoc(F.doc(db, 'gifts', d.id), { listed: true }); g.listed = true; listBtn.remove(); loadContrib().catch(() => {});
+        } catch (e) { say('gmsg', err(e), true); }
+      };
       li.append(gb);
       let cv = null;
       const copyText = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
@@ -793,6 +877,8 @@ if (!firebaseConfig.apiKey) {
     loadCampaign().catch(e => say('cmsg', err(e), true)).finally(() => loadUpdates().catch(() => {}));
     if (isOwner) loadEditors().catch(e => say('amsg', err(e), true));
     loadGifts().catch(e => say('gmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان تظهر طلبات الإهداء.' : err(e), true));
+    loadContrib().catch(e => say('cbmsg', e?.code === 'permission-denied' ? 'حدّثي قواعد Firebase عشان يشتغل سجل المساهمين.' : err(e), true));
+    loadSeason().catch(() => {});
   }
 
   A.getRedirectResult(auth).catch(e => say('lmsg', err(e), true));

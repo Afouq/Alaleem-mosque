@@ -244,6 +244,17 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 .occ button[aria-checked=true]{background:var(--m);border-color:var(--m);color:var(--bg)}
 #gnote{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 17px Tajawal,sans-serif;resize:vertical}
 .gcnt2{display:block;text-align:left;color:var(--soft);font-size:13px}
+.cbl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cbl li{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:700}
+#faq,#contributors{padding-top:0}
+.faq{display:grid;gap:10px}
+.qa{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.qa summary{cursor:pointer;font-weight:800;padding:14px 0;list-style-position:inside}
+.qa p{margin:0 0 14px;color:var(--soft)}
+.seasonbar{display:none;text-align:center;padding:10px 18px;font-weight:800;background:#4a1c1c;color:#f3d98b;border-bottom:3px solid #c9a227}
+:root[data-season] .seasonbar{display:block}
+:root[data-season] .hero h1{text-shadow:0 2px 0 rgba(201,162,39,.35)}
+:root[data-season] .logo{border-color:#c9a227}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -278,6 +289,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 </header>
 
 <main id="top">
+  <div class="seasonbar" id="seasonbar" role="note"></div>
   <div class="hero">
     <svg class="domes" viewBox="0 0 900 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
       <use href="#mosque" x="0" y="0" width="300" height="130"/>
@@ -441,6 +453,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <label for="gemail" data-en="Donor email &lt;small&gt;(optional, for a confirmation message)&lt;/small&gt;">إيميل المتبرع <small>(اختياري، توصلك رسالة تأكيد)</small></label>
           <input id="gemail" type="email" autocomplete="email" maxlength="100" dir="ltr">
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
+          <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:6px;cursor:pointer"><input id="glist" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Show my name in the contributors list on the site (after review)">أظهر اسمي في سجل المساهمين في الموقع (بعد المراجعة)</span></label>
           <h3 style="margin-top:20px" data-en="Recipient details">بيانات المُهدى إليه</h3>
           <label for="gname" id="glname" data-en="Person’s name">اسم الشخص</label>
           <input id="gname" maxlength="40">
@@ -489,6 +502,28 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contributors" hidden>
+    <div class="wrap">
+      <h2 data-en="Contributors &lt;b&gt;list&lt;/b&gt;">سجل <b>المساهمين</b></h2>
+      <p class="sub" data-en="Names of those who chose to show their names. May Allah reward them all.">أسماء من اختاروا إظهار أسمائهم. جزاهم الله وكل المساهمين خيراً.</p>
+      <ul class="cbl" id="cbl"></ul>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2 data-en="Frequently asked &lt;b&gt;questions&lt;/b&gt;">أسئلة <b>شائعة</b></h2>
+      <div class="faq">
+        <details class="qa"><summary data-en="How do I donate?">كيف أتبرع؟</summary><p data-en="By bank transfer to the mosque's account at Bank Mithaq, or by transfer to the phone number shown in the Donate section. You can copy the number with one tap and paste it in your bank app.">بالتحويل لحساب المسجد في بنك ميثاق، أو بالتحويل لرقم الهاتف المكتوب في قسم «تبرّع». تقدر تنسخ الرقم بضغطة وتلصقه في تطبيق البنك.</p></details>
+        <details class="qa"><summary data-en="Can I donate materials instead of money?">هل أقدر أتبرع بمواد بدل المبلغ؟</summary><p data-en="Yes. Contact us on the numbers in the contact section and we will agree on the materials the building needs.">نعم، تواصل معنا على الأرقام في قسم التواصل، ونتفق معك على المواد اللي يحتاجها البناء.</p></details>
+        <details class="qa"><summary data-en="How do I donate as a gift?">كيف أتبرع كهدية لشخص؟</summary><p data-en="Transfer the amount first, then fill in the gift form: choose the occasion and design, write the person's name and WhatsApp number, and attach the receipt. After we confirm the transfer we send them the card on WhatsApp.">حوّل المبلغ أول، بعدها عبّ نموذج «أهدِ الأجر لمن تحب»: اختر المناسبة والتصميم، واكتب اسم الشخص ورقم واتسابه، وأرفق صورة الإيصال. بعد ما نتأكد من التحويل نرسل له البطاقة في الواتساب.</p></details>
+        <details class="qa"><summary data-en="How can I make sure my donation arrived?">كيف أتأكد إن مساهمتي وصلت؟</summary><p data-en="Keep the transfer receipt from your bank. If you donated as a gift and wrote your email, you get a message that your request arrived. To confirm any transfer, contact us on the numbers in the contact section.">احتفظ بإيصال التحويل من البنك. ولو تبرعت كهدية وكتبت إيميلك، توصلك رسالة إن طلبك وصل. وللتأكد من أي تحويل، تواصل معنا على الأرقام في قسم التواصل.</p></details>
+        <details class="qa"><summary data-en="Will my name or amount appear on the site?">هل يظهر اسمي أو مبلغي في الموقع؟</summary><p data-en="Amounts are never shown. Your name appears in the contributors list only if you choose that in the gift form, after we review it.">المبالغ ما تظهر لأحد. واسمك ما يظهر في سجل المساهمين إلا إذا اخترت هذا في نموذج الإهداء، وبعد ما نراجعه.</p></details>
+        <details class="qa"><summary data-en="What is the QR code on the card for?">وش فائدة رمز QR في البطاقة؟</summary><p data-en="It opens a page for that gift only, showing the card text. Only someone with the card knows the link, and it has no phone number, amount or receipt.">يفتح صفحة خاصة بالإهداء نفسه، فيها نص البطاقة بس. الرابط ما ينعرف إلا لمن عنده البطاقة، وما فيه رقم ولا مبلغ ولا إيصال.</p></details>
       </div>
     </div>
   </section>
@@ -682,6 +717,29 @@ async function showGiftCount() {
   } catch (e) {}
 }
 showGiftCount();
+const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+(async () => {
+  try {
+    const r = await fetch(`${FS}/contributors?key=${firebaseConfig.apiKey}&pageSize=300&orderBy=createdAt%20desc&mask.fieldPaths=name`);
+    if (!r.ok) return;
+    const names = ((await r.json()).documents || []).map(d => d.fields?.name?.stringValue).filter(Boolean);
+    if (!names.length) return;
+    names.forEach(n => { const li = document.createElement('li'); li.textContent = n; $('cbl').append(li); });
+    $('contributors').hidden = false;
+  } catch (e) {}
+})();
+(async () => {
+  try {
+    const r = await fetch(`${FS}/settings/site?key=${firebaseConfig.apiKey}`);
+    if (!r.ok) return;
+    const sv = (await r.json()).fields?.season?.stringValue;
+    const TX = { ramadan: T('رمضان كريم · ضاعف أجرك في شهر الخير بالمساهمة في بناء بيت الله', 'Ramadan Kareem · multiply your reward in the month of goodness by helping build the house of Allah'),
+      last10: T('العشر الأواخر · لعلها توافق ليلة القدر، ساهم في بناء بيت الله', 'The last ten nights · it may be Laylat al-Qadr, help build the house of Allah'),
+      eid: T('عيدكم مبارك · أهدِ أحبابك أجر بناء بيت الله', 'Eid Mubarak · gift your loved ones the reward of building the house of Allah') };
+    if (!TX[sv]) return;
+    $('seasonbar').textContent = TX[sv]; document.documentElement.dataset.season = sv;
+  } catch (e) {}
+})();
 let fb = null;
 async function store() {
   if (fb) return fb;
@@ -705,7 +763,7 @@ $('gsend').addEventListener('click', async () => {
   try {
     const { F, db } = await store();
     const note = $('gnote').value.trim().slice(0, NOTE_MAX);
-    const gdata = { donor, hideName: $('ghide').checked, design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
+    const gdata = { donor, hideName: $('ghide').checked, listMe: $('glist').checked, design, occasion, ...(note ? { note } : {}), ...(donorEmail ? { donorEmail } : {}), name, phone, amount: amt, receipt, status: 'new', createdAt: F.serverTimestamp() };
     const gref = F.doc(F.collection(db, 'gifts'));
     try {
       const b = F.writeBatch(db);
@@ -717,7 +775,7 @@ $('gsend').addEventListener('click', async () => {
     notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة' })[design], donor_email: donorEmail || '-', occasion: OCC[occasion].label, note: note || '-' });
     if (donorEmail) notify(emailjsConfig.donorTemplateId, { donor, name, amount: String(amt), donor_email: donorEmail });
     say(T('وصل طلبك، وبنرسل بطاقة الإهداء للشخص بعد التأكد من التحويل. جزاك الله خيراً.', 'Your request has arrived. We will send the gift card to the person after confirming the transfer. May Allah reward you.'));
-    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
+    ['gdonor', 'gemail', 'gname', 'gphone', 'gother', 'grc', 'gnote'].forEach(id => { $(id).value = ''; }); $('glist').checked = false; $('gnotecnt').textContent = '0 / ' + NOTE_MAX;
     receipt = ''; amount = ''; $('ghide').checked = false; $('grcprev').hidden = true; $('gother').hidden = true;
     amtBtns.forEach(x => x.setAttribute('aria-pressed', 'false')); draw();
   } catch (e) {

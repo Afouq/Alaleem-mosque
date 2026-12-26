@@ -61,9 +61,10 @@ service cloud.firestore {
 
     match /gifts/{id} {
       allow read: if isEditor();
-      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'design', 'occasion', 'note', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['donor', 'hideName', 'listMe', 'design', 'occasion', 'note', 'donorEmail', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['donor', 'hideName', 'design', 'name', 'phone', 'amount', 'receipt', 'status', 'createdAt'])
         && request.resource.data.hideName is bool
+        && (!('listMe' in request.resource.data) || request.resource.data.listMe is bool)
         && request.resource.data.design in [1, 2, 3]
         && (!('occasion' in request.resource.data) || request.resource.data.occasion in ['none', 'grad', 'wedding', 'parents', 'memorial'])
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
@@ -79,9 +80,10 @@ service cloud.firestore {
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
       allow update: if isEditor()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'card'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'card', 'listed'])
         && request.resource.data.status in ['new', 'sent']
-        && (!('card' in request.resource.data) || (request.resource.data.card is string && request.resource.data.card.size() <= 40));
+        && (!('card' in request.resource.data) || (request.resource.data.card is string && request.resource.data.card.size() <= 40))
+        && (!('listed' in request.resource.data) || request.resource.data.listed is bool);
       allow delete: if isEditor();
     }
 
@@ -99,6 +101,25 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isEditor();
+    }
+
+    match /contributors/{id} {
+      allow read: if true;
+      allow create: if isEditor()
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isEditor();
+    }
+
+    match /settings/site {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['season', 'updatedAt'])
+        && request.resource.data.season in ['none', 'ramadan', 'last10', 'eid']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
     }
 
     match /stats/gifts {
