@@ -184,7 +184,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <p class="msg" id="pmsg"></p>
       <div id="pout" hidden>
         <img id="pimg" alt="بوستر التحديث" style="display:block;width:min(100%,320px);margin:16px auto 0;border-radius:12px;border:1px solid var(--line)">
-        <p style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="pshare" type="button" hidden>حفظ أو مشاركة البوستر</button><a id="pdl" download="alaleem-story.png" class="dl">تنزيل البوستر</a></p>
+        <p style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="pshare" type="button" hidden>حفظ أو مشاركة البوستر</button><a id="pdl" download="alaleem-story.png" class="dl">تنزيل البوستر</a><button id="pwa" type="button" class="g">بوستر لحالة الواتساب</button></p>
         <p class="msg" style="text-align:center">في الآيفون: اضغط «حفظ أو مشاركة البوستر» واختر «حفظ الصورة»، أو اضغط مطولًا على البوستر واختر «حفظ في الصور».</p>
       </div>
     </div>
@@ -249,6 +249,7 @@ if (!firebaseConfig.apiKey) {
   }
   const W = 1080, H = 1920, M = '#6e2b2b', MD = '#4a1c1c', INK = '#1d1a1a', SOFT = '#5f5a59';
   const logo = new Image(); logo.src = 'logo.png';
+  const logoWA = new Image(); logoWA.src = 'logo-poster.png';
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function wrap(c, text, maxW, maxLines) {
     const words = String(text || '').replace(/\s+/g, ' ').trim().split(' '); const lines = []; let line = '';
@@ -288,11 +289,13 @@ if (!firebaseConfig.apiKey) {
     }
     c.restore();
   }
-  async function poster(u) {
-    try { say('pmsg', 'جاري تجهيز البوستر...'); await drawPoster(u); say('pmsg', ''); }
+  let lastPosterU = null;
+  async function poster(u, opt = {}) {
+    lastPosterU = u;
+    try { say('pmsg', 'جاري تجهيز البوستر...'); await drawPoster(u, opt.wa === true); say('pmsg', ''); }
     catch (e) { console.error(e); say('pmsg', 'ما قدرت أجهز البوستر: ' + (e?.message || e), true); }
   }
-  async function drawPoster(u) {
+  async function drawPoster(u, WA = false) {
     if (!u) throw new Error('ما في بيانات');
     await Promise.all([document.fonts.load('700 100px "Aref Ruqaa"'), document.fonts.load('800 60px Tajawal'), document.fonts.load('500 40px Tajawal')]).catch(() => {});
     if (!logo.complete) await new Promise(r => { logo.onload = logo.onerror = r; });
@@ -305,7 +308,8 @@ if (!firebaseConfig.apiKey) {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
     c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f7f6f4'); g.addColorStop(1, '#e4e1de'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    if (logo.naturalWidth) { c.save(); c.beginPath(); c.arc(W / 2, L.ly, L.lr, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(logo, W / 2 - L.lr, L.ly - L.lr, L.lr * 2, L.lr * 2); c.restore(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.beginPath(); c.arc(W / 2, L.ly, L.lr, 0, Math.PI * 2); c.stroke(); }
+    c.save(); if (WA) { const SAFE = 0.85; c.translate(W * (1 - SAFE) / 2, 125); c.scale(SAFE, SAFE); }
+    { const lg = WA && logoWA.naturalWidth ? logoWA : logo; if (lg.naturalWidth) { c.save(); c.beginPath(); c.arc(W / 2, L.ly, L.lr, 0, Math.PI * 2); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip(); c.drawImage(lg, W / 2 - L.lr, L.ly - L.lr, L.lr * 2, L.lr * 2); c.restore(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.beginPath(); c.arc(W / 2, L.ly, L.lr, 0, Math.PI * 2); c.stroke(); } }
     c.fillStyle = M; c.font = `700 ${L.tf}px "Aref Ruqaa", serif`; c.fillText('مسجد العليم', W / 2, L.ty);
     c.fillStyle = SOFT; c.font = '500 40px Tajawal, sans-serif'; c.fillText('ولاية العامرات - العتكية', W / 2, L.locy);
     if (ph) {
@@ -388,12 +392,14 @@ if (!firebaseConfig.apiKey) {
     c.fillStyle = INK; c.font = '500 36px Tajawal, sans-serif'; c.fillText('أو برقم هاتف يونس الوهيبي 99646582', W / 2, y + 190);
     y += 285;
     if (y < H - 150) { c.fillStyle = SOFT; c.font = '700 34px Tajawal, sans-serif'; c.fillText('للتواصل: يونس الوهيبي 99646582 · سالم الوهيبي 98942388', W / 2, y); }
-    c.fillStyle = MD; c.fillRect(0, H - 130, W, 130);
+    if (WA) { rr(c, 0, H - 130, W, 130, 40); c.fillStyle = MD; c.fill(); } else { c.fillStyle = MD; c.fillRect(0, H - 130, W, 130); }
     c.fillStyle = '#fff'; c.font = '700 60px "Aref Ruqaa", serif'; c.fillText('جزاكم الله خيراً', W / 2, H - 45);
+    c.restore();
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     if (posterURL) URL.revokeObjectURL(posterURL);
     posterURL = URL.createObjectURL(blob);
-    posterFile = new File([blob], 'alaleem-story.png', { type: 'image/png' });
+    posterFile = new File([blob], WA ? 'alaleem-whatsapp-status.png' : 'alaleem-story.png', { type: 'image/png' });
+    $('pdl').download = posterFile.name; $('pwa').textContent = WA ? 'رجوع لبوستر الستوري' : 'بوستر لحالة الواتساب'; $('pwa').dataset.wa = WA ? '1' : '';
     const shRem = Number(u && u.remaining);
     posterText = 'ساهموا معنا في بناء مسجد العليم، وكل مساهمة تقرّبنا من إكمال بيت الله.\n'
       + (shRem > 0 ? `المتبقي: ${num(shRem)} ريال عماني\n` : '')
@@ -408,6 +414,7 @@ if (!firebaseConfig.apiKey) {
     try { await navigator.share({ files: [posterFile], text: posterText }); }
     catch (e) { if (e.name !== 'AbortError') say('pmsg', 'ما قدرت أفتح المشاركة، اضغط مطولًا على البوستر واختر حفظ.', true); }
   };
+  $('pwa').onclick = () => { if (lastPosterU) poster(lastPosterU, { wa: $('pwa').dataset.wa !== '1' }); };
   $('mkposter').onclick = () => latest ? poster(latest) : $('cposter').onclick();
 
   // ===== الحملة =====
