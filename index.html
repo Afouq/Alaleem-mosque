@@ -928,12 +928,13 @@ async function loadCbl() {
     const rows = ((await r.json()).documents || []).map(d => ({ n: d.fields?.name?.stringValue, a: Number(d.fields?.amount?.integerValue ?? d.fields?.amount?.doubleValue ?? 0) })).filter(x => x.n);
     rows.sort((x, y) => y.a - x.a); // الأكبر أول، والمتساوية تبقى الأحدث أول (الترتيب الأصلي من الأحدث)
     const top = Math.max(0, ...rows.map(x => x.a));
+    let topDone = false; // «أكبر مبلغ» على واحد بس، والمتساوية الأحدث فيهم
     rows.forEach(({ n, a }) => {
       const li = document.createElement('li'); const nm = document.createElement('span'); nm.className = 'cbn'; nm.textContent = n; li.append(nm);
       if (a > 0) {
         const b = document.createElement('b'); b.className = 'cba'; const ic = document.createElement('i'); ic.className = 'omr'; ic.setAttribute('role', 'img'); ic.setAttribute('aria-label', T('ريال عماني', 'Omani rials'));
         b.append(ic, ' ' + a.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 3 })); li.append(b);
-        if (a === top) { li.classList.add('cbtop'); const t = document.createElement('em'); t.className = 'cbt'; t.textContent = T('أكبر مبلغ', 'Largest'); li.append(t); }
+        if (a === top && !topDone) { topDone = true; li.classList.add('cbtop'); const t = document.createElement('em'); t.className = 'cbt'; t.textContent = T('أكبر مبلغ', 'Largest'); li.append(t); }
       }
       $('cbl').append(li);
     });
