@@ -282,7 +282,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 <script src="qrcode.js"></script>
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
-import { drawGiftCard, loadLogo, OCC, compressImage } from './gift-card.js';
+import { drawGiftCard, loadLogo, OCC, compressImage, DESIGN_NAMES } from './gift-card.js';
 const $ = id => document.getElementById(id);
 const show = (...ids) => { for (const id of ['login','verify','denied','editor']) $(id).hidden = !ids.includes(id); };
 const say = (el, t, bad) => { $(el).textContent = t; $(el).classList.toggle('bad', !!bad); };
@@ -997,7 +997,7 @@ if (!firebaseConfig.apiKey) {
       gh.append(t, st, dz);
       const dl = document.createElement('dl');
       const dt = g.createdAt?.toDate?.();
-      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', ({ 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر' })[g.design || 1]], ['المناسبة', (OCC[g.occasion] || OCC.none).label], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف باسم: ' : 'يبي يظهر باسم: ') + (g.listName || g.donor) : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
+      for (const [k, v] of [['المتبرع', g.donor], ['إيميل المتبرع', g.donorEmail || 'ما كتبه'], ['في البطاقة', g.hideName ? 'فاعل خير (أخفى اسمه)' : 'اسمه ظاهر'], ['التصميم', DESIGN_NAMES[g.design || 1] || String(g.design)], ['المناسبة', (OCC[g.occasion] || OCC.none).label + ((OCC[g.occasion] || {}).d ? ' · «' + OCC[g.occasion].t + '»' : '')], ['الرسالة الشخصية', g.note || 'ما كتب'], ['سجل المساهمين', g.listMe ? (g.listed ? 'انضاف باسم: ' : 'يبي يظهر باسم: ') + (g.listName || g.donor) : 'ما يبي اسمه يظهر'], [g.occasion === 'memorial' ? 'المتوفى' : 'المُهدى إليه', g.name], ['واتساب', '+' + g.phone], ['المبلغ', (() => { const f = document.createElement('span'); f.append(sym(), ' ' + num(g.amount)); return f; })()], ['التاريخ', dt ? dt.toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '']]) {
         const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); if (v instanceof Node) b.append(v); else b.textContent = v || ''; if (k === 'واتساب') b.dir = 'ltr', b.style.textAlign = 'right'; dl.append(a, b);
       }
       li.append(gh, dl);
@@ -1009,10 +1009,11 @@ if (!firebaseConfig.apiKey) {
       const gb = document.createElement('div'); gb.className = 'gb';
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
       const ask = 'نرجو منكم التفاعل مع هذه الرسالة أو الرد عليها، لنطمئن أنها وصلتكم.';
-      const intro = ({ grad: 'بمناسبة التخرج، ', wedding: 'بمناسبة الزواج، ', parents: 'برًّا وإحسانًا، ' })[g.occasion] || '';
+      const intro = ({ grad: 'بمناسبة التخرج، ', wedding: 'بمناسبة الزواج، ', parents: 'برًّا وإحسانًا، ', mother: 'برًّا وإحسانًا، ', father: 'برًّا وإحسانًا، ', sick: 'بنية الشفاء، ' })[g.occasion] || '';
+      const close = (OCC[g.occasion] || {}).d ? OCC[g.occasion].dua + '.' : 'نسأل الله القبول والبركة.';
       const msg = g.occasion === 'memorial'
         ? `السلام عليكم،\nوصلتكم صدقة جارية عن روح ${g.name} من ${shown}: مساهمة خيرية في بناء مسجد العليم.\n${ask}\nاللهم ارحم موتانا وموتى المسلمين.`
-        : `السلام عليكم ${g.name}،\n${intro}وصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\n${ask}\nنسأل الله القبول والبركة.`;
+        : `السلام عليكم ${g.name}،\n${intro}وصلتك هدية من ${shown}: مساهمة خيرية في بناء مسجد العليم.\n${ask}\n${close}`;
       const phoneTxt = String(g.phone || '').replace(/\D/g, '').replace(/^968(?=\d{8}$)/, '');
       const cardBtn = mk('مشاركة البطاقة في الواتساب', 's');
       const copyBtn = mk('نسخ رقم الشخص');

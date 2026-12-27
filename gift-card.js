@@ -77,14 +77,86 @@ function designC(c,name,donor,logo,dome,tx){
  line(c,'مسجد العليم · العامرات / العتكية - المدر',H-34,'700 #px Tajawal, sans-serif',32,M);
  }
 
+
+// 10: الزوج والزوجة، وردي هادئ وقلبين
+export function designSpouse(c,name,donor,logo,dome,tx){
+ c.fillStyle='#f8eeec';c.fillRect(0,0,W,H);const R='#a8465a',R2='#d79aa5';
+ c.fillStyle='#f1dcdc';c.beginPath();c.arc(W/2,-300,780,0,7);c.fill();
+ c.strokeStyle=R;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();c.strokeStyle=R2;c.lineWidth=2;rr(c,66,66,W-132,H-132,26);c.stroke();
+ const heart=(x,y,s,col,fill)=>{c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(0,30);c.bezierCurveTo(-70,-15,-45,-65,0,-35);c.bezierCurveTo(45,-65,70,-15,0,30);if(fill){c.fillStyle=col;c.fill();}else{c.strokeStyle=col;c.lineWidth=5/s;c.stroke();}c.restore();};
+ heart(W/2-38,H-180,1.15,R2,true);heart(W/2+38,H-176,1.15,R,false);
+ frameText(c,name,donor,logo,tx,{ring:R2,title:R,accent:R2,soft:'#7a5c60',ink:'#3d2228',accent2:R,ty:480});
+}
+// 11: الأخ والأخت، أزرق هادئ وغصنين
+export function designSibling(c,name,donor,logo,dome,tx){
+ c.fillStyle='#edf2f5';c.fillRect(0,0,W,H);const B='#3f6683',B2='#8fb0c5';
+ c.fillStyle='#dde8ef';c.fillRect(0,0,W,300);c.beginPath();c.ellipse(W/2,300,W/2,90,0,0,Math.PI);c.fill();
+ c.strokeStyle=B;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();
+ const sprig=(x,y,dir)=>{c.save();c.translate(x,y);c.scale(dir,1);c.strokeStyle=B2;c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(70,-30,150,-90);c.stroke();c.fillStyle=B2;for(let i=1;i<6;i++){const t=i/6,px=150*t,py=-90*t*t-10*t;c.save();c.translate(px,py);c.rotate(-0.6);c.beginPath();c.ellipse(0,-18,9,22,0,0,7);c.fill();c.restore();c.save();c.translate(px,py);c.rotate(0.9);c.beginPath();c.ellipse(0,-18,9,22,0,0,7);c.fill();c.restore();}c.restore();};
+ sprig(W/2-20,H-120,-1);sprig(W/2+20,H-120,1);
+ frameText(c,name,donor,logo,tx,{ring:B2,title:B,accent:B2,soft:'#5a6670',ink:'#22323d',accent2:B,ty:480});
+}
+// 12: الصديق والصديقة، رملي ونجوم
+export function designFriend(c,name,donor,logo,dome,tx){
+ c.fillStyle='#f6efe3';c.fillRect(0,0,W,H);const S='#9a6a28',S2='#d4ad6a';
+ c.fillStyle='rgba(154,106,40,.08)';for(let y=80;y<H-60;y+=46)for(let x=(y/46%2)*23+80;x<W-60;x+=46){c.beginPath();c.arc(x,y,2.5,0,7);c.fill();}
+ c.strokeStyle=S;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();
+ [[-120,16],[0,24],[120,16]].forEach(([dx,r])=>star(c,W/2+dx,H-175,r,S2));
+ c.strokeStyle=S2;c.lineWidth=3;c.beginPath();c.moveTo(W/2-260,H-175);c.lineTo(W/2-160,H-175);c.moveTo(W/2+160,H-175);c.lineTo(W/2+260,H-175);c.stroke();
+ frameText(c,name,donor,logo,tx,{ring:S2,title:S,accent:S2,soft:'#6e6253',ink:'#33291b',accent2:S,ty:480});
+}
+// 13: أمي وأبي، بنفسجي غامق وذهبي وورود
+export function designDear(c,name,donor,logo,dome,tx){
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#33243f');g.addColorStop(1,'#1d1426');c.fillStyle=g;c.fillRect(0,0,W,H);const G='#d9b66c',G2='#a88a4f';
+ c.strokeStyle=G;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();c.strokeStyle='rgba(217,182,108,.45)';c.lineWidth=2;rr(c,68,68,W-136,H-136,26);c.stroke();
+ const rose=(x,y,r)=>{c.save();c.translate(x,y);c.fillStyle='rgba(217,182,108,.9)';for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.ellipse(0,-r*.55,r*.38,r*.6,0,0,7);c.fill();}c.fillStyle='#33243f';c.beginPath();c.arc(0,0,r*.28,0,7);c.fill();c.restore();};
+ rose(W/2,H-180,34);rose(W/2-90,H-160,22);rose(W/2+90,H-160,22);
+ [[95,95],[W-95,95]].forEach(([x,y])=>rose(x,y,20));
+ frameText(c,name,donor,logo,tx,{ring:G,title:G,accent:G2,soft:'#cbbfd6',ink:'#f5eee6',accent2:G,ty:480});
+}
+// 14: الخال والخالة والعم والعمة، خزامى وفانوس
+export function designKin(c,name,donor,logo,dome,tx){
+ c.fillStyle='#f1edf5';c.fillRect(0,0,W,H);const L='#6b4f8a',L2='#b3a0c8';
+ c.fillStyle='#e6dff0';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,250);c.quadraticCurveTo(W/2,380,0,250);c.closePath();c.fill();
+ c.strokeStyle=L;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();
+ const lantern=(x,y,s)=>{c.save();c.translate(x,y);c.scale(s,s);c.strokeStyle=L;c.fillStyle=L2;c.lineWidth=3;c.beginPath();c.moveTo(0,-70);c.lineTo(0,-50);c.stroke();c.beginPath();c.moveTo(-18,-50);c.lineTo(18,-50);c.lineTo(28,-30);c.lineTo(-28,-30);c.closePath();c.fill();c.beginPath();c.moveTo(-28,-30);c.lineTo(28,-30);c.lineTo(22,30);c.lineTo(-22,30);c.closePath();c.fill();c.stroke();c.fillStyle='#fff6d8';c.beginPath();c.ellipse(0,0,10,18,0,0,7);c.fill();c.fillStyle=L;c.fillRect(-26,30,52,10);c.restore();};
+ lantern(W/2,H-150,1.2);lantern(W/2-130,H-165,0.8);lantern(W/2+130,H-165,0.8);
+ frameText(c,name,donor,logo,tx,{ring:L2,title:L,accent:L2,soft:'#655a70',ink:'#2d2238',accent2:L,ty:480});
+}
+// 15: للمريض، أخضر نعناعي وقطرة وأوراق
+export function designSick(c,name,donor,logo,dome,tx){
+ c.fillStyle='#ecf5f2';c.fillRect(0,0,W,H);const T='#2f7a6d',T2='#8cc3b6';
+ c.fillStyle='#d9ece6';c.beginPath();c.arc(W/2,-320,800,0,7);c.fill();
+ c.strokeStyle=T;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();
+ const leaf=(x,y,r)=>{c.save();c.translate(x,y);c.rotate(r);c.fillStyle=T2;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(40,-50,0,-110);c.quadraticCurveTo(-40,-50,0,0);c.fill();c.strokeStyle='#ecf5f2';c.lineWidth=3;c.beginPath();c.moveTo(0,-8);c.lineTo(0,-96);c.stroke();c.restore();};
+ leaf(W/2-12,H-120,-0.7);leaf(W/2+12,H-120,0.7);leaf(W/2,H-125,0);
+ frameText(c,name,donor,logo,tx,{ring:T2,title:T,accent:T2,soft:'#566a64',ink:'#1f3a34',accent2:T,ty:480});
+}
 // نصوص البطاقة حسب المناسبة
 export const OCC = {
   none: { label: 'بدون مناسبة', t: 'إهداء بمحبة', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله القبول والبركة' },
   grad: { label: 'تخرج', t: 'مبارك التخرج', to: 'إلى', ln: 'بمناسبة تخرجك، مساهمة خيرية مهداة إليك من', dua: 'نسأل الله لك التوفيق والسداد' },
   wedding: { label: 'زواج', t: 'مبارك الزواج', to: 'إلى', ln: 'بمناسبة زواجك، مساهمة خيرية مهداة إليك من', dua: 'بارك الله لكما وبارك عليكما' },
   parents: { label: 'للوالدين', t: 'إهداء للوالدين', to: 'إلى', ln: 'برًّا وإحسانًا، مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويجزيك خير الجزاء' },
-  memorial: { label: 'لشخص متوفى', t: 'صدقة جارية', to: 'عن روح', ln: 'مساهمة خيرية صدقة جارية من', dua: 'اللهم ارحم موتانا وموتى المسلمين' }
+  memorial: { label: 'لشخص متوفى', t: 'صدقة جارية', to: 'عن روح', ln: 'مساهمة خيرية صدقة جارية من', dua: 'اللهم ارحم موتانا وموتى المسلمين' },
+  // لأحبابك: العنوان حسب صلة القرابة، والتصميم من 10 إلى 14
+  wife: { label: 'زوجتي', t: 'زوجتي العزيزة', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'جمعنا الله على الخير في الدنيا والآخرة', d: 10 },
+  husband: { label: 'زوجي', t: 'زوجي العزيز', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'جمعنا الله على الخير في الدنيا والآخرة', d: 10 },
+  sister: { label: 'أختي', t: 'أختي الغالية', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'أدام الله المحبة بيننا', d: 11 },
+  brother: { label: 'أخي', t: 'أخي الغالي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'أدام الله المحبة بيننا', d: 11 },
+  friendM: { label: 'صديقي', t: 'صديقي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'جمعنا الله وإياك في جنات النعيم', d: 12 },
+  friendF: { label: 'صديقتي', t: 'صديقتي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'جمعنا الله وإياك في جنات النعيم', d: 12 },
+  mother: { label: 'أمي', t: 'أمي الغالية', to: 'إلى', ln: 'برًّا وإحسانًا، مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويبارك في عمرك', d: 13 },
+  father: { label: 'أبي', t: 'أبي الغالي', to: 'إلى', ln: 'برًّا وإحسانًا، مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويبارك في عمرك', d: 13 },
+  khala: { label: 'خالتي', t: 'خالتي الغالية', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
+  amma: { label: 'عمتي', t: 'عمتي الغالية', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
+  khal: { label: 'خالي', t: 'خالي الغالي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
+  amm: { label: 'عمي', t: 'عمي الغالي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
+  sick: { label: 'للمريض', t: 'لا بأس طهور', to: 'إلى', ln: 'بنية الشفاء، مساهمة خيرية مهداة إليك من', dua: 'لا بأس طهور إن شاء الله، شفاك الله وعافاك', d: 15 }
 };
+export const DESIGN_NAMES = { 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر', 10: 'الزوجين', 11: 'الإخوان', 12: 'الأصدقاء', 13: 'أمي وأبي', 14: 'الأقارب', 15: 'للمريض' };
+// العبارات اللي يختارها المتبرع فوق البطاقة
+export const TITLES = ['wife', 'husband', 'mother', 'father', 'sister', 'brother', 'friendM', 'friendF', 'khala', 'amma', 'khal', 'amm', 'sick'];
 export const NOTE_MAX = 80;
 const NOTE_H = 230, QR_H = 270;
 function wrapLines(c, t, max, n) {
@@ -101,7 +173,7 @@ export function drawGiftCard(cv, { name, donor, design = 1, occasion = 'none', n
   c.setTransform(1, 0, 0, 1, 0, 0); c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (logo && logo.img) { dome = logo.dome; logo = logo.img; }
   const d = Number(design);
-  ({2:designB,3:designC,8:designPattern,9:designStone,4:designGrad,5:designWedding,6:designParents,7:designMemorial}[d] || designA)(c, name, donor, logo, dome, tx);
+  ({2:designB,3:designC,8:designPattern,9:designStone,4:designGrad,5:designWedding,6:designParents,7:designMemorial,10:designSpouse,11:designSibling,12:designFriend,13:designDear,14:designKin,15:designSick}[d] || designA)(c, name, donor, logo, dome, tx);
   let y = H;
   if (note) {
     c.fillStyle = '#fbf8f6'; c.fillRect(0, y, W, NOTE_H); c.fillStyle = M; c.fillRect(0, y, W, 8);
