@@ -1120,7 +1120,7 @@ if (!firebaseConfig.apiKey) {
       const gb = document.createElement('div'); gb.className = 'gb';
       const mk = (txt, cls = 'g s') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; gb.append(b); return b; };
       const ask = 'نرجو منكم التفاعل مع هذه الرسالة أو الرد عليها، لنطمئن أنها وصلتكم.';
-      const intro = ({ grad: 'بمناسبة التخرج، ', wedding: 'بمناسبة الزواج، ', parents: 'برًّا وإحسانًا، ', mother: 'برًّا وإحسانًا، ', father: 'برًّا وإحسانًا، ', sick: 'بنية الشفاء، ' })[g.occasion] || '';
+      const intro = ({ grad: 'بمناسبة التخرج، ', wedding: 'بمناسبة الزواج، ', parents: 'برًّا وإحسانًا، ', mother: 'برًّا وإحسانًا، ', father: 'برًّا وإحسانًا، ', jadd: 'برًّا وإحسانًا، ', jadda: 'برًّا وإحسانًا، ', sick: 'بنية الشفاء، ' })[g.occasion] || '';
       const close = (OCC[g.occasion] || {}).d ? OCC[g.occasion].dua + '.' : 'نسأل الله القبول والبركة.';
       const msg = g.occasion === 'memorial'
         ? `السلام عليكم،\nوصلتكم صدقة جارية عن روح ${g.name} من ${shown}: مساهمة خيرية في بناء مسجد العليم.\n${ask}\nاللهم ارحم موتانا وموتى المسلمين.`
