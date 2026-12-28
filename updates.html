@@ -274,7 +274,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card">
       <h2>التقرير الشهري</h2>
-      <p class="msg">لكل شهر: طلبات الإهداء والمساهمات المسجلة في الموقع، بالمبالغ اللي كتبها المتبرعين (وبعد تعديلش لو عدلتيها)، ومجموعهم. وفوق: المدفوع للحملة الحالية الحين.</p>
+      <p class="msg">لكل شهر: طلبات الإهداء، والمساهمات من «سجّل مساهمتك»، واللي أضفتيها أنتِ في السجل، بالمبالغ اللي كتبها المتبرعين (وبعد تعديلش لو عدلتيها)، ومجموعهم. وفوق: المدفوع للحملة الحالية الحين.</p>
       <button type="button" id="repbtn">اعرض التقرير</button>
       <div id="repout" style="margin-top:12px"></div>
     </div>
@@ -824,8 +824,11 @@ if (!firebaseConfig.apiKey) {
     if (!n) { say('cbmsg', 'اكتبي الاسم، أو اختاري فاعل خير.', true); return; }
     if (!(amt > 0 && amt <= 100000)) { say('cbmsg', 'اكتبي المبلغ.', true); return; }
     try {
-      await F.addDoc(F.collection(db, 'contributors'), { name: n.slice(0, 40), amount: amt, createdAt: F.serverTimestamp() });
-      await F.addDoc(F.collection(db, 'donations'), { anon, ...(anon ? {} : { name: n.slice(0, 40) }), amount: amt, manual: true, listed: true, createdAt: F.serverTimestamp() });
+      // الاسم في السجل وسجله في المساهمات بنفس الرقم، عشان لو انحذف واحد ينحذف الثاني
+      const cref = F.doc(F.collection(db, 'contributors')), b = F.writeBatch(db);
+      b.set(cref, { name: n.slice(0, 40), amount: amt, createdAt: F.serverTimestamp() });
+      b.set(F.doc(db, 'donations', cref.id), { anon, ...(anon ? {} : { name: n.slice(0, 40) }), amount: amt, manual: true, listed: true, createdAt: F.serverTimestamp() });
+      await b.commit();
       $('cbname').value = ''; $('cbamt').value = ''; $('cbanon').checked = false; say('cbmsg', 'انضاف للسجل.'); loadContrib().catch(() => {}); loadDonations().catch(() => {});
     } catch (er) { say('cbmsg', err(er), true); }
   };
@@ -844,7 +847,7 @@ if (!firebaseConfig.apiKey) {
       const dt = g.createdAt ? g.createdAt.toDate().toLocaleString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', dateStyle: 'medium', timeStyle: 'short' }) : '';
       const sp = document.createElement('span');
       const amt = document.createElement('b'); amt.append(sym(), ' ' + num(g.amount));
-      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.reviewed === true ? ' · تمت المراجعة ✓' : g.manual ? '' : ' · ما انراجعت'}${g.manual ? ' · أضافها المحرر' : (g.listed || ids.has(d.id)) ? ' · في السجل' : ''}`);
+      sp.append(`${shownName} · `, amt, ` · ${dt}${g.phone ? ' · ' + String(g.phone).replace(/^968/, '') : ''}${g.reviewed === true ? ' · تمت المراجعة ✓' : g.manual ? '' : ' · ما انراجعت'}${g.manual ? ' · أضفتيها أنتِ' + (ids.has(d.id) ? '' : ' (اسمها ما عاد في السجل، تقدرين تحذفينها)') : (g.listed || ids.has(d.id)) ? ' · في السجل' : ''}`);
       li.append(sp);
       if (g.receipt) { const im = document.createElement('img'); im.src = g.receipt; im.alt = 'صورة الإيصال'; im.style.cssText = 'max-width:140px;max-height:180px;border-radius:10px;cursor:zoom-in'; im.onclick = () => window.open(g.receipt, '_blank'); li.append(im); }
       const ed = amtEditor(Number(g.amount) || 0, async v => {
@@ -947,13 +950,17 @@ if (!firebaseConfig.apiKey) {
       let gt = Infinity;
       try { const first = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt'), F.limit(1))); const t0 = first.empty ? null : first.docs[0].data().createdAt; if (t0 && t0.toMillis) gt = t0.toMillis(); } catch (e) { console.warn('first gift', e); }
       const now = key(Date.now()), k0 = Math.min(ups.length ? key(ups[0].t) : now, isFinite(gt) ? key(gt) : now);
+      // المساهمات: من الموقع («سجّل مساهمتك») ومن إضافتش بنفسش، كل وحدة لحالها
+      let allDon = [];
+      try { const ds = await F.getDocs(F.collection(db, 'donations')); allDon = ds.docs.map(x => x.data()).map(x => ({ t: x.createdAt?.toMillis?.() || 0, amt: Number(x.amount) || 0, manual: x.manual === true })); } catch (e) { console.warn('donations', e); }
       const rows = [];
       for (let k = now; k >= k0; k--) {
         const a = startOf(k), b = startOf(k + 1);
         const inM = ups.filter(u => u.t >= a && u.t < b), before = ups.filter(u => u.t < a);
         const end = inM.length ? inM[inM.length - 1].paid : null, prev = before.length ? before[before.length - 1].paid : null;
-        const gm = await monthSum('gifts', a, b), dn = await monthSum('donations', a, b).catch(() => ({ n: 0, s: 0 }));
-        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, gm.n, num(gm.s), dn.n, num(dn.s)]);
+        const gm = await monthSum('gifts', a, b);
+        const inD = allDon.filter(x => x.t >= a && x.t < b), site = inD.filter(x => !x.manual), man = inD.filter(x => x.manual), sum = l => l.reduce((z, x) => z + x.amt, 0);
+        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, gm.n, num(gm.s), site.length, num(sum(site)), man.length, num(sum(man))]);
       }
       out.textContent = '';
       // المدفوع للحملة الحالية الحين
@@ -963,13 +970,14 @@ if (!firebaseConfig.apiKey) {
           const p = document.createElement('p'); p.className = 'reptop'; p.append('المدفوع للحملة الحين: ', sym(), ' ' + num(pd) + ' من ', sym(), ' ' + num(tot)); out.append(p); }
       } catch (e) { console.warn('campaign', e); }
       for (const rw of rows) {
-        const [mon, endPaid, inc, nUp, gn, gs, dn2, ds] = rw;
+        const [mon, endPaid, inc, nUp, gn, gs, dn2, ds, mn, ms] = rw;
         const box = document.createElement('div'); box.className = 'repc';
         const h = document.createElement('h3'); h.textContent = mon; box.append(h);
         const row = (label, val, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const l = document.createElement('span'); l.textContent = label; const v = document.createElement('b'); v.append(...val); d.append(l, v); box.append(d); };
         row('طلبات الإهداء', [gn + ' · ', sym(), ' ' + gs]);
-        row('المساهمات المسجلة', [dn2 + ' · ', sym(), ' ' + ds]);
-        row('المجموع', [(gn + dn2) + ' · ', sym(), ' ' + num(Number(gs) + Number(ds))], 'tot');
+        row('المساهمات من «سجّل مساهمتك»', [dn2 + ' · ', sym(), ' ' + ds]);
+        if (mn) row('اللي أضفتيها أنتِ في السجل', [mn + ' · ', sym(), ' ' + ms]);
+        row('المجموع', [(gn + dn2 + mn) + ' · ', sym(), ' ' + num(Number(gs) + Number(ds) + Number(ms))], 'tot');
         if (nUp) row('المدفوع في التحديثات آخر الشهر', [sym(), ' ' + endPaid + (inc !== '-' ? ' (+' + inc + ')' : '')]);
         out.append(box);
       }
