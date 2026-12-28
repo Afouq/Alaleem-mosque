@@ -44,6 +44,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .msg.bad{color:var(--bad)}
 .or{text-align:center;color:var(--soft);margin:14px 0 0}
 .rep{width:100%;border-collapse:collapse;font-size:15px}.rep th,.rep td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;white-space:nowrap}.rep th{color:var(--soft);font-weight:700}
+.rep td.ok{color:#2f7a4a;font-weight:800}.rep td.bad{color:#b23b3b;font-weight:800}.rep td.mono{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px}
 .repc{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;background:var(--paper)}.repc h3{margin:0 0 8px;font:800 18px Tajawal,sans-serif;color:var(--m)}.repc div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.repc div:first-of-type{border-top:0}.repc b{white-space:nowrap}.repc .tot{font-weight:800}.reptop{font-weight:800;font-size:16px;margin:4px 0 2px}
 .list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -198,7 +199,12 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card" id="giftcard">
       <h2>طلبات الإهداء</h2>
-      <p style="margin:0 0 8px"><button type="button" id="gall" class="g">عرض كل طلبات الإهداء</button></p>
+      <p style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="gall" class="g">عرض كل طلبات الإهداء</button><button type="button" id="rcbtn" class="g">قراءة الإيصالات في جدول</button></p>
+      <div id="rcbox" hidden>
+        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
+        <div style="overflow-x:auto"><table class="rep" id="rctable"></table></div>
+        <p style="margin-top:8px"><button type="button" id="rccopy" class="g s" hidden>نسخ الجدول</button></p>
+      </div>
       <p class="msg">بعد التأكد من الإيصال: اضغط «نسخ رقم الشخص»، بعدها «مشاركة البطاقة في الواتساب» واختر الواتساب اللي تبيه، والبطاقة والرسالة يروحون مع بعض. لو الشخص ليس عندك في الأسماء، الصق رقمه في بحث الواتساب.</p>
       <p class="gcnt" id="gcount" hidden></p>
       <p class="gnew" id="gnew" role="status" hidden></p>
@@ -989,6 +995,59 @@ if (!firebaseConfig.apiKey) {
     } catch (e) { $('gcount').hidden = true; }
   }
   let giftsAll = false;
+  // ===== قراءة إيصالات الإهداء في جدول (Tesseract في المتصفح، مجاني) =====
+  let rcRows = [];
+  $('rcbtn').onclick = async () => {
+    const box = $('rcbox'), tb = $('rctable'), btn = $('rcbtn');
+    box.hidden = false; btn.disabled = true; tb.textContent = ''; $('rccopy').hidden = true;
+    try {
+      const { parseReceipt } = await import('./receipt-read.js');
+      const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt', 'desc')));
+      const docs = snap.docs.filter(d => d.data().receipt);
+      let worker = null;
+      const getWorker = async () => {
+        if (worker) return worker;
+        say('rcmsg', 'جاري تحميل قارئ الإيصالات أول مرة، ياخذ شوي...');
+        const T = await import('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js');
+        worker = await (T.createWorker || T.default.createWorker)(['eng', 'ara']);
+        return worker;
+      };
+      rcRows = [];
+      for (let i = 0; i < docs.length; i++) {
+        const d = docs[i], g = d.data(), ck = 'rcpt:' + d.id + ':' + String(g.receipt).length;
+        let r = null; try { r = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
+        if (!r) {
+          say('rcmsg', `جاري قراءة الإيصال ${i + 1} من ${docs.length}...`);
+          try { const w = await getWorker(); const { data } = await w.recognize(g.receipt); r = parseReceipt(data.text); localStorage.setItem(ck, JSON.stringify(r)); }
+          catch (e) { console.warn('ocr', e); r = { ref: '', amount: null, fail: true }; }
+        }
+        rcRows.push({ id: d.id, t: g.createdAt?.toDate?.(), donor: g.donor || '', amt: Number(g.amount) || 0, r, receipt: g.receipt });
+      }
+      if (worker) await worker.terminate();
+      const refs = {}; rcRows.forEach(x => { if (x.r.ref) refs[x.r.ref] = (refs[x.r.ref] || 0) + 1; });
+      const hr = tb.insertRow(); ['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'الحالة', ''].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
+      for (const x of rcRows) {
+        x.state = x.r.fail || x.r.amount === null ? 'ما انقرا' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ مختلف';
+        const tr = tb.insertRow();
+        tr.insertCell().textContent = x.t ? x.t.toLocaleDateString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', day: 'numeric', month: 'short' }) : '';
+        tr.insertCell().textContent = x.donor;
+        tr.insertCell().textContent = num(x.amt);
+        tr.insertCell().textContent = x.r.amount === null ? '-' : num(x.r.amount);
+        const rc = tr.insertCell(); rc.className = 'mono'; rc.textContent = x.r.ref || '-';
+        const st = tr.insertCell(); st.textContent = x.state; st.className = x.state.startsWith('✓') ? 'ok' : 'bad';
+        const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'g s'; vb.textContent = 'الإيصال'; vb.onclick = () => { const w = window.open(); if (w) { const im = w.document.createElement('img'); im.src = x.receipt; im.style.maxWidth = '100%'; w.document.body.append(im); } };
+        tr.insertCell().append(vb);
+      }
+      const bad = rcRows.filter(x => !x.state.startsWith('✓')).length;
+      say('rcmsg', `انقرت ${rcRows.length} إيصالات. ${bad ? bad + ' تحتاج تطابقينها مع الصورة.' : 'كلها تطابق.'}`);
+      $('rccopy').hidden = !rcRows.length;
+    } catch (e) { console.error(e); say('rcmsg', 'ما قدرت أقرا الإيصالات: ' + err(e), true); }
+    finally { btn.disabled = false; }
+  };
+  $('rccopy').onclick = async () => {
+    const tsv = [['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'الحالة'].join('\t'), ...rcRows.map(x => [x.t ? x.t.toISOString().slice(0, 10) : '', x.donor, x.amt, x.r.amount ?? '', x.r.ref || '', x.state].join('\t'))].join('\n');
+    try { await navigator.clipboard.writeText(tsv); $('rccopy').textContent = 'انسخ ✓'; setTimeout(() => { $('rccopy').textContent = 'نسخ الجدول'; }, 1500); } catch (e) { say('rcmsg', 'ما قدرت أنسخ.', true); }
+  };
   $('gall').onclick = () => { giftsAll = !giftsAll; loadGifts().catch(e => say('gmsg', err(e), true)); };
   async function loadGifts() {
     giftCounts();
