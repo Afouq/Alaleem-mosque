@@ -201,7 +201,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <h2>طلبات الإهداء</h2>
       <p style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="gall" class="g">عرض كل طلبات الإهداء</button><button type="button" id="rcbtn" class="g">قراءة الإيصالات في جدول</button></p>
       <div id="rcbox" hidden>
-        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي (BMCT) ولمين انحول التحويل من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
+        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي (BMCT أو BSOHO) ولمين انحول التحويل من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
         <div style="overflow-x:auto"><table class="rep" id="rctable"></table></div>
         <p style="margin-top:8px"><button type="button" id="rccopy" class="g s" hidden>نسخ الجدول</button></p>
       </div>
@@ -1022,7 +1022,7 @@ if (!firebaseConfig.apiKey) {
       };
       rcRows = [];
       for (let i = 0; i < docs.length; i++) {
-        const d = docs[i], g = d.data(), ck = 'rcpt2:' + d.id + ':' + String(g.receipt).length;
+        const d = docs[i], g = d.data(), ck = 'rcpt3:' + d.id + ':' + String(g.receipt).length;
         let r = null; try { r = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
         if (!r) {
           say('rcmsg', `جاري قراءة الإيصال ${i + 1} من ${docs.length}...`);
@@ -1042,7 +1042,7 @@ if (!firebaseConfig.apiKey) {
         tr.insertCell().textContent = num(x.amt);
         tr.insertCell().textContent = x.r.amount === null ? '-' : num(x.r.amount);
         const rc = tr.insertCell(); rc.className = 'mono'; rc.textContent = x.r.ref || '-';
-        const pc = tr.insertCell(); pc.textContent = x.r.to ? '✓ ' + x.r.to : '✗ ما لقيته'; pc.className = x.r.to ? 'ok' : 'bad';
+        const pc = tr.insertCell(); pc.textContent = x.r.to ? '✓ ' + x.r.to : '✗ ' + (x.r.seen ? x.r.seen : 'ما لقيته'); pc.className = x.r.to ? 'ok' : 'bad';
         const st = tr.insertCell(); st.textContent = x.state; st.className = x.state.startsWith('✓') ? 'ok' : 'bad';
         const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'g s'; vb.textContent = 'الإيصال'; vb.onclick = () => { const w = window.open(); if (w) { const im = w.document.createElement('img'); im.src = x.receipt; im.style.maxWidth = '100%'; w.document.body.append(im); } };
         tr.insertCell().append(vb);
