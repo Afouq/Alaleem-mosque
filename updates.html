@@ -1022,7 +1022,7 @@ if (!firebaseConfig.apiKey) {
       };
       rcRows = [];
       for (let i = 0; i < docs.length; i++) {
-        const d = docs[i], g = d.data(), ck = 'rcpt3:' + d.id + ':' + String(g.receipt).length;
+        const d = docs[i], g = d.data(), ck = 'rcpt4:' + d.id + ':' + String(g.receipt).length;
         let r = null; try { r = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
         if (!r) {
           say('rcmsg', `جاري قراءة الإيصال ${i + 1} من ${docs.length}...`);
@@ -1035,7 +1035,8 @@ if (!firebaseConfig.apiKey) {
       const refs = {}; rcRows.forEach(x => { if (x.r.ref) refs[x.r.ref] = (refs[x.r.ref] || 0) + 1; });
       const hr = tb.insertRow(); ['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'المحوَّل له', 'الحالة', ''].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
       for (const x of rcRows) {
-        x.state = x.r.fail || x.r.amount === null ? 'ما انقرا' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : !x.r.to ? '✗ المحوَّل له ما يطابق' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ المبلغ مختلف';
+        x.okd = localStorage.getItem('rcok:' + x.id) === '1';
+        x.state = x.okd ? '✓ طابقتيه أنتِ' : x.r.fail || x.r.amount === null ? 'ما انقرا' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : !x.r.to ? '✗ المحوَّل له ما يطابق' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ المبلغ مختلف';
         const tr = tb.insertRow();
         tr.insertCell().textContent = x.t ? x.t.toLocaleDateString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', day: 'numeric', month: 'short' }) : '';
         tr.insertCell().textContent = x.donor;
@@ -1045,7 +1046,9 @@ if (!firebaseConfig.apiKey) {
         const pc = tr.insertCell(); pc.textContent = x.r.to ? '✓ ' + x.r.to : '✗ ' + (x.r.seen ? x.r.seen : 'ما لقيته'); pc.className = x.r.to ? 'ok' : 'bad';
         const st = tr.insertCell(); st.textContent = x.state; st.className = x.state.startsWith('✓') ? 'ok' : 'bad';
         const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'g s'; vb.textContent = 'الإيصال'; vb.onclick = () => { const w = window.open(); if (w) { const im = w.document.createElement('img'); im.src = x.receipt; im.style.maxWidth = '100%'; w.document.body.append(im); } };
-        tr.insertCell().append(vb);
+        const cell = tr.insertCell(); cell.append(vb);
+        if (!x.state.startsWith('✓')) { const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'g s'; ob.textContent = 'طابقته، صح'; ob.style.marginInlineStart = '6px';
+          ob.onclick = () => { localStorage.setItem('rcok:' + x.id, '1'); x.state = '✓ طابقتيه أنتِ'; st.textContent = x.state; st.className = 'ok'; ob.remove(); }; cell.append(ob); }
       }
       const bad = rcRows.filter(x => !x.state.startsWith('✓')).length;
       say('rcmsg', `انقرت ${rcRows.length} إيصالات. ${bad ? bad + ' تحتاج تطابقينها مع الصورة.' : 'كلها تطابق.'}`);

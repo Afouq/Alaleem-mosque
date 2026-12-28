@@ -35,8 +35,13 @@ export function parseReceipt(raw) {
 // حساب المسجد ورقم التحويل الفوري (نفس اللي في الموقع)
 export const PAYEES = [{ label: 'حساب المسجد', num: '0633500779380001' }, { label: 'رقم التحويل الفوري', num: '99646582' }];
 export function payee(raw) {
-  const d = normDigits(raw).replace(/[^0-9]/g, '');
+  const t = normDigits(raw), d = t.replace(/[^0-9]/g, '');
   for (const p of PAYEES) if (d.includes(p.num) || (p.num.length > 10 && d.includes(p.num.slice(-8)))) return p.label;
+  // أرقام مخفية جزئياً مثل XXXX80001 أو 9964****
+  const masked = t.replace(/[\s\-]/g, '').match(/[0-9]*[x*•●]{2,}[0-9]*/gi) || [];
+  for (const m of masked) { const pre = (m.match(/^[0-9]*/) || [''])[0], suf = (m.match(/[0-9]*$/) || [''])[0];
+    if (pre.length + suf.length < 4) continue;
+    for (const p of PAYEES) if ((p.num.startsWith(pre) || suf.length >= 5) && suf && p.num.endsWith(suf)) return p.label + ' (مخفي جزئياً)'; }
   return '';
 }
 // الرقم اللي في الإيصال بعد عنوان المستفيد، عشان يبان لو ما طابق
