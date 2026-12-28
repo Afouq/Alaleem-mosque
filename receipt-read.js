@@ -10,9 +10,12 @@ export function parseReceipt(raw) {
   const text = normDigits(raw);
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   let ref = '', amount = null;
+  // البنك الوطني العماني: OMAB... مع جزء بعد الشرطة المائلة
+  const nbo = text.match(/\b(O\s?M\s?A\s?B[0-9A-Z]{6,})\s*\/\s*([0-9]{5,})/i) || text.match(/\b(O\s?M\s?A\s?B[0-9A-Z]{8,})/i);
+  if (nbo) ref = (nbo[1].replace(/\s/g, '') + (nbo[2] ? '/' + nbo[2] : '')).toUpperCase();
   // الرقم المرجعي: بنك مسقط يبدأ بـ BMCT، وبنك صحار بـ BSOHO
   const bm = text.match(/\b(b\s?m\s?c\s?t|b\s?s\s?o\s?h\s?o)[\s\-:]*([a-z0-9]{4,})(?:\s([0-9]{2,})(?![a-z]))?/i);
-  if (bm) {
+  if (bm && !ref) {
     const pre = bm[1].replace(/\s/g, '').toUpperCase();
     // O بعد BMCT غالباً قراءة غلط للصفر، ورقم بنك مسقط 12 خانة بعد BMCT
     let body = (bm[2] + (bm[3] || '')).replace(/^[oO](?=0)/, '').replace(/[oO]/g, '0').replace(/[iIl|]/g, '1').toUpperCase();
@@ -51,7 +54,7 @@ export function payee(raw) {
   return '';
 }
 // الرقم اللي في الإيصال بعد عنوان المستفيد، عشان يبان لو ما طابق
-const PAYEE_KEYS = /(beneficiary\s*(mobile|account|iban)|account\s*number|iban|رقم\s*الهاتف\s*النقال\s*للمستفيد|حساب\s*المستفيد|رقم\s*الحساب)/i;
+const PAYEE_KEYS = /(beneficiary\s*(mobile|account|iban)|account\s*number|iban|الهاتف\s*النقال|رقم\s*الهاتف\s*النقال\s*للمستفيد|حساب\s*المستفيد|رقم\s*الحساب)/i;
 export function payeeSeen(lines) {
   for (let i = 0; i < lines.length; i++) {
     if (!PAYEE_KEYS.test(lines[i])) continue;

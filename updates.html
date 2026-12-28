@@ -201,7 +201,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <h2>طلبات الإهداء</h2>
       <p style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="gall" class="g">عرض كل طلبات الإهداء</button><button type="button" id="rcbtn" class="g">قراءة الإيصالات في جدول</button></p>
       <div id="rcbox" hidden>
-        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي (BMCT أو BSOHO) ولمين انحول التحويل من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
+        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي (BMCT أو BSOHO أو OMAB) ولمين انحول التحويل من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
         <div style="overflow-x:auto"><table class="rep" id="rctable"></table></div>
         <p style="margin-top:8px"><button type="button" id="rccopy" class="g s" hidden>نسخ الجدول</button></p>
       </div>
@@ -1022,7 +1022,7 @@ if (!firebaseConfig.apiKey) {
       };
       rcRows = [];
       for (let i = 0; i < docs.length; i++) {
-        const d = docs[i], g = d.data(), ck = 'rcpt6:' + d.id + ':' + String(g.receipt).length;
+        const d = docs[i], g = d.data(), ck = 'rcpt7:' + d.id + ':' + String(g.receipt).length;
         let r = null; try { r = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
         if (!r) {
           say('rcmsg', `جاري قراءة الإيصال ${i + 1} من ${docs.length}...`);
@@ -1032,11 +1032,11 @@ if (!firebaseConfig.apiKey) {
         rcRows.push({ id: d.id, t: g.createdAt?.toDate?.(), donor: g.donor || '', amt: Number(g.amount) || 0, r, receipt: g.receipt });
       }
       if (worker) await worker.terminate();
-      const refs = {}; rcRows.forEach(x => { if (x.r.ref) refs[x.r.ref] = (refs[x.r.ref] || 0) + 1; });
+      const refs = {}, imgs = {}; rcRows.forEach(x => { if (x.r.ref) refs[x.r.ref] = (refs[x.r.ref] || 0) + 1; imgs[x.receipt] = (imgs[x.receipt] || 0) + 1; });
       const hr = tb.insertRow(); ['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'المحوَّل له', 'الحالة', ''].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
       for (const x of rcRows) {
         x.okd = localStorage.getItem('rcok:' + x.id) === '1';
-        x.state = x.okd ? '✓ طابقتيه أنتِ' : x.r.fail || x.r.amount === null ? 'ما انقرا' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : !x.r.to ? '✗ المحوَّل له ما يطابق' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ المبلغ مختلف';
+        x.state = x.okd ? '✓ طابقتيه أنتِ' : imgs[x.receipt] > 1 ? 'نفس صورة الإيصال في طلب ثاني' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : x.r.fail || x.r.amount === null ? 'ما انقرا' : !x.r.to ? '✗ المحوَّل له ما يطابق' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ المبلغ مختلف';
         const tr = tb.insertRow();
         tr.insertCell().textContent = x.t ? x.t.toLocaleDateString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', day: 'numeric', month: 'short' }) : '';
         tr.insertCell().textContent = x.donor;
