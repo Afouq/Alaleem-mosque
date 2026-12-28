@@ -44,6 +44,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 .msg.bad{color:var(--bad)}
 .or{text-align:center;color:var(--soft);margin:14px 0 0}
 .rep{width:100%;border-collapse:collapse;font-size:15px}.rep th,.rep td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;white-space:nowrap}.rep th{color:var(--soft);font-weight:700}
+.repc{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;background:var(--paper)}.repc h3{margin:0 0 8px;font:800 18px Tajawal,sans-serif;color:var(--m)}.repc div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.repc div:first-of-type{border-top:0}.repc b{white-space:nowrap}.repc .tot{font-weight:800}.reptop{font-weight:800;font-size:16px;margin:4px 0 2px}
 .list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .list li span{margin-inline-end:auto;overflow-wrap:anywhere}
@@ -267,9 +268,9 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
 
     <div class="card">
       <h2>التقرير الشهري</h2>
-      <p class="msg">يحسب من اللي ينسجل في الموقع بس: المدفوع للحملة من التحديثات المنشورة، وطلبات الإهداء بالمبالغ اللي كتبها المتبرعين قبل التأكد من التحويل. التحويلات اللي ما انكتب عنها تحديث ما تدخل فيه.</p>
+      <p class="msg">لكل شهر: طلبات الإهداء والمساهمات المسجلة في الموقع، بالمبالغ اللي كتبها المتبرعين (وبعد تعديلش لو عدلتيها)، ومجموعهم. وفوق: المدفوع للحملة الحالية الحين.</p>
       <button type="button" id="repbtn">اعرض التقرير</button>
-      <div id="repout" style="overflow-x:auto;margin-top:12px"></div>
+      <div id="repout" style="margin-top:12px"></div>
     </div>
 
     <div class="card">
@@ -948,10 +949,25 @@ if (!firebaseConfig.apiKey) {
         const gm = await monthSum('gifts', a, b), dn = await monthSum('donations', a, b).catch(() => ({ n: 0, s: 0 }));
         rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, gm.n, num(gm.s), dn.n, num(dn.s)]);
       }
-      const tb = document.createElement('table'); tb.className = 'rep';
-      const hr = tb.insertRow(); ['الشهر', 'المدفوع آخر الشهر', 'الزيادة عن الشهر اللي قبله', 'التحديثات', 'طلبات الإهداء', 'مبالغ الإهداء', 'المساهمات المسجلة', 'مبالغها'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
-      rows.forEach(rw => { const tr = tb.insertRow(); rw.forEach(v => { tr.insertCell().textContent = v; }); });
-      out.textContent = ''; out.append(tb);
+      out.textContent = '';
+      // المدفوع للحملة الحالية الحين
+      try {
+        const cs = await F.getDocs(F.query(F.collection(db, 'campaigns'), F.where('status', '==', 'active')));
+        if (!cs.empty) { const c0 = cs.docs[cs.docs.length - 1].data(), tot = (c0.items || []).reduce((x, i) => x + (Number(i.amount) || 0), 0), pd = Number(c0.paid) || 0;
+          const p = document.createElement('p'); p.className = 'reptop'; p.append('المدفوع للحملة الحين: ', sym(), ' ' + num(pd) + ' من ', sym(), ' ' + num(tot)); out.append(p); }
+      } catch (e) { console.warn('campaign', e); }
+      for (const rw of rows) {
+        const [mon, endPaid, inc, nUp, gn, gs, dn2, ds] = rw;
+        const box = document.createElement('div'); box.className = 'repc';
+        const h = document.createElement('h3'); h.textContent = mon; box.append(h);
+        const row = (label, val, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const l = document.createElement('span'); l.textContent = label; const v = document.createElement('b'); v.append(...val); d.append(l, v); box.append(d); };
+        row('طلبات الإهداء', [gn + ' · ', sym(), ' ' + gs]);
+        row('المساهمات المسجلة', [dn2 + ' · ', sym(), ' ' + ds]);
+        row('المجموع', [(gn + dn2) + ' · ', sym(), ' ' + num(Number(gs) + Number(ds))], 'tot');
+        if (nUp) row('المدفوع في التحديثات آخر الشهر', [sym(), ' ' + endPaid + (inc !== '-' ? ' (+' + inc + ')' : '')]);
+        out.append(box);
+      }
+
     } catch (e) { out.textContent = ''; say('smsg', ''); console.error('report', e); out.textContent = 'ما قدرت أحسب التقرير: ' + err(e) + (errs[e?.code] ? '' : ' (' + (e?.code || e?.name || 'Error') + ')'); }
   };
   async function giftCounts() {
