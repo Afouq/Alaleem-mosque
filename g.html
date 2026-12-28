@@ -98,7 +98,7 @@ if (!DEMO && !/^[A-Za-z0-9]{20,40}$/.test(k)) show(false);
 else {
   try {
     let f;
-    if (DEMO) f = { occ: { stringValue: 'mother' }, name: { stringValue: 'أمي الغالية' }, from: { stringValue: 'محمد' }, design: { integerValue: '13' }, note: { stringValue: 'كل عام وأنتِ بخير يا أغلى الناس' } };
+    if (DEMO) f = { occ: { stringValue: 'mother' }, name: { stringValue: 'سارة' }, from: { stringValue: 'محمد' }, design: { integerValue: '13' }, note: { stringValue: 'كل عام وأنتِ بخير يا أغلى الناس' } };
     else {
       const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/cards/${k}?key=${firebaseConfig.apiKey}`);
       if (!r.ok) throw new Error(r.status);
@@ -110,7 +110,7 @@ else {
     $('title').textContent = occ === 'none' ? 'هدية خير باسمك' : OCC[occ].t;
     $('lead').textContent = mem
       ? `تبرّع ${from} بمساهمة في بناء مسجد العليم، صدقة جارية عن روح ${name}.`
-      : `${name}، أهدى لك ${from} مساهمة في بناء مسجد العليم، ولك أجرها بإذن الله.`;
+      : `أهدى لك ${from} مساهمة في بناء مسجد العليم، ولك أجرها بإذن الله.`;
     $('dua').textContent = OCC[occ].dua;
     $('to').textContent = name;
     if (note) { $('qfrom').textContent = mem ? `كلمة من ${from}` : `كلمة من ${from} لك`; $('qtext').textContent = note; $('quote').hidden = false; }
