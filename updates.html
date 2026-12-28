@@ -929,25 +929,30 @@ if (!firebaseConfig.apiKey) {
       const startOf = k => Date.UTC(Math.floor(k / 12), k % 12, 1) - OFF;
       const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
       const r = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/updates?key=${firebaseConfig.apiKey}&pageSize=300&mask.fieldPaths=remaining&mask.fieldPaths=total&mask.fieldPaths=createdAt`);
-      const ups = ((await r.json()).documents || []).map(x => ({ t: Date.parse(x.fields.createdAt.timestampValue), paid: Number(Object.values(x.fields.total)[0]) - Number(Object.values(x.fields.remaining)[0]) })).filter(x => x.t).sort((a, b) => a.t - b.t);
-      const first = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt'), F.limit(1)));
-      const gt = first.empty ? Infinity : first.docs[0].data().createdAt.toMillis();
+      const fv = v => v ? Number(Object.values(v)[0]) : NaN;
+      const ups = (r.ok ? ((await r.json()).documents || []) : []).map(x => { const f = x.fields || {}; return { t: Date.parse(f.createdAt?.timestampValue || ''), paid: fv(f.total) - fv(f.remaining) }; }).filter(x => x.t && isFinite(x.paid)).sort((a, b) => a.t - b.t);
+      // عدد ومجموع الشهر: من السيرفر، ولو ما زبط نحسبه من الطلبات نفسها
+      const monthSum = async (col, a, b) => {
+        const q = F.query(F.collection(db, col), F.where('createdAt', '>=', F.Timestamp.fromMillis(a)), F.where('createdAt', '<', F.Timestamp.fromMillis(b)));
+        try { const d = (await F.getAggregateFromServer(q, { n: F.count(), s: F.sum('amount') })).data(); return { n: d.n || 0, s: d.s || 0 }; }
+        catch (e) { console.warn('aggregate', col, e); const sn = await F.getDocs(q); let s = 0; sn.forEach(x => { s += Number(x.data().amount) || 0; }); return { n: sn.size, s }; }
+      };
+      let gt = Infinity;
+      try { const first = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt'), F.limit(1))); const t0 = first.empty ? null : first.docs[0].data().createdAt; if (t0 && t0.toMillis) gt = t0.toMillis(); } catch (e) { console.warn('first gift', e); }
       const now = key(Date.now()), k0 = Math.min(ups.length ? key(ups[0].t) : now, isFinite(gt) ? key(gt) : now);
       const rows = [];
       for (let k = now; k >= k0; k--) {
         const a = startOf(k), b = startOf(k + 1);
         const inM = ups.filter(u => u.t >= a && u.t < b), before = ups.filter(u => u.t < a);
         const end = inM.length ? inM[inM.length - 1].paid : null, prev = before.length ? before[before.length - 1].paid : null;
-        const ag = await F.getAggregateFromServer(F.query(F.collection(db, 'gifts'), F.where('createdAt', '>=', F.Timestamp.fromMillis(a)), F.where('createdAt', '<', F.Timestamp.fromMillis(b))), { n: F.count(), s: F.sum('amount') });
-        let dn = { n: 0, s: 0 };
-        try { const ad = await F.getAggregateFromServer(F.query(F.collection(db, 'donations'), F.where('createdAt', '>=', F.Timestamp.fromMillis(a)), F.where('createdAt', '<', F.Timestamp.fromMillis(b))), { n: F.count(), s: F.sum('amount') }); dn = ad.data(); } catch (e) {}
-        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, ag.data().n, num(ag.data().s || 0), dn.n, num(dn.s || 0)]);
+        const gm = await monthSum('gifts', a, b), dn = await monthSum('donations', a, b).catch(() => ({ n: 0, s: 0 }));
+        rows.push([MN[k % 12] + ' ' + Math.floor(k / 12), end === null ? '-' : num(end), end !== null && prev !== null ? num(end - prev) : '-', inM.length, gm.n, num(gm.s), dn.n, num(dn.s)]);
       }
       const tb = document.createElement('table'); tb.className = 'rep';
       const hr = tb.insertRow(); ['الشهر', 'المدفوع آخر الشهر', 'الزيادة عن الشهر اللي قبله', 'التحديثات', 'طلبات الإهداء', 'مبالغ الإهداء', 'المساهمات المسجلة', 'مبالغها'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
       rows.forEach(rw => { const tr = tb.insertRow(); rw.forEach(v => { tr.insertCell().textContent = v; }); });
       out.textContent = ''; out.append(tb);
-    } catch (e) { out.textContent = ''; say('smsg', ''); out.textContent = 'ما قدرت أحسب التقرير: ' + err(e); }
+    } catch (e) { out.textContent = ''; say('smsg', ''); console.error('report', e); out.textContent = 'ما قدرت أحسب التقرير: ' + err(e) + (errs[e?.code] ? '' : ' (' + (e?.code || e?.name || 'Error') + ')'); }
   };
   async function giftCounts() {
     try {
