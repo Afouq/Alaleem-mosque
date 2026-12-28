@@ -49,8 +49,6 @@ canvas{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 10px
     <p class="to" id="to"></p>
     <p class="lead" id="lead"></p>
     <canvas id="card" width="1080" height="1350" role="img" aria-label="بطاقة الإهداء"></canvas>
-    <blockquote class="quote" id="quote" hidden><small id="qfrom"></small><span id="qtext"></span></blockquote>
-    <p class="dua" id="dua"></p>
   </section>
   <section class="proj" id="proj" hidden>
     <img src="photos/b4.jpg" alt="مبنى مسجد العليم قيد البناء" width="900" height="1600" loading="lazy">
@@ -111,9 +109,7 @@ else {
     $('lead').textContent = mem
       ? `تبرّع ${from} بمساهمة في بناء مسجد العليم، صدقة جارية عن روح ${name}.`
       : `أهدى لك ${from} مساهمة في بناء مسجد العليم، ولك أجرها بإذن الله.`;
-    $('dua').textContent = OCC[occ].dua;
     $('to').textContent = name;
-    if (note) { $('qfrom').textContent = mem ? `كلمة من ${from}` : `كلمة من ${from} لك`; $('qtext').textContent = note; $('quote').hidden = false; }
     document.title = mem ? 'صدقة جارية · مسجد العليم' : 'إهداء · مسجد العليم';
     show(true); $('proj').hidden = false; loadCamp();
     const logo = loadLogo(); await logo.ready;
