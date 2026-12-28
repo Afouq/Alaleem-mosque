@@ -105,6 +105,22 @@ service cloud.firestore {
       allow delete: if isEditor();
     }
 
+    match /certs/{k} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isEditor()
+        && k.matches('^[A-Za-z0-9]{20,40}$')
+        && request.resource.data.keys().hasOnly(['name', 'amount', 'project', 'ref', 'date', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.amount is number && request.resource.data.amount >= 50 && request.resource.data.amount <= 100000
+        && request.resource.data.project is string && request.resource.data.project.size() <= 120
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 20
+        && request.resource.data.date is string && request.resource.data.date.size() <= 20
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isEditor();
+    }
+
     match /contributors/{id} {
       function rp(col) {
         return /databases/$(database)/documents/$(col)/$(id);
@@ -194,8 +210,9 @@ service cloud.firestore {
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time);
       allow update: if isEditor()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listed', 'amount', 'reviewed'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listed', 'amount', 'reviewed', 'cert'])
         && (!('listed' in request.resource.data) || request.resource.data.listed is bool)
+        && (!('cert' in request.resource.data) || (request.resource.data.cert is string && request.resource.data.cert.size() <= 40))
         && (!('reviewed' in request.resource.data) || request.resource.data.reviewed is bool)
         && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000;
       allow delete: if isEditor();

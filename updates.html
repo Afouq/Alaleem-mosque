@@ -885,8 +885,33 @@ if (!firebaseConfig.apiKey) {
         const rv = mkb(g.reviewed === true ? 'تمت المراجعة ✓ (رجّعيها)' : 'تمت المراجعة');
         rv.onclick = async () => { try { await F.updateDoc(F.doc(db, 'donations', d.id), { reviewed: g.reviewed !== true }); loadDonations().catch(() => {}); } catch (e) { say('dnmsg', err(e), true); } };
       }
+      // شهادة المساهمة: بعد المراجعة، وللمبالغ 50 وفوق
+      if ((g.reviewed === true || g.manual) && Number(g.amount) >= 50) {
+        const cb = mkb(g.cert ? 'أرسلي الشهادة مرة ثانية' : 'أرسلي الشهادة');
+        cb.onclick = async () => {
+          try {
+            let token = g.cert;
+            if (!token) {
+              const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(24));
+              token = [...r].map(x => A[x % 62]).join('');
+              let project = 'بناء مسجد العليم';
+              try { const cs = await F.getDocs(F.query(F.collection(db, 'campaigns'), F.where('status', '==', 'active'))); if (!cs.empty && cs.docs[0].data().title) project = cs.docs[0].data().title; } catch (e) {}
+              const cd = g.createdAt ? g.createdAt.toDate() : new Date();
+              const date = cd.toLocaleDateString('en-GB', { timeZone: 'Asia/Muscat', day: '2-digit', month: '2-digit', year: 'numeric' });
+              const b = F.writeBatch(db);
+              b.set(F.doc(db, 'certs', token), { name: shownName.slice(0, 40) || 'فاعل خير', amount: Number(g.amount), project: project.slice(0, 120), ref: 'AL-' + d.id.slice(0, 8).toUpperCase(), date, createdAt: F.serverTimestamp() });
+              b.update(F.doc(db, 'donations', d.id), { cert: token });
+              await b.commit(); g.cert = token; cb.textContent = 'أرسلي الشهادة مرة ثانية';
+            }
+            const link = new URL('c.html?k=' + token, location.href).href;
+            const text = `السلام عليكم${g.anon || !g.name ? '' : ' ' + g.name}، جزاكم الله خيرًا على مساهمتكم في مسجد العليم. هذي شهادة مساهمتكم، تقدرون تفتحونها وتحفظونها:\n${link}`;
+            if (g.phone) window.open('https://wa.me/' + g.phone + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+            else { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {} say('dnmsg', ok ? 'المتبرع ما كتب رقمه، فنسخت لش الرسالة مع الرابط. أرسليها له بنفسش.' : 'المتبرع ما كتب رقمه. هذا الرابط: ' + link); }
+          } catch (e) { say('dnmsg', e && e.code === 'permission-denied' ? 'الشهادة تحتاج قواعد Firebase الجديدة، انشريها أول.' : err(e), true); }
+        };
+      }
       const del = mkb('حذف');
-      del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'donations', d.id)); li.remove(); if (ids.has(d.id)) { await F.deleteDoc(F.doc(db, 'contributors', d.id)); ids.delete(d.id); loadContrib().catch(() => {}); } } catch (e) { say('dnmsg', err(e), true); } };
+      del.onclick = async () => { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'متأكدة؟ اضغطي مرة ثانية'; return; } try { await F.deleteDoc(F.doc(db, 'donations', d.id)); if (g.cert) F.deleteDoc(F.doc(db, 'certs', g.cert)).catch(() => {}); li.remove(); if (ids.has(d.id)) { await F.deleteDoc(F.doc(db, 'contributors', d.id)); ids.delete(d.id); loadContrib().catch(() => {}); } } catch (e) { say('dnmsg', err(e), true); } };
       ul.append(li);
     });
   }
