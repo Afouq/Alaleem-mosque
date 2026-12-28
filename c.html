@@ -57,7 +57,7 @@ else {
     { const l = $('gf'); if (!l.sheet) await new Promise(r => { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 5000); }); }
     const logo = loadImg('logo.png'), band = loadImg('mosque-line.png');
     await Promise.all([logo.ready, band.ready, document.fonts.ready,
-      document.fonts.load('700 64px "Aref Ruqaa"'), document.fonts.load('700 40px Amiri'), document.fonts.load('800 64px Tajawal'), document.fonts.load('500 38px Tajawal')]);
+      ...['700 64px "Aref Ruqaa"', '700 40px Amiri', '800 64px Tajawal', '700 44px Tajawal', '500 38px Tajawal'].map(f => document.fonts.load(f, 'شهادة مساهمة AL-0123456789/'))]);
     drawCert($('cv'), data, logo, band);
     $('wait').hidden = true; $('cv').hidden = false; $('save').hidden = false;
     $('save').onclick = async () => {
