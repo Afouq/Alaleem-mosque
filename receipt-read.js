@@ -12,7 +12,7 @@ export function parseReceipt(raw) {
   let ref = '', amount = null;
   // الرقم المرجعي: بنك مسقط يبدأ بـ BMCT، وبنك صحار بـ BSOHO
   const bm = text.match(/\b(b\s?m\s?c\s?t|b\s?s\s?o\s?h\s?o)[\s\-:]*([a-z0-9]{4,})(?:\s([0-9]{2,})(?![a-z]))?/i);
-  if (bm) ref = (bm[1].replace(/\s/g, '') + bm[2] + (bm[3] || '')).toUpperCase();
+  if (bm) ref = (bm[1].replace(/\s/g, '') + (bm[2] + (bm[3] || '')).replace(/[oO]/g, '0').replace(/[iIl|]/g, '1')).toUpperCase();
   // الرقم المرجعي: أطول رمز (6 خانات وأكثر) في سطر الكلمة أو السطر اللي بعده
   for (let i = 0; i < lines.length && !ref; i++) {
     if (!REF_KEYS.test(lines[i])) continue;
@@ -52,4 +52,18 @@ export function payeeSeen(lines) {
     for (const l of [lines[i], lines[i + 1] || '']) { const m = l.replace(/\s/g, '').match(/(OM\d{2})?\d{8,}/i); if (m) return m[0]; }
   }
   return '';
+}
+
+// يكبّر صورة الإيصال ويخليها رمادي بتباين أعلى، عشان الأرقام الصغيرة تنقرا صح
+export function prepImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      const sc = Math.max(1, Math.min(3, 2400 / im.naturalWidth)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
+      const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.filter = 'grayscale(1) contrast(1.4)';
+      c.drawImage(im, 0, 0, cv.width, cv.height); res(cv);
+    };
+    im.onerror = rej; im.src = src;
+  });
 }

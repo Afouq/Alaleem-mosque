@@ -1009,7 +1009,7 @@ if (!firebaseConfig.apiKey) {
     const box = $('rcbox'), tb = $('rctable'), btn = $('rcbtn');
     box.hidden = false; btn.disabled = true; tb.textContent = ''; $('rccopy').hidden = true;
     try {
-      const { parseReceipt } = await import('./receipt-read.js');
+      const { parseReceipt, prepImage } = await import('./receipt-read.js');
       const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.orderBy('createdAt', 'desc')));
       const docs = snap.docs.filter(d => d.data().receipt);
       let worker = null;
@@ -1022,11 +1022,11 @@ if (!firebaseConfig.apiKey) {
       };
       rcRows = [];
       for (let i = 0; i < docs.length; i++) {
-        const d = docs[i], g = d.data(), ck = 'rcpt4:' + d.id + ':' + String(g.receipt).length;
+        const d = docs[i], g = d.data(), ck = 'rcpt5:' + d.id + ':' + String(g.receipt).length;
         let r = null; try { r = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
         if (!r) {
           say('rcmsg', `جاري قراءة الإيصال ${i + 1} من ${docs.length}...`);
-          try { const w = await getWorker(); const { data } = await w.recognize(g.receipt); r = parseReceipt(data.text); localStorage.setItem(ck, JSON.stringify(r)); }
+          try { const w = await getWorker(); const { data } = await w.recognize(await prepImage(g.receipt)); r = parseReceipt(data.text); localStorage.setItem(ck, JSON.stringify(r)); }
           catch (e) { console.warn('ocr', e); r = { ref: '', amount: null, fail: true }; }
         }
         rcRows.push({ id: d.id, t: g.createdAt?.toDate?.(), donor: g.donor || '', amt: Number(g.amount) || 0, r, receipt: g.receipt });
