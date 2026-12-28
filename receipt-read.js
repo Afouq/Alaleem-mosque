@@ -10,6 +10,9 @@ export function parseReceipt(raw) {
   const text = normDigits(raw);
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   let ref = '', amount = null;
+  // إيصالات بنك مسقط: الرقم المرجعي يبدأ بـ BMCT
+  const bm = text.match(/b\s?m\s?c\s?t[\s\-:]*([a-z0-9]{4,})(?:\s([0-9]{2,})(?![a-z]))?/i);
+  if (bm) ref = ('BMCT' + bm[1] + (bm[2] || '')).toUpperCase();
   // الرقم المرجعي: أطول رمز (6 خانات وأكثر) في سطر الكلمة أو السطر اللي بعده
   for (let i = 0; i < lines.length && !ref; i++) {
     if (!REF_KEYS.test(lines[i])) continue;
@@ -26,5 +29,13 @@ export function parseReceipt(raw) {
     if (c.length) amount = c[0];
   }
   if (amount === null) { const m = text.match(/\b\d+\.\d{3}\b/); if (m) amount = num(m[0]); }
-  return { ref, amount };
+  return { ref, amount, to: payee(text) };
+}
+
+// حساب المسجد ورقم التحويل الفوري (نفس اللي في الموقع)
+export const PAYEES = [{ label: 'حساب المسجد', num: '0633500779380001' }, { label: 'رقم التحويل الفوري', num: '99646582' }];
+export function payee(raw) {
+  const d = normDigits(raw).replace(/[^0-9]/g, '');
+  for (const p of PAYEES) if (d.includes(p.num) || (p.num.length > 10 && d.includes(p.num.slice(-8)))) return p.label;
+  return '';
 }

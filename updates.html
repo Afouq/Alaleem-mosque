@@ -201,7 +201,7 @@ button.s{min-height:40px;padding:0 14px;margin:0;font-size:14px}
       <h2>طلبات الإهداء</h2>
       <p style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="gall" class="g">عرض كل طلبات الإهداء</button><button type="button" id="rcbtn" class="g">قراءة الإيصالات في جدول</button></p>
       <div id="rcbox" hidden>
-        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
+        <p class="msg" id="rcmsg">يقرا المبلغ والرقم المرجعي (BMCT) ولمين انحول التحويل من صور الإيصالات. القراءة تقريبية، فطابقي اللي عليه ✗ مع صورة الإيصال.</p>
         <div style="overflow-x:auto"><table class="rep" id="rctable"></table></div>
         <p style="margin-top:8px"><button type="button" id="rccopy" class="g s" hidden>نسخ الجدول</button></p>
       </div>
@@ -1022,7 +1022,7 @@ if (!firebaseConfig.apiKey) {
       };
       rcRows = [];
       for (let i = 0; i < docs.length; i++) {
-        const d = docs[i], g = d.data(), ck = 'rcpt:' + d.id + ':' + String(g.receipt).length;
+        const d = docs[i], g = d.data(), ck = 'rcpt2:' + d.id + ':' + String(g.receipt).length;
         let r = null; try { r = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
         if (!r) {
           say('rcmsg', `جاري قراءة الإيصال ${i + 1} من ${docs.length}...`);
@@ -1033,15 +1033,16 @@ if (!firebaseConfig.apiKey) {
       }
       if (worker) await worker.terminate();
       const refs = {}; rcRows.forEach(x => { if (x.r.ref) refs[x.r.ref] = (refs[x.r.ref] || 0) + 1; });
-      const hr = tb.insertRow(); ['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'الحالة', ''].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
+      const hr = tb.insertRow(); ['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'المحوَّل له', 'الحالة', ''].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.append(th); });
       for (const x of rcRows) {
-        x.state = x.r.fail || x.r.amount === null ? 'ما انقرا' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ مختلف';
+        x.state = x.r.fail || x.r.amount === null ? 'ما انقرا' : refs[x.r.ref] > 1 ? 'رقم مرجعي مكرر' : !x.r.to ? '✗ المحوَّل له ما يطابق' : Math.abs(x.r.amount - x.amt) < 0.001 ? '✓ يطابق' : '✗ المبلغ مختلف';
         const tr = tb.insertRow();
         tr.insertCell().textContent = x.t ? x.t.toLocaleDateString('ar-OM-u-nu-latn', { timeZone: 'Asia/Muscat', day: 'numeric', month: 'short' }) : '';
         tr.insertCell().textContent = x.donor;
         tr.insertCell().textContent = num(x.amt);
         tr.insertCell().textContent = x.r.amount === null ? '-' : num(x.r.amount);
         const rc = tr.insertCell(); rc.className = 'mono'; rc.textContent = x.r.ref || '-';
+        const pc = tr.insertCell(); pc.textContent = x.r.to ? '✓ ' + x.r.to : '✗ ما لقيته'; pc.className = x.r.to ? 'ok' : 'bad';
         const st = tr.insertCell(); st.textContent = x.state; st.className = x.state.startsWith('✓') ? 'ok' : 'bad';
         const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'g s'; vb.textContent = 'الإيصال'; vb.onclick = () => { const w = window.open(); if (w) { const im = w.document.createElement('img'); im.src = x.receipt; im.style.maxWidth = '100%'; w.document.body.append(im); } };
         tr.insertCell().append(vb);
@@ -1053,7 +1054,7 @@ if (!firebaseConfig.apiKey) {
     finally { btn.disabled = false; }
   };
   $('rccopy').onclick = async () => {
-    const tsv = [['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'الحالة'].join('\t'), ...rcRows.map(x => [x.t ? x.t.toISOString().slice(0, 10) : '', x.donor, x.amt, x.r.amount ?? '', x.r.ref || '', x.state].join('\t'))].join('\n');
+    const tsv = [['التاريخ', 'المتبرع', 'المبلغ المكتوب', 'في الإيصال', 'الرقم المرجعي', 'المحوَّل له', 'الحالة'].join('\t'), ...rcRows.map(x => [x.t ? x.t.toISOString().slice(0, 10) : '', x.donor, x.amt, x.r.amount ?? '', x.r.ref || '', x.r.to || '', x.state].join('\t'))].join('\n');
     try { await navigator.clipboard.writeText(tsv); $('rccopy').textContent = 'انسخ ✓'; setTimeout(() => { $('rccopy').textContent = 'نسخ الجدول'; }, 1500); } catch (e) { say('rcmsg', 'ما قدرت أنسخ.', true); }
   };
   $('gall').onclick = () => { giftsAll = !giftsAll; loadGifts().catch(e => say('gmsg', err(e), true)); };
