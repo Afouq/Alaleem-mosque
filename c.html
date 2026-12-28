@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <meta name="theme-color" content="#4a1c1c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link id="gf" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efeeec,#171313);--ink:light-dark(#1d1a1a,#efe8e6);--soft:light-dark(#5f5a59,#b8afad);--m:light-dark(#6e2b2b,#d39a93)}
 *{box-sizing:border-box}
@@ -54,6 +54,7 @@ else {
     }
     const v = x => x ? (x.stringValue ?? x.integerValue ?? x.doubleValue ?? '') : '';
     const data = { name: v(f.name), amount: v(f.amount), project: v(f.project), ref: v(f.ref), date: v(f.date) };
+    { const l = $('gf'); if (!l.sheet) await new Promise(r => { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 5000); }); }
     const logo = loadImg('logo.png'), band = loadImg('mosque-line.png');
     await Promise.all([logo.ready, band.ready, document.fonts.ready,
       document.fonts.load('700 64px "Aref Ruqaa"'), document.fonts.load('700 40px Amiri'), document.fonts.load('800 64px Tajawal'), document.fonts.load('500 38px Tajawal')]);
