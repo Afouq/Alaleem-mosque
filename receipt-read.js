@@ -12,7 +12,13 @@ export function parseReceipt(raw) {
   let ref = '', amount = null;
   // الرقم المرجعي: بنك مسقط يبدأ بـ BMCT، وبنك صحار بـ BSOHO
   const bm = text.match(/\b(b\s?m\s?c\s?t|b\s?s\s?o\s?h\s?o)[\s\-:]*([a-z0-9]{4,})(?:\s([0-9]{2,})(?![a-z]))?/i);
-  if (bm) ref = (bm[1].replace(/\s/g, '') + (bm[2] + (bm[3] || '')).replace(/[oO]/g, '0').replace(/[iIl|]/g, '1')).toUpperCase();
+  if (bm) {
+    const pre = bm[1].replace(/\s/g, '').toUpperCase();
+    // O بعد BMCT غالباً قراءة غلط للصفر، ورقم بنك مسقط 12 خانة بعد BMCT
+    let body = (bm[2] + (bm[3] || '')).replace(/^[oO](?=0)/, '').replace(/[oO]/g, '0').replace(/[iIl|]/g, '1').toUpperCase();
+    if (pre === 'BMCT' && /^\d+$/.test(body) && body.length > 12) body = body.slice(-12);
+    ref = pre + body;
+  }
   // الرقم المرجعي: أطول رمز (6 خانات وأكثر) في سطر الكلمة أو السطر اللي بعده
   for (let i = 0; i < lines.length && !ref; i++) {
     if (!REF_KEYS.test(lines[i])) continue;
