@@ -66,8 +66,8 @@ service cloud.firestore {
         && request.resource.data.hideName is bool
         && (!('listMe' in request.resource.data) || request.resource.data.listMe is bool)
         && (!('listName' in request.resource.data) || (request.resource.data.listName is string && request.resource.data.listName.size() <= 40))
-        && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-        && (!('occasion' in request.resource.data) || request.resource.data.occasion in ['none', 'grad', 'wedding', 'parents', 'memorial', 'wife', 'husband', 'sister', 'brother', 'friendM', 'friendF', 'mother', 'father', 'khala', 'amma', 'khal', 'amm', 'sick'])
+        && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        && (!('occasion' in request.resource.data) || request.resource.data.occasion in ['none', 'grad', 'wedding', 'parents', 'memorial', 'wife', 'husband', 'sister', 'brother', 'friendM', 'friendF', 'mother', 'father', 'khala', 'amma', 'khal', 'amm', 'jadd', 'jadda', 'sick'])
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
         && (!('donorPhone' in request.resource.data) || (request.resource.data.donorPhone is string && request.resource.data.donorPhone.matches('^968[0-9]{8}$')))
         && (!('donorEmail' in request.resource.data)
@@ -95,10 +95,10 @@ service cloud.firestore {
       allow create: if isEditor()
         && k.matches('^[A-Za-z0-9]{20,40}$')
         && request.resource.data.keys().hasOnly(['occ', 'name', 'from', 'design', 'note', 'createdAt'])
-        && request.resource.data.occ in ['none', 'grad', 'wedding', 'parents', 'memorial', 'wife', 'husband', 'sister', 'brother', 'friendM', 'friendF', 'mother', 'father', 'khala', 'amma', 'khal', 'amm', 'sick']
+        && request.resource.data.occ in ['none', 'grad', 'wedding', 'parents', 'memorial', 'wife', 'husband', 'sister', 'brother', 'friendM', 'friendF', 'mother', 'father', 'khala', 'amma', 'khal', 'amm', 'jadd', 'jadda', 'sick']
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.from is string && request.resource.data.from.size() <= 40
-        && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        && request.resource.data.design in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 80))
         && request.resource.data.createdAt == request.time;
       allow update: if false;

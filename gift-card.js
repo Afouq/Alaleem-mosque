@@ -123,6 +123,19 @@ export function designKin(c,name,donor,logo,dome,tx){
  lantern(W/2,H-150,1.2);lantern(W/2-130,H-165,0.8);lantern(W/2+130,H-165,0.8);
  frameText(c,name,donor,logo,tx,{ring:L2,title:L,accent:L2,soft:'#655a70',ink:'#2d2238',accent2:L,ty:480});
 }
+// 16: جدي وجدتي، بني دافئ وغصن زيتون وهلال
+export function designGrand(c,name,donor,logo,dome,tx){
+ c.fillStyle='#f5eee4';c.fillRect(0,0,W,H);const Bn='#7a5230',Bn2='#b8956a';
+ c.fillStyle='#ece0cf';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,230);c.bezierCurveTo(W*.75,330,W*.25,330,0,230);c.closePath();c.fill();
+ c.strokeStyle=Bn;c.lineWidth=4;rr(c,50,50,W-100,H-100,34);c.stroke();c.strokeStyle=Bn2;c.lineWidth=2;rr(c,66,66,W-132,H-132,26);c.stroke();
+ // غصن زيتون
+ const olive=(x,y,dir)=>{c.save();c.translate(x,y);c.scale(dir,1);c.strokeStyle=Bn;c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(90,-20,170,-70);c.stroke();
+  for(let i=1;i<7;i++){const t=i/7,px=170*t,py=-70*t*t-20*t*(1-t);c.fillStyle='#8a9a5b';c.save();c.translate(px,py);c.rotate(-0.5);c.beginPath();c.ellipse(0,-14,7,18,0,0,7);c.fill();c.restore();c.save();c.translate(px,py);c.rotate(2.4);c.beginPath();c.ellipse(0,-14,7,18,0,0,7);c.fill();c.restore();}
+  c.fillStyle=Bn2;c.beginPath();c.arc(120,-30,8,0,7);c.fill();c.restore();};
+ olive(W/2-30,H-140,-1);olive(W/2+30,H-140,1);
+ c.fillStyle=Bn2;c.beginPath();c.arc(W/2,H-175,26,0,7);c.fill();c.fillStyle='#f5eee4';c.beginPath();c.arc(W/2+11,H-182,22,0,7);c.fill();
+ frameText(c,name,donor,logo,tx,{ring:Bn2,title:Bn,accent:Bn2,soft:'#6d5c4b',ink:'#3a2a1c',accent2:Bn,ty:480});
+}
 // 15: للمريض، أخضر نعناعي وقطرة وأوراق
 export function designSick(c,name,donor,logo,dome,tx){
  c.fillStyle='#ecf5f2';c.fillRect(0,0,W,H);const T='#2f7a6d',T2='#8cc3b6';
@@ -152,11 +165,13 @@ export const OCC = {
   amma: { label: 'عمتي', t: 'عمتي الغالية', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
   khal: { label: 'خالي', t: 'خالي الغالي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
   amm: { label: 'عمي', t: 'عمي الغالي', to: 'إلى', ln: 'مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويسعدك', d: 14 },
+  jadd: { label: 'جدي', t: 'جدي الغالي', to: 'إلى', ln: 'برًّا وإحسانًا، مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويبارك في عمرك', d: 16 },
+  jadda: { label: 'جدتي', t: 'جدتي الغالية', to: 'إلى', ln: 'برًّا وإحسانًا، مساهمة خيرية مهداة إليك من', dua: 'نسأل الله أن يحفظك ويبارك في عمرك', d: 16 },
   sick: { label: 'للمريض', t: 'لا بأس طهور', to: 'إلى', ln: 'بنية الشفاء، مساهمة خيرية مهداة إليك من', dua: 'لا بأس طهور إن شاء الله، شفاك الله وعافاك', d: 15 }
 };
-export const DESIGN_NAMES = { 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر', 10: 'الزوجين', 11: 'الإخوان', 12: 'الأصدقاء', 13: 'أمي وأبي', 14: 'الأقارب', 15: 'للمريض' };
+export const DESIGN_NAMES = { 1: 'الخمري', 2: 'القوس', 3: 'صورة القبة', 4: 'التخرج', 5: 'الزواج', 6: 'الوالدين', 7: 'الصدقة الجارية', 8: 'النقوش', 9: 'الحجر', 10: 'الزوجين', 11: 'الإخوان', 12: 'الأصدقاء', 13: 'أمي وأبي', 14: 'الأقارب', 15: 'للمريض', 16: 'الأجداد' };
 // العبارات اللي يختارها المتبرع فوق البطاقة
-export const TITLES = ['wife', 'husband', 'mother', 'father', 'sister', 'brother', 'friendM', 'friendF', 'khala', 'amma', 'khal', 'amm', 'sick'];
+export const TITLES = ['wife', 'husband', 'mother', 'father', 'sister', 'brother', 'friendM', 'friendF', 'khala', 'amma', 'khal', 'amm', 'jadd', 'jadda', 'sick'];
 export const NOTE_MAX = 80;
 const NOTE_H = 230, QR_H = 270;
 function wrapLines(c, t, max, n) {
@@ -173,7 +188,7 @@ export function drawGiftCard(cv, { name, donor, design = 1, occasion = 'none', n
   c.setTransform(1, 0, 0, 1, 0, 0); c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (logo && logo.img) { dome = logo.dome; logo = logo.img; }
   const d = Number(design);
-  ({2:designB,3:designC,8:designPattern,9:designStone,4:designGrad,5:designWedding,6:designParents,7:designMemorial,10:designSpouse,11:designSibling,12:designFriend,13:designDear,14:designKin,15:designSick}[d] || designA)(c, name, donor, logo, dome, tx);
+  ({2:designB,3:designC,8:designPattern,9:designStone,4:designGrad,5:designWedding,6:designParents,7:designMemorial,10:designSpouse,11:designSibling,12:designFriend,13:designDear,14:designKin,15:designSick,16:designGrand}[d] || designA)(c, name, donor, logo, dome, tx);
   let y = H;
   if (note) {
     c.fillStyle = '#fbf8f6'; c.fillRect(0, y, W, NOTE_H); c.fillStyle = M; c.fillRect(0, y, W, 8);
