@@ -566,8 +566,8 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
           <h3 style="margin-top:20px" data-en="Donor details">بيانات المُهدي</h3>
           <label for="gdonor" data-en="Donor name">اسم المتبرع</label>
           <input id="gdonor" autocomplete="name" maxlength="25" placeholder="يجب كتابة اسمك، ليس «أخ» أو «فاعل خير»" data-en-ph="Your real name, not «brother» or «anonymous»">
-          <label for="gdphone" data-en="Your phone number &lt;small&gt;(to contact you if something goes wrong)&lt;/small&gt;">رقم هاتفك <small>(للتواصل في حال حدث خطب ما)</small></label>
-          <input id="gdphone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="8" placeholder="8 أرقام" data-en-ph="8 digits" dir="ltr">
+          <label for="gdphone" data-en="Your phone number &lt;small&gt;(to contact you if something goes wrong)&lt;/small&gt;">رقم هاتفك <small>(لازم، للتواصل في حال حدث خطب ما)</small></label>
+          <input id="gdphone" required type="tel" inputmode="numeric" autocomplete="tel" maxlength="8" placeholder="8 أرقام" data-en-ph="8 digits" dir="ltr">
           <label for="gemail" data-en="Donor email &lt;small&gt;(optional, for a confirmation message)&lt;/small&gt;">إيميل المتبرع <small>(اختياري، توصلك رسالة تأكيد)</small></label>
           <input id="gemail" type="email" autocomplete="email" maxlength="100" dir="ltr">
           <label style="display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px;cursor:pointer"><input id="ghide" type="checkbox" style="width:22px;height:22px;min-height:0;accent-color:var(--m)"> <span data-en="Hide my name on the card (it shows «فاعل خير», an anonymous donor)">أخفِ اسمي في البطاقة (يظهر «فاعل خير»)</span></label>
@@ -1042,7 +1042,7 @@ $('gsend').addEventListener('click', async () => {
       try { await giftBatch(true); loadCbl(); } catch (e0) { await giftBatch(false); }
     } catch (e1) {
       try { await F.setDoc(gref, gdata); }
-      catch (e2) { const { listMe, listName: l2, occasion: o2, note: n2, donorPhone: dp2, ...old } = gdata; if (old.design > 3) old.design = 1; await F.setDoc(gref, old); }
+      catch (e2) { const { listMe, listName: l2, occasion: o2, note: n2, ...old } = gdata; if (old.design > 3) old.design = 1; await F.setDoc(gref, old); }
     }
     showGiftCount();
     notify(emailjsConfig.templateId, { donor, name, phone: '+' + phone, amount: String(amt), hidden: $('ghide').checked ? 'نعم' : 'لا', design: DESIGN_NAMES[design] || String(design), donor_email: donorEmail || '-', occasion: (OCC[occEff()] || OCC.none).t, note: note || '-' });
