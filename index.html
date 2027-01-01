@@ -39,7 +39,12 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500}
 nav a:hover,nav a:focus-visible{background:var(--paper);color:var(--m)}
+nav a[aria-current="page"]{background:var(--paper);color:var(--m);font-weight:700;box-shadow:inset 0 -3px 0 var(--m)}
 nav a.navgive{background:var(--m);color:var(--bg)}
+body.gifttab main>*:not(#gift){display:none!important}
+body.gifttab #gift{min-height:75vh;padding-top:28px}
+.gback{display:none;margin:0 0 14px;color:var(--m);font-weight:700;text-decoration:none}
+body.gifttab .gback{display:inline-flex}
 nav a.navgive:hover,nav a.navgive:focus-visible{background:var(--md);color:#fff}
 .hero{position:relative;text-align:center;padding:0 0 56px;background:
 radial-gradient(120% 80% at 50% 0%,var(--paper),transparent 70%),var(--bg)}
@@ -321,6 +326,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
     <a class="brand" href="#top" data-en="&lt;img src=&quot;logo.png&quot; alt=&quot;&quot; width=&quot;40&quot; height=&quot;40&quot;&gt;Al-Aleem Mosque"><img src="logo.png" alt="" width="40" height="40">مسجد العليم</a>
     <nav aria-label="أقسام الموقع" data-en-aria="Site sections">
       <a href="#top" data-en="Home">الرئيسية</a>
+      <a href="#gift" data-en="Gift">الإهداء</a>
       <a href="updates.html" data-en="Admin login">دخول المسؤولين</a>
       <a href="#give" class="navgive" data-en="Donate">تبرّع</a>
     </nav>
@@ -529,6 +535,7 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
 
   <section id="gift">
     <div class="wrap">
+      <a class="gback" href="#top" data-en="&rarr; Back to the home page">&rarr; الرجوع للصفحة الرئيسية</a>
       <span class="tag" data-en="Gift donation">تبرع كهدية</span>
       <h2 data-en="Gift the reward &lt;b&gt;to someone you love&lt;/b&gt;">أهدِ الأجر <b>لمن تحب</b></h2>
       <p class="sub" data-en="Donate to the building of the mosque in the name of someone dear to you, and we will send them a gift card.">تبرّع لبناء المسجد باسم شخص عزيز عليك، ونرسل له بطاقة إهداء.</p>
@@ -1179,6 +1186,26 @@ if (firebaseConfig.apiKey) {
     }
   } catch (e) { console.error(e); }
 }
+</script>
+<script>
+// الإهداء في تبويب لحاله: لما يكون الرابط #gift تظهر صفحة الإهداء بس
+(function () {
+  var home = document.querySelector('nav a[href="#top"]'), gift = document.querySelector('nav a[href="#gift"]');
+  function apply(scroll) {
+    var g = location.hash === '#gift';
+    var was = document.body.classList.contains('gifttab');
+    document.body.classList.toggle('gifttab', g);
+    if (gift) { if (g) gift.setAttribute('aria-current', 'page'); else gift.removeAttribute('aria-current'); }
+    if (home) { if (g) home.removeAttribute('aria-current'); else home.setAttribute('aria-current', 'page'); }
+    if (g) { if (scroll) scrollTo(0, 0); return; }
+    if (was || scroll) {
+      var el = location.hash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (el && el.id !== 'top') el.scrollIntoView(); else if (was) scrollTo(0, 0);
+    }
+  }
+  addEventListener('hashchange', function () { apply(true); });
+  apply(false);
+})();
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
