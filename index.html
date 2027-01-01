@@ -135,6 +135,7 @@ h2 b{color:var(--m)}
 .num small{display:block;width:100%;color:#dccbc8;font-size:14px}
 .copy{margin-inline-start:auto;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:700 15px Tajawal,sans-serif;cursor:pointer}
 .copy.ok{background:#fff;color:var(--md)}
+.gpay{margin:16px 0 14px;padding:14px 16px 6px;border-radius:14px;background:var(--m);color:#fff}.gpay>b{display:block;font-size:17px}
 .dua{text-align:center;font:700 clamp(20px,3.6vw,26px)/1.8 Amiri,serif;margin:34px auto 0;color:#fff;max-width:700px}
 .people{display:grid;gap:12px}
 .person{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
@@ -619,11 +620,16 @@ footer{background:var(--bg);text-align:center;padding-top:30px}
               <button type="button" role="radio" data-d="16" aria-checked="false"><img src="gift-designs/d16.jpg" alt="تصميم الأجداد" data-en-alt="Grandparents design" width="270" height="338"><span data-en="Grandparents">الأجداد</span></button>
             </div>
           </div>
+          <div class="gpay">
+            <b data-en="Transfer the amount to">حوّل المبلغ إلى</b>
+            <div class="num"><small data-en="Meethaq Bank account, in the name of Al-Aleem Mosque">حساب بنك ميثاق، باسم مسجد العليم</small><span id="gacc">0633500779380001</span><button class="copy" data-c="gacc" type="button" data-en="Copy">نسخ</button></div>
+            <div class="num"><small data-en="Or instant transfer to Yunus Al Wahaibi’s number">أو التحويل الفوري على رقم يونس الوهيبي</small><span id="gph1">99646582</span><button class="copy" data-c="gph1" type="button" data-en="Copy">نسخ</button></div>
+          </div>
           <label for="grc" data-en="Transfer receipt photo">صورة إيصال التحويل</label>
           <input id="grc" type="file" accept="image/*">
           <img id="grcprev" alt="صورة الإيصال" data-en-alt="Receipt photo" hidden style="display:block;max-width:160px;max-height:200px;border-radius:10px;margin-top:8px;border:1px solid var(--line)">
           <ol class="gsteps">
-            <li data-en="Transfer the amount to the mosque’s account in the «Help build» section.">حوّل المبلغ إلى حساب المسجد في قسم «ساهم في البناء».</li>
+            <li data-en="Transfer the amount to the mosque’s account or by instant transfer (the numbers above).">حوّل المبلغ إلى حساب المسجد أو بالتحويل الفوري (الأرقام اللي فوق).</li>
             <li data-en="Attach the transfer receipt photo and press «Send gift request».">أرفق صورة إيصال التحويل، واضغط «أرسل طلب الإهداء».</li>
             <li data-en="After we confirm the transfer, we send the gift card to the person on WhatsApp.">بعد التأكد من التحويل، نرسل بطاقة الإهداء للشخص في الواتساب.</li>
           </ol>
