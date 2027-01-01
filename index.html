@@ -44,7 +44,7 @@ nav a.navgive{background:var(--m);color:var(--bg)}
 body.gifttab main>*:not(#gift){display:none!important}
 body.gifttab #gift{min-height:75vh;padding-top:28px}
 .gback{display:none;margin:0 0 14px;color:var(--m);font-weight:700;text-decoration:none}
-body.gifttab .gback{display:inline-flex}
+body.gifttab .gback{display:flex;width:max-content}
 nav a.navgive:hover,nav a.navgive:focus-visible{background:var(--md);color:#fff}
 .hero{position:relative;text-align:center;padding:0 0 56px;background:
 radial-gradient(120% 80% at 50% 0%,var(--paper),transparent 70%),var(--bg)}
@@ -1203,7 +1203,7 @@ if (firebaseConfig.apiKey) {
     document.body.classList.toggle('gifttab', g);
     if (gift) { if (g) gift.setAttribute('aria-current', 'page'); else gift.removeAttribute('aria-current'); }
     if (home) { if (g) home.removeAttribute('aria-current'); else home.setAttribute('aria-current', 'page'); }
-    if (g) { if (scroll) scrollTo(0, 0); return; }
+    if (g) { scrollTo(0, 0); if (!scroll) { requestAnimationFrame(function () { scrollTo(0, 0); }); addEventListener('load', function () { if (location.hash === '#gift') scrollTo(0, 0); }); } return; }
     if (was || scroll) {
       var el = location.hash && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
       if (el && el.id !== 'top') el.scrollIntoView(); else if (was) scrollTo(0, 0);
